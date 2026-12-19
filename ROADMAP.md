@@ -2,17 +2,17 @@
 
 Each milestone has measurable exit criteria. A milestone is done only when its criteria are met on `main` with the full test suite passing. Status is tracked in [STATUS.md](STATUS.md).
 
-## M1 — Prototype compiler (Phase 1) — *current*
+## M1 — Prototype compiler (Phase 1) — *done*
 
 Exit criteria:
 - [x] Language 0.1 specified: grammar, type system; memory and concurrency models designed.
 - [x] Lexer and parser for the full planned syntax, with error recovery.
 - [x] Checker for the 0.1 subset; every other feature rejected with NEX-E-UNSUP-001.
 - [x] NEX IR, LLVM backend, C runtime.
-- [ ] `nex run examples/hello.nex` works on Windows x86-64 (pending a local LLVM install).
+- [x] `nex run examples/hello.nex` works on Windows x86-64 (clang 23.1.7).
 - [x] Every documentation example compiled by the test suite.
 
-## M2 — Continuous integration and portability
+## M2 — Continuous integration and portability — *next*
 
 - CI on Linux x86-64, Windows x86-64 and macOS ARM64 running `go test ./...` with clang installed.
 - All native run fixtures pass on all three.

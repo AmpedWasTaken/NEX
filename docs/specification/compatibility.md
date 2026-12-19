@@ -42,7 +42,7 @@ Documentation cannot silently drift from the compiler, because the test suite (`
 
 | Target | Status in 0.1 |
 |---|---|
-| x86-64 Windows (`x86_64-pc-windows-msvc`) | primary development platform; native run tests not yet verified (see STATUS.md) |
+| x86-64 Windows (`x86_64-pc-windows-msvc`) | tested: the full test suite, including native run tests at `-O0` and `-O2`, passes |
 | x86-64 Linux, ARM64 Linux, ARM64 macOS | expected to work (the generated IR and runtime are portable C/LLVM) but not yet tested; CI for these is milestone M2 |
 
-The compiler emits LLVM IR using opaque pointers, which requires LLVM 15 or newer. Native code generation has not yet been verified against a specific LLVM release; see STATUS.md.
+The compiler emits LLVM IR using opaque pointers, which requires LLVM 15 or newer. It has been tested with LLVM/clang 23.1.7.

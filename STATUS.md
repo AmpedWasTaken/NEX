@@ -42,6 +42,8 @@ Not implemented commands (they exit with status 2): `new`, `init`, `add`, `remov
 
 ## Test status
 
+Full run: `go test ./...` — 221 tests passed, 0 skipped, 0 failed.
+
 | Suite | Result |
 |---|---|
 | `go vet ./...` | clean |
@@ -50,7 +52,7 @@ Not implemented commands (they exit with status 2): `new`, `init`, `add`, `remov
 | Diagnostic registry examples and coverage | pass |
 | Lowering and LLVM emission of all run fixtures | pass |
 | Documentation examples: compile / expected errors | pass |
-| Native run fixtures (17 programs × `-O0`, `-O2`), documentation and example outputs | **not yet run**: clang was not installed when this was written, so these tests were skipped |
+| Native run fixtures (17 programs × `-O0`, `-O2`), documentation and example outputs | pass on Windows 11 x86-64 with clang 23.1.7 (`x86_64-pc-windows-msvc`) |
 
 ## Known bugs and limitations
 
@@ -58,7 +60,6 @@ Not implemented commands (they exit with status 2): `new`, `init`, `add`, `remov
 - **`-0.0` in constants:** compile-time float evaluation cannot represent negative zero; `const Z: f64 = -0.0` has the value `0`. A `-0.0` literal outside a constant is correct.
 - **Diagnostics after syntax errors:** a syntax error inside a function can be followed by type errors that result from it.
 - **NEX IR verifier** does not check that definitions dominate uses (lowering always produces valid IR, but the verifier would not catch a bug there).
-- **Native builds unverified:** the generated LLVM IR is checked structurally, but no executable has been built and run yet.
 - **Windows:** clang needs the MSVC linker and Windows SDK; without them `nex build` fails with NEX-E-BUILD-002 and clang's message.
 - No performance work or benchmarks exist yet. No claims about performance are made.
 

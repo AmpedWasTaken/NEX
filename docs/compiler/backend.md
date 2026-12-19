@@ -4,7 +4,7 @@ Packages `compiler/backend/llvm` (IR → LLVM IR text) and `compiler/backend/too
 
 ## Requirements
 
-- LLVM/clang **15 or newer** (opaque pointers). See STATUS.md for which versions have been tested.
+- LLVM/clang **15 or newer** (opaque pointers). Tested with clang 23.1.7 on x86-64 Windows.
 - clang is found via `NEX_CLANG`, then `PATH`, then the platform's default LLVM location (`C:\Program Files\LLVM\bin\clang.exe` on Windows).
 - On Windows clang links with the MSVC toolchain and Windows SDK (installed with Visual Studio or its Build Tools).
 
