@@ -1,0 +1,15 @@
+fn same(a: str, b: str) -> bool {
+    a == b
+}
+
+fn main() {
+    println(same("abc", "abc"))
+    println(same("abc", "abd"))
+    println(same("", ""))
+    println(same("a", "ab"))
+    println("x" != "y")
+    let s = "line one\nline two"
+    println(s)
+    println("quote: \" backslash: \\")
+    println("unicode: \u{48}\u{49} ü")
+}

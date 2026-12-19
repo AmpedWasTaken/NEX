@@ -1,0 +1,14 @@
+// A file with no diagnostics at all.
+module tools
+
+/// Adds two numbers.
+pub fn add(a: i32, b: i32) -> i32 {
+    a + b
+}
+
+const ANSWER: i64 = 42
+
+fn uses() -> i64 {
+    let x = add(1, 2) as i64
+    x + ANSWER
+}

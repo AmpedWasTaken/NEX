@@ -1,0 +1,10 @@
+// exit: 101
+// stderr: panic: division by zero
+
+fn div(a: i32, b: i32) -> i32 {
+    a / b
+}
+
+fn main() {
+    println(div(1, 0))
+}

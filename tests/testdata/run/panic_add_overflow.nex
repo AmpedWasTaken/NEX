@@ -1,0 +1,13 @@
+// exit: 101
+// stderr: panic: arithmetic overflow
+// stderr: panic_add_overflow.nex:6:7
+
+fn add(a: i32, b: i32) -> i32 {
+    a + b
+}
+
+fn main() {
+    println("before")
+    println(add(2147483647, 1))
+    println("after")
+}

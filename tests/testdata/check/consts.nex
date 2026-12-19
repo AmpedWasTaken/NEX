@@ -1,0 +1,18 @@
+fn size() -> i32 {
+    4
+}
+
+const A = size() //~ NEX-E-CONST-001
+const B: u8 = 200 + 100 //~ NEX-E-CONST-002
+const C: i32 = D + 1 //~ NEX-E-CONST-003
+const D: i32 = C + 1
+const E = 1 / 0 //~ NEX-E-CONST-002
+const F = 1 << 40 //~ NEX-E-CONST-002
+const G = if true { 1 } else { 2 } //~ NEX-E-CONST-001
+const H = 2147483647 + 1 //~ NEX-E-CONST-002
+const OK: u16 = 200 + 100
+
+fn main() {
+    let _x = 10 / 0 //~ NEX-E-CONST-002
+    let _y = OK
+}

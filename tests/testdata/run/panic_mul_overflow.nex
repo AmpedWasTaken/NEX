@@ -1,0 +1,10 @@
+// exit: 101
+// stderr: panic: arithmetic overflow
+
+fn mul(a: u64, b: u64) -> u64 {
+    a * b
+}
+
+fn main() {
+    println(mul(4294967296, 4294967296))
+}

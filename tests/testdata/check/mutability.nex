@@ -1,0 +1,23 @@
+const LIMIT = 10
+
+fn main() {
+    let count = 0
+    count += 1 //~ NEX-E-MUT-001
+    println(count)
+    main = 1 //~ NEX-E-MUT-002
+    LIMIT = 20 //~ NEX-E-MUT-002
+}
+
+fn param(x: i32) {
+    x = 2 //~ NEX-E-MUT-001
+}
+
+fn warnings(unread: i32) { //~ NEX-W-NAME-001
+    let mut never = 5 //~ NEX-W-MUT-001
+    println(never)
+    let unused_var = 1 //~ NEX-W-NAME-001
+    let _ignored = 2
+    let mut ok = 0
+    ok += 1
+    println(ok)
+}

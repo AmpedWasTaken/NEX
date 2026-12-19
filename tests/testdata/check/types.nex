@@ -1,0 +1,87 @@
+fn half(x: i64) -> i32 {
+    x / 2 //~ NEX-E-TYPE-001
+}
+
+fn missing() -> i32 {
+    let _x = 1
+} //~ NEX-E-TYPE-001
+
+fn wrong_return() -> bool {
+    return 1 //~ NEX-E-TYPE-001
+}
+
+fn bare_return() -> i32 {
+    return //~ NEX-E-TYPE-001
+}
+
+fn add(a: i32, b: i32) -> i32 {
+    a + b
+}
+
+fn calls() {
+    add(1) //~ NEX-E-TYPE-002
+    add(1, 2, 3) //~ NEX-E-TYPE-002
+    let x = 3
+    x(1) //~ NEX-E-TYPE-003
+    add(true, 2) //~ NEX-E-TYPE-001
+}
+
+fn operators() {
+    let a = 1
+    let b: i64 = 2
+    let s = "s"
+    let _c = a + b //~ NEX-E-TYPE-004
+    let _d = s + s //~ NEX-E-TYPE-004
+    let _e = true + 1 //~ NEX-E-TYPE-004
+    let _f = -(1u32) //~ NEX-E-TYPE-004
+    let _g = s < s //~ NEX-E-TYPE-004
+    let _h = !s //~ NEX-E-TYPE-004
+    let _i = 1.5 << 1 //~ NEX-E-TYPE-004
+}
+
+fn conditions() {
+    if 1 { //~ NEX-E-TYPE-001
+    }
+    while "yes" { //~ NEX-E-TYPE-001
+    }
+    let _v: i32 = if true { 1 } //~ NEX-E-TYPE-001
+    let _w = if true { 1 } else { "a" } //~ NEX-E-TYPE-001
+}
+
+fn unused_values() {
+    let mut a = 1
+    a + 1 //~ NEX-E-TYPE-005
+    a == 2 //~ NEX-E-TYPE-005
+    a = 3
+    add(1, 2)
+}
+
+fn literals() {
+    let _b: u8 = 256 //~ NEX-E-TYPE-006
+    let _n = 3000000000 //~ NEX-E-TYPE-006
+    let _m = -129i8 //~ NEX-E-TYPE-006
+    let _ok = -128i8
+    let _u = -1u8 //~ NEX-E-TYPE-006
+    let _f: f32 = 1e39 //~ NEX-E-TYPE-006
+    let _x: f64 = 1
+    let _y: f64 = 2.5
+    let _z: i32 = 2.5 //~ NEX-E-TYPE-001
+}
+
+fn casts() {
+    let _a = "5" as i32 //~ NEX-E-TYPE-007
+    let _b = 1000 as char //~ NEX-E-TYPE-007
+    let _c = 65u8 as char
+    let _d = 2.5 as bool //~ NEX-E-TYPE-007
+}
+
+fn printing() {
+    println(()) //~ NEX-E-TYPE-009
+    print() //~ NEX-E-TYPE-002
+    println(1, 2) //~ NEX-E-TYPE-002
+    panic(1) //~ NEX-E-TYPE-001
+}
+
+fn tail_value() {
+    5 //~ NEX-E-TYPE-005
+}

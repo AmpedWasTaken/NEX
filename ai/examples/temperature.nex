@@ -1,0 +1,19 @@
+// Prints a Celsius to Fahrenheit table.
+
+const STEP: i32 = 20
+const FREEZING_F: f64 = 32.0
+
+fn to_fahrenheit(celsius: f64) -> f64 {
+    celsius * 9.0 / 5.0 + FREEZING_F
+}
+
+fn main() {
+    let mut c = -40
+    while c <= 100 {
+        print(c)
+        print(" C = ")
+        print(to_fahrenheit(c as f64))
+        println(" F")
+        c += STEP
+    }
+}

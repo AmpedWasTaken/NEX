@@ -1,0 +1,46 @@
+fn fib(n: i64) -> i64 {
+    if n < 2 {
+        return n
+    }
+    fib(n - 1) + fib(n - 2)
+}
+
+fn factorial(n: u64) -> u64 {
+    if n == 0 { 1 } else { n * factorial(n - 1) }
+}
+
+fn is_even(n: u32) -> bool {
+    if n == 0 { true } else { is_odd(n - 1) }
+}
+
+fn is_odd(n: u32) -> bool {
+    if n == 0 { false } else { is_even(n - 1) }
+}
+
+fn greet(name: str) {
+    print("Hello, ")
+    print(name)
+    println("!")
+}
+
+fn gcd(mut a: u64, mut b: u64) -> u64 {
+    while b != 0 {
+        let t = b
+        b = a % b
+        a = t
+    }
+    a
+}
+
+fn main() {
+    println(fib(30))
+    println(factorial(20))
+    println(is_even(10))
+    println(is_odd(7))
+    greet("NEX")
+    println(gcd(1071, 462))
+    println()
+    println('é')
+    println('😀')
+    println("tab\there")
+}

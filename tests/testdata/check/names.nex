@@ -1,0 +1,27 @@
+﻿// Name resolution errors.
+
+fn main() {
+    let count = 1
+    println(cout) //~ NEX-E-NAME-001
+    println(count)
+    undefined_fn() //~ NEX-E-NAME-001
+}
+
+fn dup() {}
+fn dup() {} //~ NEX-E-NAME-002
+
+fn params(a: i32, a: i32) {} //~ NEX-E-NAME-002
+
+fn types(x: int, y: Strng) {} //~ NEX-E-NAME-003 NEX-E-NAME-003
+
+fn println() {} //~ NEX-E-NAME-005
+
+fn shadowing() {
+    let x = 1
+    let x = x + 1
+    {
+        let x = "inner"
+        println(x)
+    }
+    println(x)
+}

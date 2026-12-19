@@ -1,0 +1,11 @@
+fn main() {
+    let = 5 //~ NEX-E-PARSE-001
+    let a = 1 let b = 2 //~ NEX-E-PARSE-002
+    x + 1 = 2 //~ NEX-E-PARSE-004
+}
+
+fn chained(a: i32, b: i32, c: i32) -> bool {
+    a < b < c //~ NEX-E-PARSE-003
+}
+
+module late //~ NEX-E-PARSE-005

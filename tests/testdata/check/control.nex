@@ -1,0 +1,10 @@
+fn main() {
+    loop {
+        break
+    }
+    break //~ NEX-E-CTRL-001
+}
+
+fn other() {
+    continue //~ NEX-E-CTRL-001
+}

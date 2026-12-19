@@ -1,0 +1,55 @@
+// Integer and float arithmetic, both constant-folded and computed at run time.
+
+fn i(x: i32) -> i32 {
+    x
+}
+
+fn i64v(x: i64) -> i64 {
+    x
+}
+
+fn u(x: u8) -> u8 {
+    x
+}
+
+fn f(x: f64) -> f64 {
+    x
+}
+
+fn main() {
+    // folded at compile time
+    println(1 + 2 * 3)
+    println(-7 / 2)
+    println(-7 % 3)
+    // computed at run time
+    println(i(1) + i(2) * i(3))
+    println(i(-7) / i(2))
+    println(i(-7) % i(3))
+    println(i(7) % i(-3))
+    println(i(1) << i(10))
+    println(i(-16) >> i(2))
+    println(i(0xFF) & i(0x0F))
+    println(i(6) ^ i(3))
+    println(!i(0))
+    println(!u(0))
+    println(u(200) >> u(3))
+    println(i64v(9223372036854775807))
+    println(i64v(-9223372036854775807) - 1)
+    println(u(255) as i8)
+    println(i(-1) as u32)
+    println(i(300) as u8)
+    println(f(3.99) as i32)
+    println(f(-3.99) as i32)
+    println(f(1e10) as i32)
+    println(f(-1e10) as u8)
+    println(i(10) as f64 / f(4.0))
+    println(f(0.1) + f(0.2))
+    println(f(1.0))
+    println(f(1e20))
+    println(f(1.5e-7))
+    println(-0.0)
+    println(0.1f32)
+    println(f(2.0) * f(3.5))
+    println(f(0.0) / f(0.0))
+    println(f(1.0) / f(0.0))
+}

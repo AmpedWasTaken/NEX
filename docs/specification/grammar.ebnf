@@ -1,0 +1,188 @@
+(* NEX grammar, language version 0.1.
+
+   This is the grammar implemented by compiler/parser. It covers the full
+   surface syntax of v0.1, including constructs that the parser accepts but
+   the checker rejects with NEX-E-UNSUP-001 (marked [unsupported]). See
+   STATUS.md for what compiles.
+
+   Notation (ISO 14977 style):
+     a b     sequence           a | b   alternative
+     [ a ]   optional           { a }   zero or more
+     "x"     literal token      UPPER   token class from the lexer
+
+   Statement termination: TERM is a NEWLINE token inserted by the lexer
+   (rules in docs/compiler/lexer.md) or an explicit ";". Lists inside braces
+   separate items with "," or NEWLINE (written SEP). Trailing separators are
+   allowed everywhere. *)
+
+(* ---- Lexical tokens (see docs/compiler/lexer.md) --------------------- *)
+
+IDENT        = ( letter | "_" ) { letter | digit | "_" } ;   (* not a keyword, not "_" alone *)
+INT          = ( dec_digits | "0x" hex_digits | "0o" oct_digits | "0b" bin_digits ) [ [ "_" ] int_suffix ] ;
+FLOAT        = dec_digits ( "." dec_digits [ exponent ] | exponent ) [ [ "_" ] float_suffix ]
+             | dec_digits [ "_" ] float_suffix ;
+exponent     = ( "e" | "E" ) [ "+" | "-" ] dec_digits ;
+int_suffix   = "i8" | "i16" | "i32" | "i64" | "isize" | "u8" | "u16" | "u32" | "u64" | "usize" ;
+float_suffix = "f32" | "f64" ;
+STRING       = '"' { char_no_dquote_newline | escape } '"' ;
+CHAR         = "'" ( char_no_squote_newline | escape ) "'" ;
+escape       = "\n" | "\r" | "\t" | "\\" | '\"' | "\'" | "\0" | "\x" hex hex | "\u{" hex { hex } "}" ;
+TERM         = NEWLINE | ";" ;
+SEP          = "," | NEWLINE ;
+
+(* ---- Files and declarations ----------------------------------------- *)
+
+File         = { TERM } [ ModuleDecl TERM ] { Decl TERM { TERM } } EOF ;
+ModuleDecl   = "module" Path ;
+Path         = IDENT { "." IDENT } ;
+
+Decl         = FnDecl
+             | [ "pub" ] ( TypeDecl | EnumDecl | TraitDecl | ConstDecl | UseDecl )
+             | ImplDecl ;
+
+FnDecl       = [ "pub" ] [ "unsafe" ] "fn" IDENT [ Generics ]
+               "(" [ Params ] ")" [ "->" Type ] Block ;
+Params       = ( SelfParam [ "," ParamList ] | ParamList ) [ "," ] ;
+SelfParam    = [ "&" ] [ "mut" ] "self" ;                       (* [unsupported] *)
+ParamList    = Param { "," Param } ;
+Param        = [ "mut" ] IDENT ":" Type ;
+Generics     = "<" GenericParam { "," GenericParam } [ "," ] ">" ;   (* [unsupported] *)
+GenericParam = IDENT [ ":" Type { "+" Type } ] ;
+
+TypeDecl     = "type" IDENT [ Generics ] "=" ( StructBody | Type ) ;  (* [unsupported] *)
+StructBody   = "{" { SEP } [ Field { SEP { SEP } Field } ] { SEP } "}" ;
+Field        = [ "pub" ] IDENT ":" Type ;
+
+EnumDecl     = "enum" IDENT [ Generics ] "{" { SEP } { Variant { SEP } } "}" ;  (* [unsupported] *)
+Variant      = IDENT [ "(" [ Type { "," Type } [ "," ] ] ")" | StructBody ] ;
+
+TraitDecl    = "trait" IDENT [ Generics ] MethodBlock ;           (* [unsupported] *)
+ImplDecl     = "impl" [ Generics ] Type [ "for" Type ] MethodBlock ;   (* [unsupported] *)
+MethodBlock  = "{" { TERM } { Method { TERM } } "}" ;
+Method       = [ "pub" ] [ "unsafe" ] "fn" IDENT [ Generics ]
+               "(" [ Params ] ")" [ "->" Type ] [ Block ] ;      (* body optional in traits *)
+
+ConstDecl    = "const" IDENT [ ":" Type ] "=" Expr ;
+UseDecl      = "use" Path [ "as" IDENT ] ;                         (* [unsupported] *)
+
+(* ---- Types ----------------------------------------------------------- *)
+
+Type         = NamedType
+             | "(" ")"                                  (* the unit type *)
+             | "(" Type ")"                             (* parenthesized *)
+             | "(" Type "," [ Type { "," Type } ] [ "," ] ")"   (* [unsupported] tuple *)
+             | "&" [ "mut" ] Type                       (* [unsupported] *)
+             | "[" Type "]"                             (* [unsupported] slice *)
+             | "[" Type ";" Expr "]"                    (* [unsupported] array *)
+             | "fn" "(" [ Type { "," Type } ] ")" [ "->" Type ]   (* [unsupported] *)
+             | "Self" ;                                 (* [unsupported] *)
+NamedType    = Path [ "<" Type { "," Type } [ "," ] ">" ] ;   (* generic arguments [unsupported] *)
+
+(* ---- Statements ------------------------------------------------------ *)
+
+Block        = "{" { TERM } [ Stmt { TERM { TERM } Stmt } ] { TERM } "}" ;
+               (* A block's last statement, if it is an expression statement
+                  without a trailing ";", is the block's tail: its value is
+                  the value of the block. Two statements on one line need ";"
+                  unless the first is a block-like expression. *)
+Stmt         = LetStmt | AssignStmt | Expr ;
+LetStmt      = "let" [ "mut" ] ( IDENT | "_" ) [ ":" Type ] [ "=" Expr ] ;
+               (* a let without "=" is [unsupported] *)
+AssignStmt   = Place AssignOp Expr ;
+Place        = IDENT | Expr "." IDENT | Expr "[" Expr "]" | "*" Expr ;   (* only IDENT is supported *)
+AssignOp     = "=" | "+=" | "-=" | "*=" | "/=" | "%=" | "&=" | "|=" | "^=" | "<<=" | ">>=" ;
+
+(* ---- Expressions ----------------------------------------------------- *)
+
+(* Binary operator precedence, lowest first. All binary operators are left
+   associative except comparisons, which do not associate (a < b < c is a
+   syntax error, NEX-E-PARSE-003), and ranges, which take at most one
+   operator.
+
+     1  ..  ..=        range (only as a `for` iterable)
+     2  ||
+     3  &&
+     4  == != < <= > >=   non-associative
+     5  |
+     6  ^
+     7  &
+     8  << >>
+     9  + -
+    10  * / %
+    11  as             cast, binds tighter than all binary operators
+    12  - ! * & &mut   prefix unary
+    13  () . [] ?      postfix, left to right *)
+
+Expr         = RangeExpr ;
+RangeExpr    = [ OrExpr ] ( ".." | "..=" ) [ OrExpr ] | OrExpr ;
+OrExpr       = AndExpr { "||" AndExpr } ;
+AndExpr      = CmpExpr { "&&" CmpExpr } ;
+CmpExpr      = BitOrExpr [ CmpOp BitOrExpr ] ;
+CmpOp        = "==" | "!=" | "<" | "<=" | ">" | ">=" ;
+BitOrExpr    = BitXorExpr { "|" BitXorExpr } ;
+BitXorExpr   = BitAndExpr { "^" BitAndExpr } ;
+BitAndExpr   = ShiftExpr { "&" ShiftExpr } ;
+ShiftExpr    = AddExpr { ( "<<" | ">>" ) AddExpr } ;
+AddExpr      = MulExpr { ( "+" | "-" ) MulExpr } ;
+MulExpr      = CastExpr { ( "*" | "/" | "%" ) CastExpr } ;
+CastExpr     = Unary { "as" Type } ;
+Unary        = ( "-" | "!" ) Unary
+             | "*" Unary                                (* [unsupported] *)
+             | "&" [ "mut" ] Unary                      (* [unsupported] *)
+             | Postfix ;
+Postfix      = Primary { Call | "." IDENT | "[" Expr "]" | "?" } ;
+               (* field access, indexing and "?" are [unsupported] *)
+Call         = "(" [ Expr { "," Expr } [ "," ] ] ")" ;
+
+Primary      = INT | FLOAT | STRING | CHAR | "true" | "false"
+             | IDENT | "self" | "Self"
+             | "(" ")"                                  (* unit value *)
+             | "(" Expr ")"
+             | "(" Expr "," [ Expr { "," Expr } ] ")"   (* [unsupported] tuple *)
+             | "[" [ Expr { "," Expr } [ "," ] ] "]"    (* [unsupported] array *)
+             | StructLit                                (* [unsupported] *)
+             | Block | IfExpr | WhileExpr | LoopExpr | ForExpr
+             | MatchExpr                                (* [unsupported] *)
+             | "unsafe" Block                           (* [unsupported] *)
+             | Closure                                  (* [unsupported] *)
+             | "return" [ Expr ]
+             | "break" [ Expr ]                         (* break with a value is [unsupported] *)
+             | "continue" ;
+
+StructLit    = PathExpr "{" { SEP } [ FieldInit { SEP { SEP } FieldInit } ] { SEP } "}" ;
+               (* Not allowed directly in the condition of if/while, the
+                  iterable of for, or the scrutinee of match, where "{"
+                  starts the body. Parenthesize instead. *)
+PathExpr     = IDENT { "." IDENT } ;
+FieldInit    = IDENT [ ":" Expr ] ;
+
+IfExpr       = "if" Expr Block [ [ NEWLINE ] "else" ( IfExpr | Block ) ] ;
+WhileExpr    = "while" Expr Block ;
+LoopExpr     = "loop" Block ;
+ForExpr      = "for" Pattern "in" Expr Block ;   (* only integer ranges a..b and a..=b are supported *)
+MatchExpr    = "match" Expr "{" { SEP } { MatchArm { SEP } } "}" ;
+MatchArm     = Pattern [ "if" Expr ] "=>" Expr ;
+Closure      = ( "||" | "|" [ ClosureParam { "," ClosureParam } [ "," ] ] "|" )
+               ( "->" Type Block | Expr ) ;
+ClosureParam = IDENT [ ":" Type ] ;
+
+(* ---- Patterns -------------------------------------------------------- *)
+
+Pattern      = PrimaryPat { "|" PrimaryPat } ;
+PrimaryPat   = "_"
+             | [ "mut" ] IDENT                          (* binding *)
+             | LiteralPat [ ( ".." | "..=" ) LiteralPat ]
+             | "(" [ Pattern { "," Pattern } [ "," ] ] ")"
+             | Path "(" [ Pattern { "," Pattern } [ "," ] ] ")"
+             | Path "{" { SEP } { FieldPat { SEP } } [ ".." ] { SEP } "}"
+             | Path ;                                   (* qualified unit variant, e.g. Color.Red *)
+LiteralPat   = [ "-" ] ( INT | FLOAT ) | STRING | CHAR | "true" | "false" ;
+FieldPat     = IDENT [ ":" Pattern ] ;
+
+(* ---- Keywords -------------------------------------------------------- *)
+
+(* as break const continue else enum false fn for if impl in let loop match
+   module mut pub return self Self trait true type unsafe use where while
+
+   Reserved for planned features (a syntax error if used):
+   async await defer ensures extern macro move requires static yield *)

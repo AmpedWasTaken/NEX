@@ -1,0 +1,31 @@
+// Finds the starting value below 10000 with the longest Collatz sequence.
+
+/// Number of steps for n to reach 1.
+fn steps(start: u64) -> u32 {
+    let mut n = start
+    let mut count: u32 = 0
+    loop {
+        if n == 1 {
+            break
+        }
+        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 }
+        count += 1
+    }
+    count
+}
+
+fn main() {
+    let mut best: u64 = 1
+    let mut best_steps: u32 = 0
+    for n in 1u64..10000 {
+        let s = steps(n)
+        if s > best_steps {
+            best = n
+            best_steps = s
+        }
+    }
+    print(best)
+    print(" takes ")
+    print(best_steps)
+    println(" steps")
+}

@@ -1,0 +1,10 @@
+// exit: 101
+// stderr: panic: arithmetic overflow
+
+fn sub(a: u8, b: u8) -> u8 {
+    a - b
+}
+
+fn main() {
+    println(sub(1, 2))
+}

@@ -1,0 +1,11 @@
+// exit: 101
+// stderr: panic: assertion failed
+
+fn check(x: i32) {
+    assert(x > 0)
+}
+
+fn main() {
+    check(1)
+    check(0)
+}

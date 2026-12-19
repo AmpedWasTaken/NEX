@@ -1,0 +1,8 @@
+fn main() {
+    let price = $5 //~ NEX-E-LEX-001
+    let s = "tab\q" //~ NEX-E-LEX-003
+    let c = 'ab' //~ NEX-E-LEX-004
+    let n = 12q //~ NEX-E-LEX-005
+    let h = 0x //~ NEX-E-LEX-005
+    let u = "open //~ NEX-E-LEX-002
+}

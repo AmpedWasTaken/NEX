@@ -1,0 +1,11 @@
+// exit: 101
+// stderr: panic: shift amount out of range
+
+fn shl(a: u32, b: u32) -> u32 {
+    a << b
+}
+
+fn main() {
+    println(shl(1, 31))
+    println(shl(1, 32))
+}

@@ -1,0 +1,87 @@
+# Types
+
+Language version: 0.1. Status: scalar types implemented. Full rules: [type-system.md](../specification/type-system.md).
+
+## Purpose
+
+Every value has a type known at compile time. NEX never converts between types implicitly.
+
+## Syntax
+
+`bool`, `i8`, `i16`, `i32`, `i64`, `isize`, `u8`, `u16`, `u32`, `u64`, `usize`, `f32`, `f64`, `char`, `str`, and the unit type `()`.
+
+## Semantics
+
+- Integer literals take their type from context, default `i32`; float literals default to `f64`. A suffix fixes the type: `255u8`, `1.5f32`.
+- Arithmetic requires both operands to have the same type. Convert with `as`.
+- Integer overflow, division by zero and oversized shifts panic at run time in every build mode.
+- `char` is a Unicode scalar value; `str` is an immutable UTF-8 string.
+
+## Valid examples
+
+```nex
+fn main() {
+    let small: u8 = 200
+    let wide = small as i64 * 1000
+    let ratio = 3.0 / 4.0
+    let letter = 'λ'
+    let ok = wide > 100 && ratio < 1.0
+    println(wide)
+    println(ratio)
+    println(letter)
+    println(ok)
+}
+```
+
+```output
+200000
+0.75
+λ
+true
+```
+
+## Invalid examples
+
+Mixing integer types:
+
+```nex error=NEX-E-TYPE-004
+fn main() {
+    let a: i32 = 1
+    let b: i64 = 2
+    println(a + b)
+}
+```
+
+A literal that does not fit:
+
+```nex error=NEX-E-TYPE-006
+fn main() {
+    let b: u8 = 256
+}
+```
+
+## Compiler behavior
+
+Types are checked by the NEX checker. Constant expressions are folded at compile time with the same rules as run time.
+
+## Error messages
+
+NEX-E-TYPE-001 (mismatched types), NEX-E-TYPE-004 (invalid operands), NEX-E-TYPE-006 (literal out of range), NEX-E-TYPE-007 (invalid cast), NEX-E-NAME-003 (unknown type, with suggestions such as `int` → `i32`).
+
+## Limitations
+
+No structs, enums, tuples, arrays, references, `String` or generic types yet:
+
+```nex unsupported
+fn first(values: [i32; 3]) -> i32 {
+    0
+}
+```
+
+## Related features
+
+[Variables](variables.md), [Structs](structs.md), [Enums](enums.md).
+
+## Version compatibility
+
+Introduced in 0.1.

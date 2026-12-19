@@ -1,0 +1,22 @@
+const BUFFER_SIZE = 4096
+const DOUBLE: i64 = BUFFER_SIZE as i64 * 2
+const MASK: u8 = 0xF0 | 0x0F
+const NAME = "NEX"
+const ENABLED = BUFFER_SIZE > 1000 && NAME == "NEX"
+const RATIO = 1.0 / 4.0
+const LETTER = 'Z'
+const NEG = -(BUFFER_SIZE / 2)
+
+fn main() {
+    println(BUFFER_SIZE)
+    println(DOUBLE)
+    println(MASK)
+    println(NAME)
+    println(ENABLED)
+    println(RATIO)
+    println(LETTER)
+    println(NEG)
+    let mut buf = BUFFER_SIZE
+    buf -= 96
+    println(buf)
+}
