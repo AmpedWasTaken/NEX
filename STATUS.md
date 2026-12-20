@@ -1,6 +1,6 @@
 # NEX status
 
-Compiler **0.1.0**, language **0.1**. Last updated: 2026-12-19.
+Compiler **0.1.0**, language **0.1**. Last updated: 2026-12-20.
 
 This file is the authoritative list of what works. If documentation elsewhere disagrees, this file and the test suite are right.
 
@@ -20,9 +20,12 @@ Every item below is covered by tests (`go test ./...`).
 | Constants | compile-time evaluation with run-time semantics, any declaration order, cycle detection |
 | Safety checks | integer overflow, division/remainder by zero, `MIN / -1`, out-of-range shifts: compile error in constants, panic (exit 101) at run time, in every optimization level |
 | Built-ins | `print`, `println`, `panic`, `assert` |
-| Diagnostics | 36 stable codes, text and JSON output, help text and suggestions (“did you mean”), `nex explain` |
-| Tools | `nex check`, `build`, `run`, `explain`, `tokens`, `ast`, `ir`, `llvm`, `symbols`, `type`, `version` |
-| Backend | NEX IR with verifier → LLVM IR text → clang; C runtime |
+| Diagnostics | 36 stable codes, text, one-line (`--brief`) and JSON output, help text, machine-applicable fixes (`always`/`maybe`), `nex explain`; errors caused by a syntax error in the same function are not reported |
+| Tools | `nex check`, `fix`, `fmt`, `build`, `run`, `explain`, `context`, `mcp`, `tokens`, `ast`, `ir`, `llvm`, `symbols`, `type`, `version` |
+| MCP server | `nex mcp`: stdio JSON-RPC, protocol 2024-11-05 to 2025-06-18, tools `nex_reference`, `nex_check`, `nex_fix`, `nex_format`, `nex_run`, `nex_explain`, `nex_symbols`, `nex_type_at`, `nex_inspect` |
+| Formatter | `nex fmt`: canonical layout, keeps comments, idempotent on every `.nex` file in the repository, verified to preserve the program |
+| Backend | NEX IR with verifier → LLVM IR text → clang; C runtime, compiled once and cached |
+| Benchmarks | 8 kernels against C (clang, gcc), Rust, Go and Node.js, with checked variants; results in the [README](README.md#benchmarks) |
 
 ## Partially implemented
 
@@ -38,29 +41,31 @@ Every item below is covered by tests (`go test ./...`).
 
 Structs, enums, `match`, tuples, arrays, slices, references and the ownership/borrow checker, generics, traits and `impl`, methods, closures, `Result`/`Option`/`?`, `use` and modules, `unsafe`, local `let` without a value, assignment to fields/indexes, `for` over non-ranges, `break` with a value, `const` inside functions (currently a syntax error), standard library, concurrency.
 
-Not implemented commands (they exit with status 2): `new`, `init`, `add`, `remove`, `update`, `install`, `test`, `fmt`, `doc`, `clean`, `context`, `api`. No MCP server, LSP server, package manager or formatter.
+Not implemented commands (they exit with status 2): `new`, `init`, `add`, `remove`, `update`, `install`, `test`, `doc`, `clean`, `api`. No LSP server or package manager.
 
 ## Test status
 
-Full run: `go test ./...` — 221 tests passed, 0 skipped, 0 failed.
+Full run: `go test ./...` — 264 tests passed, 0 skipped, 0 failed.
 
 | Suite | Result |
 |---|---|
 | `go vet ./...` | clean |
 | Lexer and parser unit tests | pass |
-| Check fixtures (`tests/testdata/check`, 10 files) | pass |
+| Check fixtures (`tests/testdata/check`, 11 files) | pass |
+| Fixes: each fix kind applied and re-checked; safe fixes never add errors | pass |
+| Formatter: golden output, idempotence and program preservation on every `.nex` file | pass |
+| CLI exit codes, `fmt`, `fix`, MCP protocol and tools | pass |
 | Diagnostic registry examples and coverage | pass |
 | Lowering and LLVM emission of all run fixtures | pass |
 | Documentation examples: compile / expected errors | pass |
-| Native run fixtures (17 programs × `-O0`, `-O2`), documentation and example outputs | pass on Windows 11 x86-64 with clang 23.1.7 (`x86_64-pc-windows-msvc`) |
+| Native run fixtures (18 programs × `-O0`, `-O2`), documentation and example outputs | pass on Windows 11 x86-64 with clang 23.1.7 (`x86_64-pc-windows-msvc`) |
 
 ## Known bugs and limitations
 
-- **`if` branch inference:** without an expected type, an integer literal in the `then` branch fixes the type before the `else` branch is seen: `let y = if c { 1 } else { x_i64 }` is a type error. Workaround: annotate `let y: i64` or write `1i64`.
 - **`-0.0` in constants:** compile-time float evaluation cannot represent negative zero; `const Z: f64 = -0.0` has the value `0`. A `-0.0` literal outside a constant is correct.
-- **Diagnostics after syntax errors:** a syntax error inside a function can be followed by type errors that result from it.
+- **Diagnostics after syntax errors:** in a function with a syntax error, unknown-name errors and the missing-result error are not reported (they are usually caused by code the parser skipped); other errors in that function still are.
 - **NEX IR verifier** does not check that definitions dominate uses (lowering always produces valid IR, but the verifier would not catch a bug there).
 - **Windows:** clang needs the MSVC linker and Windows SDK; without them `nex build` fails with NEX-E-BUILD-002 and clang's message.
-- No performance work or benchmarks exist yet. No claims about performance are made.
+- **Performance:** NEX matches C and Rust compiled with overflow checks on the benchmarks; where overflow checks are on the hot path (`fib`, `collatz`) it is 1.5–2.6× slower than unchecked C or Rust. The benchmarks cover scalar code only, because 0.1 has no arrays or heap.
 
 See [TODO.md](TODO.md) for technical debt and [ROADMAP.md](ROADMAP.md) for what comes next.

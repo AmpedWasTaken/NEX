@@ -11,5 +11,5 @@ Files for AI coding agents and the tools that host them. They describe **NEX 0.1
 | [COMPILER_ERRORS.md](COMPILER_ERRORS.md) | every diagnostic code with examples (generated) |
 | [PROJECT_CONVENTIONS.md](PROJECT_CONVENTIONS.md) | naming, layout and style |
 | [CODE_GENERATION_GUIDE.md](CODE_GENERATION_GUIDE.md) | how to generate and repair NEX code with the compiler |
-| [MCP_SETUP.md](MCP_SETUP.md) | MCP server (planned; not available) |
+| [MCP_SETUP.md](MCP_SETUP.md) | connect an agent to the `nex mcp` server |
 | [examples/](examples/) | complete programs that compile and run |

@@ -46,19 +46,22 @@ Exit criteria:
 ## M6 — Packages and tooling (Phase 6)
 
 - `nex.toml`, multi-file modules and `use`, `nex new`/`init`/`add`/`remove`/`update`, lockfile with checksums.
-- `nex fmt` (idempotent on the whole repository), `nex doc`.
+- [x] `nex fmt` (idempotent on the whole repository).
+- `nex doc`.
 - LSP server: diagnostics, hover, go to definition, completion.
 
 ## M7 — AI integration (Phase 5)
 
-- `nex context`, `nex api`, structured fix-its in diagnostics.
-- MCP server with the tools in [mcp-server.md](docs/ai/mcp-server.md).
+- [x] `nex context`, structured fix-its in diagnostics, `nex fix`.
+- [x] MCP server with the tools in [mcp-server.md](docs/ai/mcp-server.md).
+- `nex api`.
 - Exit: an agent benchmark (a fixed set of tasks) where agents using the MCP server succeed measurably more often than without it.
 
 ## M8 — Performance and concurrency (Phases 7–8)
 
 - IR optimization passes (overflow-check and bounds-check elimination, inlining).
-- Benchmarks against C and Rust equivalents, published with method and hardware.
+- [x] Benchmarks against C and Rust equivalents, published with method and hardware ([benchmarks/](benchmarks/README.md)).
+- Benchmarks with arrays and heap data once M3 and M4 land.
 - Threads, `Send`/`Sync`, channels, `parallel.map`.
 - Debug information for NEX code.
 

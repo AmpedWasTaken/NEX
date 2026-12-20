@@ -1,6 +1,8 @@
 # NEX
 
-NEX is an AI-native systems programming language: small, explicit and compiled to native code, with a compiler designed to be driven by people and by AI coding agents.
+**Written by AI, for AI.**
+
+NEX is a systems programming language designed and implemented by an AI coding agent, for AI coding agents to read, write and repair. It is small and explicit, compiles to native code through LLVM, and has a compiler that speaks JSON.
 
 > **Status: early prototype (compiler 0.1.0, language 0.1).** A core subset compiles to native executables through LLVM: functions, integer/float/bool/char/str values, `let`/`mut`, `if`/`while`/`loop`/`for`, constants, and overflow-checked arithmetic. Structs, enums, generics, traits, ownership checking, modules and the standard library are designed but **not implemented**, and the compiler rejects them with an explicit error. See [STATUS.md](STATUS.md).
 
@@ -27,12 +29,31 @@ fn main() {
 fib(90) = 2880067194370816120
 ```
 
+## Written by AI
+
+The language design, the compiler, the runtime, the test suite, the benchmarks and every page of documentation in this repository were written by an AI coding agent, directed and reviewed by a human maintainer.
+
+An AI-written compiler is only worth using if its claims can be checked, so NEX holds itself to one rule: **nothing is claimed that is not tested.** Every NEX code block in the documentation is compiled by the test suite and its printed output compared; every diagnostic code has an example that must trigger it; every native test program runs at two optimization levels; every benchmark program must print the same answer in every language before its time counts. Features that are designed but not built are rejected by the compiler with an explicit error instead of being half-accepted.
+
+## For AI
+
+<!-- FOR-AI:START -->
+- **Small, regular language.** One way to write most things, explicit types on every function, no implicit conversions, no macros or operator overloading, newline rules that fit on one line. A model can hold the whole language in its context: the [quick reference](ai/LANGUAGE_QUICK_REFERENCE.md) is one page.
+- **Diagnostics made for machines.** Stable codes (`NEX-E-TYPE-004`), exact ranges, help text and a JSON form for every error (`nex check --json`). `nex explain <code>` returns an explanation with a failing and a corrected example.
+- **The compiler repairs code.** Diagnostics carry fixes as exact text edits, marked `always` (safe) or `maybe` (likely intent). `nex fix` applies them and re-checks; `--all` includes the likely ones. Errors that only follow from a syntax error are not reported.
+- **One canonical layout.** `nex fmt` formats code and proves the result parses to the same program, so agents never spend tokens on style.
+- **Context in one call.** `nex context <dir>` returns every signature, doc comment and diagnostic plus the language reference, sized for a context window. `nex check --brief` prints one line per diagnostic.
+- **An MCP server.** `nex mcp` exposes reference, check, fix, format, run, explain, symbols, type-at and inspect as tools ([setup](ai/MCP_SETUP.md)).
+- **Questions the compiler can answer.** `nex symbols` (signatures and docs), `nex type file:line:col`, `nex ast`, `nex ir`, `nex llvm`, all with JSON output.
+- **A ready-made agent bundle.** [ai/](ai/README.md): a system prompt, a quick reference, all compiler errors, conventions and tested examples.
+<!-- FOR-AI:END -->
+
 ## Goals
 
 - **Predictable for humans and AI:** one obvious way to write things, explicit types at function boundaries, no implicit conversions, no hidden control flow.
 - **Safe by default:** integer overflow, division by zero and invalid shifts are checked in every build; memory safety through ownership and borrowing (designed in [memory-model.md](docs/specification/memory-model.md), not yet implemented).
-- **Native performance:** compiled through LLVM, no garbage collector, no required runtime beyond a small C support library. (No performance claims are made until benchmarks exist.)
-- **Tooling for agents:** every diagnostic has a stable code, a precise range, a fix suggestion and a JSON form; the compiler answers questions about programs (`nex symbols`, `nex type`, `nex explain`).
+- **Native performance:** compiled through LLVM, no garbage collector, no required runtime beyond a small C support library. On the [benchmarks](#benchmarks) below, NEX runs at the speed of C and Rust built with overflow checks; it is slower than unchecked C and Rust where overflow checks are on the hot path.
+- **Tooling for agents:** every diagnostic has a stable code, a precise range, machine-applicable fixes and a JSON form; the compiler answers questions about programs and serves them over MCP.
 
 ## Quick start
 
@@ -45,7 +66,54 @@ go build -o nex.exe ./cmd/nex
 ./nex.exe run examples/hello.nex
 ```
 
-Other commands: `nex check`, `nex build`, `nex explain`, `nex tokens`, `nex ast`, `nex ir`, `nex llvm`, `nex symbols`, `nex type`. See [docs/tooling/cli.md](docs/tooling/cli.md).
+Other commands: `nex check`, `nex fix`, `nex fmt`, `nex build`, `nex explain`, `nex context`, `nex mcp`, `nex tokens`, `nex ast`, `nex ir`, `nex llvm`, `nex symbols`, `nex type`. See [docs/tooling/cli.md](docs/tooling/cli.md).
+
+## Benchmarks
+
+The same eight compute kernels written in NEX, C, Rust, Go and JavaScript. Every program must print exactly the same output as the others before its time counts. NEX 0.1 has no arrays, heap or strings yet, so these kernels exercise scalar arithmetic, branches, loops and calls only; memory-heavy benchmarks will be added with those features.
+
+<!-- BENCHMARKS:START -->
+Measured on AMD Ryzen 7 5700X 8-Core Processor, Microsoft Windows [Version 10.0.26300.9818] (amd64, 16 logical CPUs), 2026-12-20. Median of 10 runs. Times are wall-clock milliseconds, including process start-up; in parentheses, time relative to the fastest program for that benchmark (1.00× = fastest; lower is better). **Checked** builds trap on integer overflow, as NEX always does.
+
+| Benchmark | NEX | C (clang) | C (clang, checked) | C (gcc) | Rust | Rust (checked) | Go | JavaScript (Node.js) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `collatz` | 596 (1.77×) | 384 (1.14×) | 596 (1.77×) | 337 (1.00×) | 384 (1.14×) | 592 (1.76×) | 578 (1.72×) | 6990 (20.76×) |
+| `fib` | 438 (2.64×) | 288 (1.74×) | 485 (2.92×) | 166 (1.00×) | 289 (1.74×) | 439 (2.64×) | 517 (3.12×) | 1095 (6.60×) |
+| `gcd` | 195 (1.01×) | 196 (1.02×) | 195 (1.01×) | 193 (1.00×) | 196 (1.02×) | 197 (1.02×) | 198 (1.03×) | 283 (1.47×) |
+| `leibniz` | 510 (1.00×) | 510 (1.00×) | 510 (1.00×) | 511 (1.00×) | 511 (1.00×) | 511 (1.00×) | 515 (1.01×) | 620 (1.21×) |
+| `mandelbrot` | 520 (1.01×) | 1011 (1.97×) | 1011 (1.97×) | 515 (1.00×) | 513 (1.00×) | 522 (1.02×) | 519 (1.01×) | 572 (1.11×) |
+| `modhash` | 1067 (1.05×) | 1068 (1.06×) | 1067 (1.05×) | 1012 (1.00×) | 1040 (1.03×) | 1040 (1.03×) | 1184 (1.17×) | 5005 (4.95×) |
+| `primes` | 162 (1.00×) | 163 (1.01×) | 162 (1.00×) | 163 (1.01×) | 163 (1.01×) | 163 (1.01×) | 168 (1.04×) | 217 (1.34×) |
+| `xorshift` | 914 (1.00×) | 915 (1.00×) | 914 (1.00×) | 914 (1.00×) | 915 (1.00×) | 915 (1.00×) | 942 (1.03×) | — |
+| **Geometric mean vs fastest** | **1.22×** | **1.20×** | **1.35×** | **1.00×** | **1.10×** | **1.22×** | **1.28×** | **2.92×** (7 of 8) |
+
+Build time and executable size (median over the benchmarks):
+
+| | Build time | Executable size |
+|---|---:|---:|
+| NEX | 439 ms | 164 KiB |
+| C (clang) | 240 ms | 140 KiB |
+| C (clang, checked) | 244 ms | 140 KiB |
+| C (gcc) | 300 ms | 60 KiB |
+| Rust | 259 ms | 126 KiB |
+| Rust (checked) | 239 ms | 127 KiB |
+| Go | 822 ms | 2.3 MiB |
+
+Benchmarks:
+
+- `collatz` — Longest Collatz chain below 3 million: integer division and branches.
+- `fib` — Recursive Fibonacci: function call overhead.
+- `gcd` — Sum of gcd(i, j) for all 1 <= i, j <= 3000: tight loops with remainder.
+- `leibniz` — Leibniz series for pi with 400 million terms: dependent float additions.
+- `mandelbrot` — Mandelbrot set on a 1200x1200 grid, 500 iterations: floating point.
+- `modhash` — 300 million steps of a polynomial hash modulo 1e9+7: checked multiply and add.
+- `primes` — Count primes below 2 million by trial division: integer remainder.
+- `xorshift` — 500 million steps of a xorshift64 generator: shifts and xor.
+
+Toolchains: clang version 23.1.7 (https://github.com/llvm/llvm-project 6532c21545b74e8dbc62183785d397da73e2442e); gcc.exe (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r3) 16.2.0; go version go1.26.3 windows/amd64; nex 0.1.0 (language 0.1, edition 2026); Node.js v22.21.1; rustc 1.93.0 (254b59607 2026-01-19).
+
+Method, caveats and per-run data: [benchmarks/README.md](benchmarks/README.md) and [benchmarks/results/latest.md](benchmarks/results/latest.md). Reproduce with `go run ./benchmarks/runner`.
+<!-- BENCHMARKS:END -->
 
 ## Documentation
 

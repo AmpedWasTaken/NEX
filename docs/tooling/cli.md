@@ -7,7 +7,7 @@
 | Status | Meaning |
 |---|---|
 | 0 | success (warnings allowed) |
-| 1 | the program has errors, or the build failed |
+| 1 | the program has errors, the build failed, or `fmt --check` found unformatted files |
 | 2 | usage error, unreadable file, or a command that is not implemented yet |
 
 `nex run` exits with the program's own status (101 for a panic).
@@ -16,8 +16,12 @@
 
 | Command | Description |
 |---|---|
-| `nex check [--json] <path>...` | Check files or directories (recursively, `*.nex`) without building. |
-| `nex build <file> [-o out] [-O 0-3] [--release] [--target triple] [-g] [--keep-temps] [--json]` | Compile to a native executable. Default output: the file name without `.nex` (plus `.exe` on Windows). `--release` is `-O 2`. `--keep-temps` keeps the `.ll` and runtime files and prints their directory. |
+| `nex check [--json] [--brief] <path>...` | Check files or directories (recursively, `*.nex`) without building. `--brief` prints one line per diagnostic, with its help and fix, and no source excerpt. |
+| `nex fix [--all] [--dry-run] [--json] <path>...` | Apply the fixes attached to diagnostics and re-check, up to 10 rounds. By default only fixes marked `always` (safe; they do not change what a correct program means); `--all` also applies `maybe` fixes (a likely intent: a cast, a renamed name). `--dry-run` writes nothing and, for one file, prints the fixed text. Exit 1 if errors remain. |
+| `nex fmt [--check] [--stdout] [--json] <path>...` | Rewrite files in the canonical layout: 4-space indentation, one space around binary operators, comments kept, at most one blank line. Files with syntax errors are left alone. The result is checked to parse to the same program. `--check` changes nothing and exits 1 if a file is not formatted. |
+| `nex context [--json] [--no-reference] <path>...` | A compact Markdown summary for a model's context window: every file's functions and constants as signatures with docs, the current diagnostics in `--brief` form, and the one-page language reference. |
+| `nex mcp` | Serve the compiler as Model Context Protocol tools over stdin/stdout ([mcp-server.md](../ai/mcp-server.md)). |
+| `nex build <file> [-o out] [-O 0-3] [--release] [--target triple] [-g] [--keep-temps] [--json]` | Compile to a native executable. Default output: the file name without `.nex` (plus `.exe` on Windows). `--release` is `-O 2`. `--keep-temps` writes the generated LLVM IR next to the output (`<output>.ll`). The C runtime is compiled once and cached (see `NEX_CACHE_DIR`). |
 | `nex run <file> [build flags] [-- args...]` | Build to a temporary directory and run. Arguments after `--` are passed to the program (which cannot read them yet). |
 | `nex explain <code> [--json]` / `nex explain --list [--json]` | Explain a diagnostic code, with an example and a fix. |
 | `nex tokens <file> [--json]` | Print the token stream, including inserted statement terminators. |
@@ -39,7 +43,8 @@ Every `--json` output is one JSON object with `nex_version`, `language_version` 
 | Variable | Effect |
 |---|---|
 | `NEX_CLANG` | full path of the clang executable to use |
+| `NEX_CACHE_DIR` | where the compiled runtime and the clang version are cached (default: `nex` in the user cache directory, e.g. `%LocalAppData%\nex`) |
 
 ## Planned commands
 
-`new`, `init`, `add`, `remove`, `update`, `install`, `test`, `fmt`, `doc`, `clean`, `context`, `api`, and the `inspect`, `deps`, `security` and `explain-project` tools. They are recognized, print "not yet implemented", and exit with status 2.
+`new`, `init`, `add`, `remove`, `update`, `install`, `test`, `doc`, `clean`, `api`, and the `inspect`, `deps`, `security` and `explain-project` tools. They are recognized, print "not yet implemented", and exit with status 2.

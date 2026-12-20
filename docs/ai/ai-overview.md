@@ -6,7 +6,11 @@ NEX is designed so that an AI agent can write correct code, check it, and fix mi
 
 | Capability | How |
 |---|---|
-| Machine-readable diagnostics | `nex check --json`: stable codes, exact ranges, fix suggestions ([format](diagnostics-format.md)) |
+| Machine-readable diagnostics | `nex check --json`: stable codes, exact ranges, help, and fixes as text edits ([format](diagnostics-format.md)); `nex check --brief` for one line per diagnostic |
+| Automatic repair | `nex fix`: applies the safe fixes and re-checks; `--all` adds the likely ones |
+| One canonical layout | `nex fmt`: agents never have to decide on formatting, and diffs stay small |
+| Project context in one call | `nex context`: signatures, docs, diagnostics and the language reference, sized for a context window ([context-generation.md](context-generation.md)) |
+| An MCP server | `nex mcp`: reference, check, fix, format, run, explain, symbols, type-at and inspect as tools ([mcp-server.md](mcp-server.md), [setup](../../ai/MCP_SETUP.md)) |
 | Explanations with examples | `nex explain <code> --json`, and [ai/COMPILER_ERRORS.md](../../ai/COMPILER_ERRORS.md) |
 | Program introspection | `nex symbols --json`, `nex type file:line:col --json`, `nex ast`, `nex tokens --json`, `nex ir --json` |
 | A compact language reference | [ai/LANGUAGE_QUICK_REFERENCE.md](../../ai/LANGUAGE_QUICK_REFERENCE.md) |
@@ -22,4 +26,4 @@ NEX is designed so that an AI agent can write correct code, check it, and fix mi
 
 ## Planned
 
-`nex context` ([context-generation.md](context-generation.md)), an MCP server ([mcp-server.md](mcp-server.md)), an LSP server, `nex api` for public API extraction, and structured fix-its that tools can apply automatically.
+An LSP server, `nex api` for public API extraction, and an agent benchmark that measures how often agents succeed with and without these tools (milestone M7).

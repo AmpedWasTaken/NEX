@@ -14,7 +14,7 @@ You write code in NEX 0.1, a small compiled systems language. Follow these rules
 
 **Types:** no implicit conversions. Both operands of an operator must have the same type; convert with `as`. Unsuffixed integer literals become the type the context needs, otherwise `i32`; float literals `f64`. Integer overflow, division by zero and too-large shifts panic at run time; integer arithmetic on constants that would overflow is a compile error.
 
-**Workflow:** after writing code, run `nex check --json file.nex`. For each diagnostic use `code`, `message`, `line`, `column` and `help` to fix it; run `nex explain CODE` if unsure. Repeat until there are no errors and no warnings. Then `nex run file.nex`.
+**Workflow:** after writing code, run `nex fix file.nex` (applies safe fixes), then `nex check --brief file.nex`. For each remaining diagnostic use the code, message, position, help and `fix(...)` suggestion; run `nex explain CODE` if unsure. Repeat until there are no errors and no warnings. Then `nex fmt file.nex` and `nex run file.nex`. With MCP: `nex_check`, `nex_fix`, `nex_format`, `nex_run`.
 
 Example of correct NEX:
 

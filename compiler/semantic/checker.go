@@ -39,6 +39,12 @@ type checker struct {
 	quiet bool
 	// sigErrors records functions whose signatures had errors.
 	sigErrors map[*Function]bool
+	// syntaxErrs are the positions of lexical and syntax errors; bodySyntax
+	// is set while checking a function body that contains one. Errors that
+	// syntax-error recovery typically causes (a skipped `let` makes later
+	// uses unknown) are not reported there.
+	syntaxErrs []int
+	bodySyntax bool
 
 	constState map[*Symbol]int // 0 = unvisited, 1 = in progress, 2 = done
 }
@@ -61,6 +67,11 @@ func Check(file *source.File, f *ast.File, diags *diagnostics.Bag) *Info {
 		constState: map[*Symbol]int{},
 		quiet:      before > 0,
 		sigErrors:  map[*Function]bool{},
+	}
+	for _, d := range diags.All() {
+		if d.Severity == diagnostics.Error {
+			c.syntaxErrs = append(c.syntaxErrs, d.Span.Start)
+		}
 	}
 	if f.Module != nil {
 		var parts []string
@@ -94,7 +105,8 @@ func CheckMain(file *source.File, info *Info, diags *diagnostics.Bag) bool {
 		return true
 	}
 	diags.Report("NEX-E-NAME-004", file, source.Span{}, "no `main` function in %s", file.Name).
-		WithHelp("add an entry point: fn main() { ... }")
+		WithHelp("add an entry point: fn main() { ... }").
+		WithFix(diagnostics.Maybe, "add an empty `main` function", insertAt(len(file.Content), mainStub(file.Content)))
 	return false
 }
 
@@ -114,6 +126,9 @@ func (c *checker) mismatch(sp source.Span, want, got types.Type) *diagnostics.Di
 	d := c.errorf("NEX-E-TYPE-001", sp, "mismatched types: expected `%s`, found `%s`", want, got)
 	if types.IsNumeric(want) && types.IsNumeric(got) {
 		d.WithHelp(fmt.Sprintf("convert explicitly with `as %s`", want))
+		if edits := c.castFix(sp, want.String()); edits != nil {
+			d.WithFix(diagnostics.Maybe, fmt.Sprintf("convert with `as %s`", want), edits...)
+		}
 	}
 	return d
 }
@@ -242,10 +257,13 @@ func (c *checker) resolveType(te ast.TypeExpr) types.Type {
 				return types.Invalid
 			}
 			d := c.errorf("NEX-E-NAME-003", t.Sp, "unknown type `%s`", name)
-			if s, ok := typeSuggestions[name]; ok {
-				d.WithHelp(fmt.Sprintf("did you mean `%s`?", s))
-			} else if s := closest(name, typeNames()); s != "" {
-				d.WithHelp(fmt.Sprintf("did you mean `%s`?", s))
+			s, ok := typeSuggestions[name]
+			if !ok {
+				s = closest(name, typeNames())
+			}
+			if s != "" {
+				d.WithHelp(fmt.Sprintf("did you mean `%s`?", s)).
+					WithFix(diagnostics.Maybe, fmt.Sprintf("replace with `%s`", s), replace(t.Sp, s))
 			}
 			return types.Invalid
 		}
@@ -461,9 +479,15 @@ func (c *checker) checkFunc(fn *Function) {
 		c.declareLocal(p)
 	}
 	body := fn.Decl.Body
+	c.bodySyntax = false
+	for _, pos := range c.syntaxErrs {
+		if pos >= body.Sp.Start && pos < body.Sp.End {
+			c.bodySyntax = true
+		}
+	}
 	errs := c.diags.ErrorCount()
 	t := c.checkBlock(body, fn.Result)
-	if fn.Result != types.Unit && t == types.Unit && body.Tail == nil {
+	if fn.Result != types.Unit && t == types.Unit && body.Tail == nil && !c.bodySyntax {
 		end := source.Span{Start: body.Sp.End - 1, End: body.Sp.End}
 		c.errorf("NEX-E-TYPE-001", end, "mismatched types: function `%s` must return `%s`, but its body ends without a value", fn.Sym.Name, fn.Result).
 			WithHelp("end the body with an expression of type `" + fn.Result.String() + "`, or use `return`")
@@ -481,10 +505,14 @@ func (c *checker) checkFunc(fn *Function) {
 		}
 		if !s.used {
 			c.errorf("NEX-W-NAME-001", s.Ident.Sp, "%s `%s` is never used", s.Kind, s.Name).
-				WithHelp(fmt.Sprintf("remove it, or rename it to `_%s`", s.Name))
+				WithHelp(fmt.Sprintf("remove it, or rename it to `_%s`", s.Name)).
+				WithFix(diagnostics.Always, fmt.Sprintf("rename to `_%s`", s.Name), insertAt(s.Ident.Sp.Start, "_"))
 		} else if s.Mutable && !s.assigned {
-			c.errorf("NEX-W-MUT-001", s.Ident.Sp, "%s `%s` is declared `mut` but never assigned", s.Kind, s.Name).
+			d := c.errorf("NEX-W-MUT-001", s.Ident.Sp, "%s `%s` is declared `mut` but never assigned", s.Kind, s.Name).
 				WithHelp("remove `mut`")
+			if sp, ok := c.mutSpan(s.Ident.Sp.Start); ok {
+				d.WithFix(diagnostics.Always, "remove `mut`", replace(sp, ""))
+			}
 		}
 	}
 	c.fn = nil
@@ -557,9 +585,11 @@ func (c *checker) checkStmtExpr(e ast.Expr) types.Type {
 	}
 	d := c.errorf("NEX-E-TYPE-005", e.Span(), "value of type `%s` is computed but never used", t)
 	if b, ok := e.(*ast.BinaryExpr); ok && b.Op == token.Eq {
-		d.WithHelp("to assign, use `=`, not `==`")
+		d.WithHelp("to assign, use `=`, not `==`").
+			WithFix(diagnostics.Maybe, "replace `==` with `=`", replace(b.OpSpan, "="))
 	} else if c.fn != nil && c.fn.Result == types.Unit && c.fn.Decl.Body.Tail == e {
-		d.WithHelp(fmt.Sprintf("to return this value, declare the function's result type: `-> %s`", t))
+		d.WithHelp(fmt.Sprintf("to return this value, declare the function's result type: `-> %s`", t)).
+			WithFix(diagnostics.Maybe, fmt.Sprintf("declare the result type `%s`", t), insertAt(c.fn.Decl.Body.Sp.Start, "-> "+t.String()+" "))
 	} else {
 		d.WithHelp("assign it with `let`, or remove it")
 	}
@@ -623,6 +653,9 @@ func (c *checker) checkAssign(s *ast.AssignStmt) {
 				d.WithHelp(fmt.Sprintf("declare it with `let mut %s`", sym.Name))
 			}
 			d.WithNote(c.file, sym.Ident.Sp, "`%s` is declared here", sym.Name)
+			if c.canAddMut(sym.Ident.Sp.Start) {
+				d.WithFix(diagnostics.Always, fmt.Sprintf("declare `%s` as `mut`", sym.Name), insertAt(sym.Ident.Sp.Start, "mut "))
+			}
 		}
 		sym.assigned = true
 	default:
@@ -835,6 +868,9 @@ func (c *checker) checkIntLit(e *ast.IntLit, want types.Type, negate bool) types
 		d := c.errorf("NEX-E-TYPE-006", e.Sp, "literal `%s` is out of range for `%s` (%s..=%s)", litText(e.Text, negate), t, lo, hi)
 		if suffix == "" && want == nil {
 			d.WithHelp(fmt.Sprintf("integer literals default to `i32`; for a wider type, add a suffix such as `%si64`", digits))
+			if types.FitsInt(types.I64, v) {
+				d.WithFix(diagnostics.Maybe, "make it an `i64` literal", insertAt(e.Sp.End, "i64"))
+			}
 		}
 		return t
 	}
@@ -885,9 +921,13 @@ func (c *checker) unknownName(id *ast.IdentExpr) {
 		c.unsupported(id, feature)
 		return
 	}
+	if c.bodySyntax {
+		return // probably declared in code that the parser skipped
+	}
 	d := c.errorf("NEX-E-NAME-001", id.Sp, "unknown name `%s`", id.Name.Name)
 	if s := closest(id.Name.Name, c.visibleNames()); s != "" {
-		d.WithHelp(fmt.Sprintf("did you mean `%s`?", s))
+		d.WithHelp(fmt.Sprintf("did you mean `%s`?", s)).
+			WithFix(diagnostics.Maybe, fmt.Sprintf("replace with `%s`", s), replace(id.Sp, s))
 	}
 }
 
@@ -1270,6 +1310,23 @@ func (c *checker) checkIf(e *ast.IfExpr, want types.Type) types.Type {
 		}
 		return want
 	}
+	if untypedBlock(e.Then) {
+		// `if c { 1 } else { x }`: like `1 + x`, the literal takes its type
+		// from the other side, so the else branch is checked first.
+		te := c.checkElse(e.Else, nil)
+		if te == types.Never || te == types.Invalid || !types.IsNumeric(te) {
+			tt := c.checkElse(e.Then, nil)
+			if te == types.Never {
+				return tt
+			}
+			if te != types.Invalid && !types.AssignableTo(te, tt) {
+				c.mismatch(e.Else.Span(), tt, te)
+			}
+			return tt
+		}
+		c.checkElse(e.Then, te)
+		return te
+	}
 	tt := c.checkBlock(e.Then, nil)
 	if tt == types.Never || tt == types.Invalid {
 		return c.checkElse(e.Else, nil)
@@ -1336,4 +1393,34 @@ func (c *checker) checkFor(e *ast.ForExpr) types.Type {
 	c.checkBlock(e.Body, types.Unit)
 	c.loops = c.loops[:len(c.loops)-1]
 	return types.Unit
+}
+
+// mainStub is the text appended to a file to give it a main function.
+func mainStub(content []byte) string {
+	if len(content) > 0 && content[len(content)-1] != '\n' {
+		return "\n\nfn main() {\n}\n"
+	}
+	return "\nfn main() {\n}\n"
+}
+
+// untypedBlock reports whether a block is just an unsuffixed numeric
+// literal, such as `{ 1 }` or `{ -2.5 }`, whose type comes from context.
+func untypedBlock(b *ast.Block) bool {
+	return len(b.Stmts) == 0 && b.Tail != nil && untypedLit(b.Tail)
+}
+
+func untypedLit(e ast.Expr) bool {
+	switch e := e.(type) {
+	case *ast.IntLit:
+		_, suffix := lexer.SplitNumber(e.Text)
+		return suffix == ""
+	case *ast.FloatLit:
+		_, suffix := lexer.SplitNumber(e.Text)
+		return suffix == ""
+	case *ast.ParenExpr:
+		return untypedLit(e.X)
+	case *ast.UnaryExpr:
+		return e.Op == token.Minus && untypedLit(e.X)
+	}
+	return false
 }

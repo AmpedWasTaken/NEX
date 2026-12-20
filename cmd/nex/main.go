@@ -34,7 +34,9 @@ Usage: nex <command> [arguments]
 Build commands:
   build <file.nex>        compile to a native executable (-o out, -O 0..3, --release, --target)
   run <file.nex> [-- args] build to a temporary directory and run
-  check <path>...         type-check files or directories without building
+  check <path>...         type-check files or directories without building (--brief: one line each)
+  fix <path>...           apply the compiler's safe fixes (--all: also review-needed ones, --dry-run)
+  fmt <path>...           format files in the canonical layout (--check, --stdout)
 
 Introspection (all support --json):
   explain <code>          explain a diagnostic code; --list lists all codes
@@ -45,11 +47,15 @@ Introspection (all support --json):
   symbols <path>          list top-level symbols with types and locations
   type <file:line:col>    show the type of the expression at a position
 
+For AI agents:
+  context <path>...       compact project summary for a model's context window
+  mcp                     serve the compiler as Model Context Protocol tools over stdio
+
 Other:
   version                 print version information
 
 Planned and not yet implemented: new, init, add, remove, update, install,
-test, fmt, doc, clean, context, api. See ROADMAP.md.
+test, doc, clean, api. See ROADMAP.md.
 `
 
 func main() {
@@ -86,7 +92,15 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return c.symbols(rest)
 	case "type":
 		return c.typeAt(rest)
-	case "new", "init", "add", "remove", "update", "install", "test", "fmt", "doc", "clean", "context", "api":
+	case "fix":
+		return c.fix(rest)
+	case "fmt":
+		return c.fmtCmd(rest)
+	case "context":
+		return c.contextCmd(rest)
+	case "mcp":
+		return c.mcp(rest)
+	case "new", "init", "add", "remove", "update", "install", "test", "doc", "clean", "api":
 		fmt.Fprintf(stderr, "nex %s: not yet implemented in version %s (see ROADMAP.md)\n", cmd, version.Compiler)
 		return 2
 	}
@@ -194,6 +208,7 @@ func (c *cli) loadOne(cmd string, pos []string) (*source.File, bool) {
 func (c *cli) check(args []string) int {
 	fs := newFlags("check", c.stderr)
 	asJSON := fs.Bool("json", false, "machine-readable output")
+	briefOut := fs.Bool("brief", false, "one line per diagnostic on stdout")
 	pos, _, err := parseFlags(fs, args)
 	if err != nil {
 		return 2
@@ -229,6 +244,11 @@ func (c *cli) check(args []string) int {
 		out["diagnostics"] = jsonDiags(all)
 		out["summary"] = sum
 		c.writeJSON(out)
+	} else if *briefOut {
+		for _, d := range all {
+			fmt.Fprintln(c.stdout, brief(d))
+		}
+		fmt.Fprintf(c.stdout, "%d error(s), %d warning(s) in %d file(s)\n", sum.Errors, sum.Warnings, sum.Files)
 	} else {
 		c.printDiags(all)
 		if sum.Errors > 0 || sum.Warnings > 0 {

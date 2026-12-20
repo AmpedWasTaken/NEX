@@ -402,7 +402,9 @@ func (p *parser) parseFn(start int, doc string, pub, unsafe, needBody bool) *ast
 	} else if needBody {
 		d := p.unexpected("`{` to start the function body")
 		if p.at(token.Newline) && p.peek(1).Kind == token.LBrace {
-			d.WithHelp("put `{` on the same line as the function signature")
+			d.WithHelp("put `{` on the same line as the function signature").
+				WithFix(diagnostics.Always, "move `{` to the end of the signature line",
+					diagnostics.Edit{Span: source.Span{Start: p.prevEnd(), End: p.peek(1).Span.Start}, NewText: " "})
 			p.next()
 			fn.Body = p.parseBlock()
 		}

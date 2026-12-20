@@ -82,7 +82,7 @@ type BuildOptions struct {
 	OptLevel  int    // 0..3
 	Triple    string // empty for the host
 	Debug     bool
-	KeepTemps bool // keep the .ll and runtime files next to the output
+	KeepTemps bool // write the generated .ll next to the output
 }
 
 // BuildResult describes a finished build.
@@ -145,7 +145,11 @@ func Build(u *Unit, o BuildOptions) (*BuildResult, error) {
 	if err := os.WriteFile(llPath, []byte(text), 0o644); err != nil {
 		return nil, err
 	}
-	if err := os.WriteFile(rtPath, []byte(nexrt.Source), 0o644); err != nil {
+	// Link the cached, precompiled runtime; fall back to compiling its
+	// source with the program if the cache cannot be used.
+	if obj, err := clang.RuntimeObject(nexrt.Source, o.Triple, o.Debug); err == nil {
+		rtPath = obj
+	} else if err := os.WriteFile(rtPath, []byte(nexrt.Source), 0o644); err != nil {
 		return nil, err
 	}
 	if o.KeepTemps {

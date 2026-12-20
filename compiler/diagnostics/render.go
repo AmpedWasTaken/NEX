@@ -37,6 +37,7 @@ type JSONDiagnostic struct {
 	Range     JSONRange  `json:"range"`
 	Help      []string   `json:"help"`
 	Notes     []JSONNote `json:"notes"`
+	Fixes     []JSONFix  `json:"fixes"`
 }
 
 // ToJSON converts a diagnostic to its JSON form.
@@ -55,6 +56,7 @@ func (d *Diagnostic) ToJSON() JSONDiagnostic {
 		e := d.File.Position(d.Span.End)
 		j.Line, j.Column, j.EndLine, j.EndColumn = s.Line, s.Column, e.Line, e.Column
 	}
+	j.Fixes = fixesToJSON(d.File, d.Fixes)
 	for _, n := range d.Notes {
 		jn := JSONNote{Message: n.Message}
 		if n.HasSpan && n.File != nil {

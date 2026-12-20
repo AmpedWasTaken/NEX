@@ -50,15 +50,21 @@ func Find() (*Clang, error) {
 		}
 	}
 	for _, c := range candidates {
-		if st, err := os.Stat(c); err != nil || st.IsDir() {
+		st, err := os.Stat(c)
+		if err != nil || st.IsDir() {
 			continue
+		}
+		if v, ok := cachedVersion(c, st); ok {
+			return &Clang{Path: c, Version: v}, nil
 		}
 		out, err := exec.Command(c, "--version").Output()
 		if err != nil {
 			continue
 		}
 		first, _, _ := strings.Cut(strings.TrimSpace(string(out)), "\n")
-		return &Clang{Path: c, Version: strings.TrimSpace(first)}, nil
+		v := strings.TrimSpace(first)
+		storeVersion(c, st, v)
+		return &Clang{Path: c, Version: v}, nil
 	}
 	return nil, ErrNotFound
 }

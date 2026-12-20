@@ -1,0 +1,17 @@
+// An unsuffixed literal in the `then` branch takes the type of the `else`
+// branch, as in `1 + x`.
+fn pick(x: i64, c: bool) -> i64 {
+    let y = if c { 1 } else { x }
+    y * 3000000000
+}
+
+fn ratio(c: bool) -> f32 {
+    if c { 2.5 } else if !c { 1.0f32 } else { 0.0 }
+}
+
+fn main() {
+    println(pick(7, true))
+    println(pick(7, false))
+    println(ratio(true))
+    println(ratio(false))
+}

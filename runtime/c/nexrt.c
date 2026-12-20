@@ -147,6 +147,7 @@ int main(int argc, char **argv) {
 #if defined(_WIN32)
     /* Write "\n" as-is: NEX programs produce the same bytes on every OS. */
     _setmode(_fileno(stdout), _O_BINARY);
+    _setmode(_fileno(stderr), _O_BINARY);
 #endif
     nex_user_main();
     fflush(stdout);

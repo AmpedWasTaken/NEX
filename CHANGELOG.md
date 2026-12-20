@@ -2,7 +2,25 @@
 
 All notable changes to NEX are recorded here. Versions follow [compatibility.md](docs/specification/compatibility.md).
 
-## [Unreleased] — 0.1.0 (first milestone)
+## [Unreleased]
+
+### Added
+
+- Benchmarks: 8 kernels in NEX, C, Rust, Go and JavaScript, a runner that verifies identical output and reports medians with warm-up, and results in the README.
+- Machine-applicable fixes in diagnostics (`fixes` in JSON, `always`/`maybe`), and `nex fix`.
+- `nex fmt`, a formatter that keeps comments and verifies the result parses to the same program.
+- `nex context`, a compact project summary for a model's context window.
+- `nex mcp`, a Model Context Protocol server.
+- `nex check --brief`, one line per diagnostic.
+
+### Changed
+
+- An unsuffixed literal in the `then` branch of an `if` takes the type of the `else` branch: `if c { 1 } else { x_i64 }` is `i64`.
+- Unknown-name and missing-result errors are no longer reported in a function that has a syntax error.
+- The C runtime is compiled once and cached, and the clang version is cached: builds start one process instead of three.
+- On Windows, panic messages on standard error end in `\n`, like standard output.
+
+## 0.1.0 (first milestone)
 
 ### Added
 

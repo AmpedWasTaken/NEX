@@ -1,0 +1,14 @@
+// A syntax error in a function body hides the errors that recovery causes
+// in that body (names declared in skipped code, a skipped result value),
+// but not real errors elsewhere.
+
+fn total(n: i32) -> i32 {
+    let sum = n * (2 +
+    let other = 3 //~ NEX-E-PARSE-001
+    sum + other
+}
+
+fn main() {
+    println(total(1))
+    println(missing) //~ NEX-E-NAME-001
+}

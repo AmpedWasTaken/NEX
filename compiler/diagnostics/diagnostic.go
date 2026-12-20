@@ -38,6 +38,7 @@ type Diagnostic struct {
 	Span     source.Span
 	Help     []string
 	Notes    []Note
+	Fixes    []Fix
 }
 
 // WithHelp appends help lines and returns d for chaining.

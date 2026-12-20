@@ -5,7 +5,7 @@ How an agent should produce working NEX 0.1 code. The longer version is [docs/ai
 ## Loop
 
 ```
-write code → nex check --json → fix by code → repeat → nex run
+write code → nex fix → nex check --brief (or --json) → fix by code → repeat → nex fmt → nex run
 ```
 
 Stop when `"success": true` and `diagnostics` is empty.
