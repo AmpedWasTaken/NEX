@@ -14,7 +14,7 @@ Relevant issues include:
 
 ## Current guarantees (0.1)
 
-- Integer overflow, division by zero and out-of-range shifts are checked at run time in all build modes.
+- Integer overflow, division by zero and out-of-range shifts are checked at run time in all build modes, unless the program uses the wrapping operators `+%`, `-%`, `*%` or is built with `--overflow wrap` (division and shift checks remain).
 - NEX 0.1 programs cannot allocate memory, use pointers or call foreign code, so they cannot cause memory errors through NEX code. The C runtime is small and reviewed by hand.
 
 ## Supported versions

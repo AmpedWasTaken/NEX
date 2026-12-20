@@ -19,6 +19,7 @@ import (
 	"strings"
 
 	"github.com/AmpedWasTaken/NEX/compiler/ast"
+	"github.com/AmpedWasTaken/NEX/compiler/backend/llvm"
 	"github.com/AmpedWasTaken/NEX/compiler/diagnostics"
 	"github.com/AmpedWasTaken/NEX/compiler/driver"
 	"github.com/AmpedWasTaken/NEX/compiler/ir"
@@ -268,6 +269,7 @@ type buildFlags struct {
 	target    *string
 	keepTemps *bool
 	debug     *bool
+	overflow  *string
 	asJSON    *bool
 }
 
@@ -279,12 +281,23 @@ func addBuildFlags(fs *flag.FlagSet) *buildFlags {
 		target:    fs.String("target", "", "LLVM target triple (default: host)"),
 		keepTemps: fs.Bool("keep-temps", false, "write the generated .ll next to the output"),
 		debug:     fs.Bool("g", false, "include debug information (runtime only in this version)"),
+		overflow:  fs.String("overflow", "panic", "integer overflow in + - *: panic (default) or wrap"),
 		asJSON:    fs.Bool("json", false, "machine-readable output"),
 	}
 }
 
+// valid reports whether the flag values are usable, printing why not.
+func (b *buildFlags) valid(cmd string, stderr io.Writer) bool {
+	if *b.overflow != "panic" && *b.overflow != "wrap" {
+		fmt.Fprintf(stderr, "nex %s: --overflow must be `panic` or `wrap`, not %q\n", cmd, *b.overflow)
+		return false
+	}
+	return true
+}
+
 func (b *buildFlags) options() driver.BuildOptions {
-	o := driver.BuildOptions{Output: *b.output, OptLevel: *b.opt, Triple: *b.target, KeepTemps: *b.keepTemps, Debug: *b.debug}
+	o := driver.BuildOptions{Output: *b.output, OptLevel: *b.opt, Triple: *b.target, KeepTemps: *b.keepTemps, Debug: *b.debug,
+		WrapOverflow: *b.overflow == "wrap"}
 	if *b.release && o.OptLevel == 0 {
 		o.OptLevel = 2
 	}
@@ -295,7 +308,7 @@ func (c *cli) build(args []string) int {
 	fs := newFlags("build", c.stderr)
 	bf := addBuildFlags(fs)
 	pos, _, err := parseFlags(fs, args)
-	if err != nil {
+	if err != nil || !bf.valid("build", c.stderr) {
 		return 2
 	}
 	f, ok := c.loadOne("build", pos)
@@ -319,7 +332,7 @@ func (c *cli) build(args []string) int {
 	} else {
 		c.printDiags(diags)
 		if res != nil {
-			fmt.Fprintf(c.stderr, "built %s (-O%d, %d ms)\n", res.Output, res.OptLevel, res.Millis)
+			fmt.Fprintf(c.stderr, "built %s (-O%d, overflow %s, %d ms)\n", res.Output, res.OptLevel, res.Overflow, res.Millis)
 		}
 	}
 	if res == nil {
@@ -338,7 +351,7 @@ func (c *cli) runCmd(args []string) int {
 	fs := newFlags("run", c.stderr)
 	bf := addBuildFlags(fs)
 	pos, extra, err := parseFlags(fs, args)
-	if err != nil {
+	if err != nil || !bf.valid("run", c.stderr) {
 		return 2
 	}
 	f, ok := c.loadOne("run", pos)
@@ -550,8 +563,13 @@ func (c *cli) llvm(args []string) int {
 	fs := newFlags("llvm", c.stderr)
 	output := fs.String("o", "", "write to this file instead of stdout")
 	target := fs.String("target", "", "LLVM target triple")
+	overflow := fs.String("overflow", "panic", "integer overflow in + - *: panic (default) or wrap")
 	pos, _, err := parseFlags(fs, args)
 	if err != nil {
+		return 2
+	}
+	if *overflow != "panic" && *overflow != "wrap" {
+		fmt.Fprintf(c.stderr, "nex llvm: --overflow must be `panic` or `wrap`, not %q\n", *overflow)
 		return 2
 	}
 	f, ok := c.loadOne("llvm", pos)
@@ -563,7 +581,7 @@ func (c *cli) llvm(args []string) int {
 	if u.Diags.HasErrors() {
 		return 1
 	}
-	text, err := driver.EmitLLVM(u, *target)
+	text, err := driver.EmitLLVM(u, llvm.Options{Triple: *target, WrapOverflow: *overflow == "wrap"})
 	if err != nil {
 		fmt.Fprintf(c.stderr, "nex llvm: %v\n", err)
 		return 2

@@ -123,6 +123,9 @@ const (
 	OpAdd Op = iota // integer ops trap on overflow
 	OpSub
 	OpMul
+	OpAddWrap // two's complement wrapping; never traps
+	OpSubWrap
+	OpMulWrap
 	OpDiv // traps on division by zero and signed overflow
 	OpRem // traps on division by zero and signed overflow
 	OpAnd
@@ -140,7 +143,7 @@ const (
 	OpNot // logical not on bool, bitwise not on integers
 )
 
-var opNames = [...]string{"add", "sub", "mul", "div", "rem", "and", "or", "xor", "shl", "shr",
+var opNames = [...]string{"add", "sub", "mul", "add.wrap", "sub.wrap", "mul.wrap", "div", "rem", "and", "or", "xor", "shl", "shr",
 	"eq", "ne", "lt", "le", "gt", "ge", "neg", "not"}
 
 func (o Op) String() string { return opNames[o] }

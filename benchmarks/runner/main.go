@@ -7,8 +7,9 @@
 //	go run ./benchmarks/runner            # 10 timed runs per program
 //	go run ./benchmarks/runner -runs 3    # quicker, noisier
 //	go run ./benchmarks/runner -only fib  # one benchmark
+//	go run ./benchmarks/runner -charts    # redraw charts and README from latest.json
 //
-// It writes benchmarks/results/latest.json and latest.md and, unless
+// It writes benchmarks/results/latest.json, latest.md and the SVG charts and, unless
 // -readme=false, replaces the section of README.md between the
 // BENCHMARKS:START and BENCHMARKS:END markers.
 package main
@@ -16,6 +17,8 @@ package main
 import (
 	"bufio"
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -59,10 +62,14 @@ type sample struct {
 }
 
 type benchResult struct {
-	Name        string             `json:"name"`
-	Description string             `json:"description"`
-	Output      string             `json:"output"`
-	Results     map[string]*sample `json:"results"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Output      string `json:"output"`
+	// For long outputs Output holds only the first and last lines; the
+	// whole output is identified by its size and SHA-256.
+	OutputBytes  int                `json:"output_bytes,omitempty"`
+	OutputSHA256 string             `json:"output_sha256,omitempty"`
+	Results      map[string]*sample `json:"results"`
 }
 
 type host struct {
@@ -97,7 +104,15 @@ func main() {
 	warmup := flag.Int("warmup", 2, "untimed runs per program after the verification run")
 	only := flag.String("only", "", "comma-separated benchmark names to run (default: all)")
 	updateReadme := flag.Bool("readme", true, "update the benchmark section of README.md")
+	chartsOnly := flag.Bool("charts", false, "only redraw the charts and the README section from results/latest.json")
 	flag.Parse()
+	if *chartsOnly {
+		if err := redraw(*updateReadme); err != nil {
+			fmt.Fprintln(os.Stderr, "runner:", err)
+			os.Exit(1)
+		}
+		return
+	}
 	if err := run(*runs, *warmup, *only, *updateReadme); err != nil {
 		fmt.Fprintln(os.Stderr, "runner:", err)
 		os.Exit(1)
@@ -191,7 +206,7 @@ func run(runs, warmup int, only string, updateReadme bool) error {
 				br.Output = out
 			} else if out != br.Output {
 				s.Status = "wrong-output"
-				s.Error = fmt.Sprintf("printed %q, expected %q", out, br.Output)
+				s.Error = fmt.Sprintf("printed %q, expected %q", clip(out), clip(br.Output))
 				fmt.Printf("  %-16s WRONG OUTPUT: %s\n", v.ID, s.Error)
 				continue
 			}
@@ -234,17 +249,10 @@ func run(runs, warmup int, only string, updateReadme bool) error {
 	if err := os.MkdirAll(resDir, 0o755); err != nil {
 		return err
 	}
-	js, err := json.MarshalIndent(rep, "", "  ")
-	if err != nil {
+	if err := writeResults(rep, resDir); err != nil {
 		return err
 	}
-	if err := os.WriteFile(filepath.Join(resDir, "latest.json"), append(js, '\n'), 0o644); err != nil {
-		return err
-	}
-	if err := os.WriteFile(filepath.Join(resDir, "latest.md"), []byte(detailed(rep)), 0o644); err != nil {
-		return err
-	}
-	fmt.Println("\nwrote benchmarks/results/latest.json and latest.md")
+	fmt.Println("\nwrote benchmarks/results/latest.json, latest.md and charts")
 	if updateReadme {
 		if only != "" {
 			fmt.Println("README.md not updated: -only was given")
@@ -282,6 +290,13 @@ func detect(nexBin, tmp string) ([]*variant, map[string]string, []string) {
 		Command: "nex build --release (clang -O2)",
 		build: func(src, out string) *exec.Cmd {
 			return exec.Command(nexBin, "build", "--release", src, "-o", out)
+		},
+		run: runBin,
+	}, &variant{
+		ID: "nex-unchecked", Label: "NEX (unchecked)", Lang: "nex",
+		Command: "nex build --release --overflow wrap (clang -O2)",
+		build: func(src, out string) *exec.Cmd {
+			return exec.Command(nexBin, "build", "--release", "--overflow", "wrap", src, "-o", out)
 		},
 		run: runBin,
 	})
@@ -534,7 +549,12 @@ func header(rep *report) string {
 // summary is the README section.
 func summary(rep *report) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "Measured on %s Times are wall-clock milliseconds, including process start-up; in parentheses, time relative to the fastest program for that benchmark (1.00× = fastest; lower is better). **Checked** builds trap on integer overflow, as NEX always does.\n\n", header(rep))
+	b.WriteString(pictureHTML("summary", summaryAlt(rep)))
+	b.WriteString("\n")
+	b.WriteString(pictureHTML("benchmarks", panelsAlt(rep)))
+	b.WriteString("\n")
+	b.WriteString(computeOnly(rep))
+	fmt.Fprintf(&b, "Measured on %s Times are wall-clock milliseconds, including process start-up; in parentheses, time relative to the fastest program for that benchmark (1.00× = fastest; lower is better). **Checked** builds trap on integer overflow, as NEX does by default; **unchecked** NEX is built with `--overflow wrap`, which makes `+`, `-` and `*` wrap like C, Go and Rust release builds (division by zero and invalid shifts are still checked).\n\n", header(rep))
 	b.WriteString("| Benchmark |")
 	for _, v := range rep.Variants {
 		fmt.Fprintf(&b, " %s |", v.Label)
@@ -567,10 +587,10 @@ func summary(rep *report) string {
 
 	b.WriteString("Build time and executable size (median over the benchmarks):\n\n| | Build time | Executable size |\n|---|---:|---:|\n")
 	for _, v := range rep.Variants {
-		if v.build == nil {
-			continue
-		}
 		bt, sz := buildStats(rep, v.ID)
+		if bt == 0 {
+			continue // interpreted
+		}
 		fmt.Fprintf(&b, "| %s | %s ms | %s |\n", v.Label, fmtMS(bt), fmtSize(sz))
 	}
 	b.WriteString("\nBenchmarks:\n\n")
@@ -630,7 +650,11 @@ func detailed(rep *report) string {
 		fmt.Fprintf(&b, "| %s | `%s` | %s |\n", v.Label, v.Command, c)
 	}
 	for _, br := range rep.Benchmarks {
-		fmt.Fprintf(&b, "\n## %s\n\n%s\n\nOutput (identical for all variants):\n\n```\n%s```\n\n", br.Name, br.Description, br.Output)
+		if br.OutputSHA256 != "" {
+			fmt.Fprintf(&b, "\n## %s\n\n%s\n\nOutput (identical for all variants; %d bytes, SHA-256 `%s`), first and last lines:\n\n```\n%s```\n\n", br.Name, br.Description, br.OutputBytes, br.OutputSHA256, br.Output)
+		} else {
+			fmt.Fprintf(&b, "\n## %s\n\n%s\n\nOutput (identical for all variants):\n\n```\n%s```\n\n", br.Name, br.Description, br.Output)
+		}
 		b.WriteString("| Variant | Median ms | Min ms | Std dev | vs fastest | Build ms | Size |\n|---|---:|---:|---:|---:|---:|---:|\n")
 		for _, v := range rep.Variants {
 			s := br.Results[v.ID]
@@ -760,3 +784,104 @@ func exe(path string) string {
 func ms(d time.Duration) float64 { return float64(d.Microseconds()) / 1000 }
 
 func round1(v float64) float64 { return math.Round(v*10) / 10 }
+
+func summaryAlt(rep *report) string {
+	var parts []string
+	for _, v := range rep.Variants {
+		if g, n := geomean(rep, v.ID); n > 0 {
+			parts = append(parts, fmt.Sprintf("%s %s", v.Label, fmtRatio(g)))
+		}
+	}
+	return "Bar chart of the geometric mean of time relative to the fastest program, lower is better: " + strings.Join(parts, ", ") + "."
+}
+
+// redraw regenerates the charts and the README section from latest.json.
+func redraw(updateReadme bool) error {
+	root, err := repoRoot()
+	if err != nil {
+		return err
+	}
+	resDir := filepath.Join(root, "benchmarks", "results")
+	js, err := os.ReadFile(filepath.Join(resDir, "latest.json"))
+	if err != nil {
+		return err
+	}
+	var rep report
+	if err := json.Unmarshal(js, &rep); err != nil {
+		return err
+	}
+	if err := writeResults(&rep, resDir); err != nil {
+		return err
+	}
+	fmt.Println("wrote benchmarks/results")
+	if updateReadme {
+		if err := replaceSection(filepath.Join(root, "README.md"), summary(&rep)); err != nil {
+			return err
+		}
+		fmt.Println("updated README.md")
+	}
+	return nil
+}
+
+// writeResults writes latest.json, latest.md and the charts.
+func writeResults(rep *report, resDir string) error {
+	for _, br := range rep.Benchmarks {
+		compactOutput(br)
+	}
+	js, err := json.MarshalIndent(rep, "", "  ")
+	if err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(resDir, "latest.json"), append(js, '\n'), 0o644); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(resDir, "latest.md"), []byte(detailed(rep)), 0o644); err != nil {
+		return err
+	}
+	return writeCharts(rep, resDir)
+}
+
+// compactOutput replaces an output longer than a few lines by its first
+// and last lines, keeping its size and hash.
+func compactOutput(br *benchResult) {
+	if len(br.Output) <= 1024 || br.OutputSHA256 != "" {
+		return
+	}
+	sum := sha256.Sum256([]byte(br.Output))
+	br.OutputSHA256 = hex.EncodeToString(sum[:])
+	br.OutputBytes = len(br.Output)
+	lines := strings.Split(strings.TrimSuffix(br.Output, "\n"), "\n")
+	br.Output = fmt.Sprintf("%s\n... (%d lines in all)\n%s\n", strings.Join(lines[:3], "\n"), len(lines), lines[len(lines)-1])
+}
+
+func clip(s string) string {
+	if len(s) > 200 {
+		return s[:200] + "..."
+	}
+	return s
+}
+
+// outputBenchmarks measure I/O rather than generated code.
+var outputBenchmarks = map[string]bool{"printnum": true}
+
+// computeOnly states the geometric means without the output benchmarks,
+// because one fast or slow I/O library can move the overall mean a lot.
+func computeOnly(rep *report) string {
+	sub := &report{Variants: rep.Variants}
+	for _, br := range rep.Benchmarks {
+		if !outputBenchmarks[br.Name] {
+			sub.Benchmarks = append(sub.Benchmarks, br)
+		}
+	}
+	if len(sub.Benchmarks) == len(rep.Benchmarks) || len(sub.Benchmarks) == 0 {
+		return ""
+	}
+	var parts []string
+	for _, v := range rep.Variants {
+		if g, n := geomean(sub, v.ID); n > 0 {
+			parts = append(parts, fmt.Sprintf("%s %s", v.Label, fmtRatio(g)))
+		}
+	}
+	return fmt.Sprintf("The overall means include `printnum`, where the speed of each language's output library dominates. Over the %d compute kernels alone, the geometric means relative to the fastest program are: %s.\n\n",
+		len(sub.Benchmarks), strings.Join(parts, ", "))
+}

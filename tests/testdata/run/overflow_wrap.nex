@@ -1,0 +1,21 @@
+// overflow: wrap
+// exit: 101
+// stderr: panic: division by zero
+// stderr: overflow_wrap.nex:20:15
+
+// Built with `--overflow wrap`: + - * and negation wrap; division by
+// zero and invalid shifts still panic.
+fn main() {
+    let a: u8 = 200
+    println(a + 100)
+    println(a - 201)
+    println(a * 2)
+    let m: i64 = -9223372036854775807 - 1
+    println(-m)
+    println(m - 1)
+    let mut x: i16 = 32767
+    x += 1
+    println(x)
+    let zero = a - 200
+    println(a / zero)
+}

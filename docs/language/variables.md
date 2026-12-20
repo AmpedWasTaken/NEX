@@ -18,7 +18,7 @@ let _ = value
 ## Semantics
 
 - The type is the declared type, or inferred from the value.
-- An immutable binding cannot be assigned again. A `mut` binding can be assigned with `=` or a compound operator (`+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`, `<<=`, `>>=`).
+- An immutable binding cannot be assigned again. A `mut` binding can be assigned with `=` or a compound operator (`+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`, `<<=`, `>>=`, and the wrapping `+%=`, `-%=`, `*%=`).
 - Assignment is a statement, not an expression.
 - A new `let` with the same name **shadows** the earlier binding from that point on.
 - A binding is visible from its `let` to the end of the enclosing block.

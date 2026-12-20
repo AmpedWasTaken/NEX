@@ -15,3 +15,4 @@ Each record states a decision, its context, and its consequences. Records are ne
 | [0009](0009-builtins-before-stdlib.md) | `print`, `println`, `panic`, `assert` as intrinsics until the standard library exists | accepted |
 | [0010](0010-tested-documentation.md) | Documentation examples are compiled by the test suite | accepted |
 | [0011](0011-type-declaration-syntax.md) | `type Name = { ... }` for structs, `.` for all paths | accepted |
+| [0012](0012-opt-in-wrapping-arithmetic.md) | Wrapping operators `+%` `-%` `*%` and `--overflow wrap`; checks stay the default | accepted |

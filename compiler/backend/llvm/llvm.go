@@ -26,6 +26,10 @@ type Options struct {
 	// Triple is the LLVM target triple. Empty means the default target of
 	// the clang that compiles the output.
 	Triple string
+	// WrapOverflow makes `+`, `-`, `*` and negation on integers wrap
+	// (two's complement) instead of panicking on overflow, as with
+	// `nex build --overflow wrap`. Division and shift checks are kept.
+	WrapOverflow bool
 }
 
 // EntrySymbol is the C symbol of the generated entry wrapper that the
@@ -34,6 +38,7 @@ const EntrySymbol = "nex_user_main"
 
 type emitter struct {
 	mod     *ir.Module
+	opts    Options
 	out     strings.Builder
 	strs    map[string]int // string constant -> global index
 	strList []string
@@ -53,7 +58,7 @@ func Emit(m *ir.Module, opts Options) (string, error) {
 	if errs := ir.Verify(m); len(errs) > 0 {
 		return "", fmt.Errorf("llvm: invalid IR: %v", errs)
 	}
-	e := &emitter{mod: m, strs: map[string]int{}, decls: map[string]string{}}
+	e := &emitter{mod: m, opts: opts, strs: map[string]int{}, decls: map[string]string{}}
 	fileName := "<unknown>"
 	if m.File != nil {
 		fileName = m.File.Name
@@ -415,11 +420,19 @@ func (e *emitter) binary(in *ir.Binary) {
 	}
 
 	switch in.Op {
+	case ir.OpAddWrap, ir.OpSubWrap, ir.OpMulWrap:
+		op := map[ir.Op]string{ir.OpAddWrap: "add", ir.OpSubWrap: "sub", ir.OpMulWrap: "mul"}[in.Op]
+		e.line("%s = %s %s %s, %s", dst, op, lt, x, y)
+		return
 	case ir.OpAdd, ir.OpSub, ir.OpMul:
 		if t.Kind == ir.TBool {
 			break
 		}
 		name := map[ir.Op]string{ir.OpAdd: "add", ir.OpSub: "sub", ir.OpMul: "mul"}[in.Op]
+		if e.opts.WrapOverflow {
+			e.line("%s = %s %s %s, %s", dst, name, lt, x, y)
+			return
+		}
 		s := "u"
 		if signed {
 			s = "s"
@@ -479,6 +492,8 @@ func (e *emitter) unary(in *ir.Unary) {
 	switch {
 	case in.Op == ir.OpNeg && t.Kind == ir.TFloat:
 		e.line("%s = fneg %s %s", dst, lt, x)
+	case in.Op == ir.OpNeg && e.opts.WrapOverflow:
+		e.line("%s = sub %s 0, %s", dst, lt, x)
 	case in.Op == ir.OpNeg:
 		intr := "llvm.ssub.with.overflow." + lt
 		fn := e.intrinsic(intr, fmt.Sprintf("declare { %s, i1 } @%s(%s, %s)", lt, intr, lt, lt))

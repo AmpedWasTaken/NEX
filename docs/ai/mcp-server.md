@@ -19,7 +19,7 @@ All tools take either `source` (NEX program text) or `path` (a `.nex` file; for 
 | `nex_check` | `source` or `path` | `nex check --json` output |
 | `nex_fix` | `source` or `path`, `all`, `write` | `nex fix --json` output; without `write` (or with `source`) a dry run whose `content` is the fixed text |
 | `nex_format` | `source` or `path`, `write` | the formatted text; with `path` and `write`, `nex fmt --json` output |
-| `nex_run` | `source` or `path`, `release`, `timeout_seconds` (default 10, max 120) | `success`, `stage` (`check`, `build` or `run`), `exit_code`, `stdout`, `stderr`, `timed_out`, `run_ms`, `diagnostics` |
+| `nex_run` | `source` or `path`, `release`, `overflow` (`panic` or `wrap`), `timeout_seconds` (default 10, max 120) | `success`, `stage` (`check`, `build` or `run`), `exit_code`, `stdout`, `stderr`, `timed_out`, `run_ms`, `diagnostics` |
 | `nex_explain` | `code` (optional) | `nex explain --json`; without `code`, the list of all codes |
 | `nex_symbols` | `source` or `path` | `nex symbols --json` output |
 | `nex_type_at` | `source` or `path`, `line`, `column` | `nex type --json` output |

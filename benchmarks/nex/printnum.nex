@@ -1,0 +1,11 @@
+// Print 3 million integers, one per line: integer formatting and buffered output.
+const LINES: u64 = 3000000
+const MOD: u64 = 1000000007
+
+fn main() {
+    let mut h: u64 = 0
+    for i in 0..LINES {
+        h = (h * 31 + i) % MOD
+        println(h)
+    }
+}

@@ -10,9 +10,10 @@ Latest results: [results/latest.md](results/latest.md) (summary in the main [REA
 go run ./benchmarks/runner              # all benchmarks, 10 timed runs each
 go run ./benchmarks/runner -runs 3      # quicker, noisier
 go run ./benchmarks/runner -only fib,gcd -readme=false
+go run ./benchmarks/runner -charts      # redraw charts and README from results/latest.json
 ```
 
-The runner builds `nex` from the repository, finds the other toolchains on `PATH` (clang via `NEX_CLANG` or the usual LLVM locations), and skips any that are missing. It writes `results/latest.json` and `results/latest.md` and replaces the benchmark section of the main README unless `-readme=false` or `-only` is given. It exits with an error if any program fails to build, crashes, or prints a different result.
+The runner builds `nex` from the repository, finds the other toolchains on `PATH` (clang via `NEX_CLANG` or the usual LLVM locations), and skips any that are missing. It writes `results/latest.json`, `results/latest.md` and the charts (`results/summary-{light,dark}.svg`, `results/benchmarks-{light,dark}.svg`, generated from the same data) and replaces the benchmark section of the main README unless `-readme=false` or `-only` is given. It exits with an error if any program fails to build, crashes, or prints a different result.
 
 ## The benchmarks
 
@@ -26,14 +27,17 @@ The runner builds `nex` from the repository, finds the other toolchains on `PATH
 | `gcd` | remainder, small loops, a call per pair | 3000 × 3000 pairs |
 | `modhash` | checked 64-bit multiply and add, modulo by a constant | 300,000,000 steps |
 | `leibniz` | a long chain of dependent float additions with division | 400,000,000 terms |
+| `printnum` | integer formatting and buffered output to a pipe | 3,000,000 lines (≈29 MB) |
 
-Sources: `nex/`, `c/`, `rust/`, `go/<name>/`, `js/`. There is no JavaScript `xorshift` because JavaScript numbers cannot represent 64-bit integers without `BigInt`, which would measure something else.
+Sources: `nex/`, `c/`, `rust/`, `go/<name>/`, `js/`.
+
+In `printnum` every program buffers its output as a performance-aware programmer would: NEX's `println` is buffered by the runtime (line by line only on a terminal), C's stdio buffers when output is not a terminal, Rust uses `BufWriter`, Go `bufio.Writer` with `strconv.AppendUint`, and JavaScript writes 65,536 lines per `process.stdout.write`. There is no JavaScript `xorshift` because JavaScript numbers cannot represent 64-bit integers without `BigInt`, which would measure something else.
 
 ## Rules
 
 1. **Same algorithm, same types, same operation order** in every language. No intrinsics, SIMD, threads, unsafe tricks or hand-unrolling. Each port reads like ordinary code in its language.
 2. **Usual release settings:** NEX `nex build --release` (clang `-O2`), C `-O2`, Rust `-C opt-level=3` (what `cargo build --release` uses), Go `go build`. No `-march=native`, no LTO, no profile-guided optimization, no fast-math.
-3. **Safety is part of the comparison.** NEX always traps on integer overflow, division by zero and invalid shifts. C and Rust release builds do not check overflow, so each also runs as a **checked** variant: C with `-fsanitize=signed-integer-overflow,unsigned-integer-overflow,integer-divide-by-zero -fsanitize-trap=all`, Rust with `-C overflow-checks=on`. Go wraps silently; JavaScript uses doubles.
+3. **Safety is part of the comparison.** By default NEX traps on integer overflow, division by zero and invalid shifts. It also runs as **NEX (unchecked)**, built with `--overflow wrap`, where `+`, `-` and `*` wrap (division and shift checks stay). C and Rust release builds do not check overflow, so each also runs as a **checked** variant: C with `-fsanitize=signed-integer-overflow,unsigned-integer-overflow,integer-divide-by-zero -fsanitize-trap=all`, Rust with `-C overflow-checks=on`. Go wraps silently; JavaScript uses doubles.
 4. **Outputs must match.** Every program prints the same integers; a variant whose output differs is reported as `wrong-output` and excluded.
 5. **Inputs are compile-time constants** in every language, because NEX 0.1 cannot read input yet. All compilers see the same constants; none of the kernels has a closed form an optimizer could substitute.
 
@@ -41,13 +45,15 @@ Sources: `nex/`, `c/`, `rust/`, `go/<name>/`, `js/`. There is no JavaScript `xor
 
 - One untimed verification run, then two untimed warm-up runs per program. (On Windows the first runs of a newly built executable are slowed by malware scanning, by up to ~150 ms.)
 - Then `-runs` rounds; each round runs every program once, starting at a different program each round so that none always runs first.
-- Reported: median wall-clock time of the process, including start-up (about 1–2 ms for native programs, ~30–40 ms for Node.js). Each benchmark runs for hundreds of milliseconds, so start-up is a small part of it.
+- Reported: median wall-clock time of the process, including start-up (about 1–2 ms for native programs, ~30–40 ms for Node.js). Each benchmark runs for at least ~100 milliseconds, so start-up is a small part of it.
+- Output goes to a pipe read by the runner, as when a program's output is redirected.
 - Ratios are relative to the **fastest** program on that benchmark. The summary row is the geometric mean of those ratios.
-- Build time is the wall-clock time of one build command, including the compiler's own start-up and linking; the Go build cache is pre-filled with the standard library so that only the benchmark is compiled. NEX's time includes compiling its C runtime each time.
+- Build time is the wall-clock time of one build command, including the compiler's own start-up and linking; the Go build cache is pre-filled with the standard library so that only the benchmark is compiled. NEX compiles its C runtime once and caches the object file, like a standard library.
 
 ## Caveats
 
-- These are **micro-benchmarks** of scalar code. They say how good the generated code is for loops, arithmetic and calls; they say nothing about memory allocation, data structures, I/O or concurrency, which NEX does not have yet.
+- These are **micro-benchmarks** of scalar code. They say how good the generated code is for loops, arithmetic and calls; apart from `printnum`, they say nothing about I/O, and nothing about memory allocation, data structures or concurrency, which NEX does not have yet.
 - NEX and C (clang) share the LLVM backend, so differences between them come from the shape of the IR each front end produces and from NEX's checks. That shape can matter in either direction: on `mandelbrot` clang's SLP vectorizer packs two C variables into one SIMD register, which makes the C program about twice as slow (`-fno-slp-vectorize` removes the difference); NEX's IR does not trigger this. That is luck, not a NEX optimization.
 - gcc sometimes wins by large margins on specific patterns (for example, it partially unrolls the recursion in `fib`).
+- `printnum` measures each language's standard way of formatting and writing integers. NEX's runtime has a specialized integer formatter and writes its buffer straight to the file descriptor; Rust's `writeln!` and Go's `bufio` are general-purpose. C's result here reflects the Windows C runtime (UCRT), whose `printf` is slow; with glibc on Linux, expect C to be much closer.
 - Results come from one machine. Expect different ratios on other CPUs and operating systems; run the suite yourself.

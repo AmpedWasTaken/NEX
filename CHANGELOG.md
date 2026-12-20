@@ -12,6 +12,9 @@ All notable changes to NEX are recorded here. Versions follow [compatibility.md]
 - `nex context`, a compact project summary for a model's context window.
 - `nex mcp`, a Model Context Protocol server.
 - `nex check --brief`, one line per diagnostic.
+- Wrapping operators `+%`, `-%`, `*%` and `+%=`, `-%=`, `*%=` (integers; never panic), and `--overflow wrap` for `build`, `run`, `llvm` and the MCP `nex_run` tool ([ADR 0012](docs/decisions/0012-opt-in-wrapping-arithmetic.md)). Overflow checks stay the default.
+- Benchmarks: an unchecked NEX variant and `printnum`, an output benchmark; SVG charts (light and dark) generated from the results; long program outputs are stored as a hash.
+- README header image.
 
 ### Changed
 
@@ -19,6 +22,8 @@ All notable changes to NEX are recorded here. Versions follow [compatibility.md]
 - Unknown-name and missing-result errors are no longer reported in a function that has a syntax error.
 - The C runtime is compiled once and cached, and the clang version is cached: builds start one process instead of three.
 - On Windows, panic messages on standard error end in `\n`, like standard output.
+- The runtime writes output through its own buffer instead of C stdio and formats integers itself: printing integers is about 6× faster, and floats about 5× faster (at most three formatting attempts instead of up to 17). Output is flushed per line only when standard output is a console.
+- `for` loop increments are no longer overflow-checked; they cannot overflow.
 
 ## 0.1.0 (first milestone)
 

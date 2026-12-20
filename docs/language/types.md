@@ -15,6 +15,7 @@ Every value has a type known at compile time. NEX never converts between types i
 - Integer literals take their type from context, default `i32`; float literals default to `f64`. A suffix fixes the type: `255u8`, `1.5f32`.
 - Arithmetic requires both operands to have the same type. Convert with `as`.
 - Integer overflow, division by zero and oversized shifts panic at run time in every build mode.
+- The wrapping operators `+%`, `-%` and `*%` wrap around instead of panicking, for hashes, random number generators and checksums. Building with `--overflow wrap` makes all integer `+`, `-` and `*` wrap (see [type-system.md §4.1.1](../specification/type-system.md)).
 - `char` is a Unicode scalar value; `str` is an immutable UTF-8 string.
 
 ## Valid examples
@@ -38,6 +39,25 @@ fn main() {
 0.75
 λ
 true
+```
+
+Wrapping arithmetic, here an FNV-1a hash of three bytes:
+
+```nex
+fn main() {
+    let mut h: u64 = 14695981039346656037
+    for b in 97..100u64 {
+        h = (h ^ b) *% 1099511628211
+    }
+    println(h)
+    let x: u8 = 250
+    println(x +% 10)
+}
+```
+
+```output
+16654208175385433931
+4
 ```
 
 ## Invalid examples

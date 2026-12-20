@@ -118,6 +118,7 @@ func mcpTools() []*mcpTool {
 			InputSchema: schema(nil, map[string]any{
 				"source": srcProp, "path": pathProp,
 				"release":         boolean("Build with optimizations (-O2). Default false."),
+				"overflow":        map[string]any{"type": "string", "enum": []string{"panic", "wrap"}, "description": "Integer overflow in + - *: panic (default) or wrap."},
 				"timeout_seconds": integer("Kill the program after this many seconds (default 10, at most 120)."),
 			}),
 			call: func(c *cli, a map[string]any) (string, bool) { return c.mcpRun(a) },
@@ -288,6 +289,9 @@ func (c *cli) mcpRun(a map[string]any) (string, bool) {
 	o := driver.BuildOptions{Output: filepath.Join(dir, filepath.Base(driver.DefaultOutput("main.nex")))}
 	if r, _ := a["release"].(bool); r {
 		o.OptLevel = 2
+	}
+	if ov, _ := a["overflow"].(string); ov == "wrap" {
+		o.WrapOverflow = true
 	}
 	if _, err := driver.Build(u, o); err != nil {
 		out["success"] = false

@@ -1,0 +1,36 @@
+// exit: 101
+// stderr: panic: arithmetic overflow
+// stderr: wrapping.nex:35:17
+
+// Wrapping operators never panic; the ordinary ones still do.
+const FNV_OFFSET: u64 = 14695981039346656037
+const FNV_PRIME: u64 = 1099511628211
+const FOLDED: u8 = 200 +% 100
+
+fn fnv1a(n: u64) -> u64 {
+    let mut h = FNV_OFFSET
+    for i in 0..n {
+        h = (h ^ (i & 255)) *% FNV_PRIME
+    }
+    h
+}
+
+fn main() {
+    println(FOLDED)
+    println(fnv1a(3))
+    let mut a: u8 = 250
+    a +%= 10
+    println(a)
+    a -%= 20
+    println(a)
+    a *%= 3
+    println(a)
+    let m: i32 = -2147483648
+    println(m -% 1)
+    println(m *% -1)
+    println(2147483647 +% 1)
+    println(5 -% 3 *% 2)
+    let big: i64 = 9223372036854775807
+    print("before panic ")
+    println(big + 1)
+}

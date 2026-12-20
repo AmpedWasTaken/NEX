@@ -21,13 +21,13 @@
 | `nex fmt [--check] [--stdout] [--json] <path>...` | Rewrite files in the canonical layout: 4-space indentation, one space around binary operators, comments kept, at most one blank line. Files with syntax errors are left alone. The result is checked to parse to the same program. `--check` changes nothing and exits 1 if a file is not formatted. |
 | `nex context [--json] [--no-reference] <path>...` | A compact Markdown summary for a model's context window: every file's functions and constants as signatures with docs, the current diagnostics in `--brief` form, and the one-page language reference. |
 | `nex mcp` | Serve the compiler as Model Context Protocol tools over stdin/stdout ([mcp-server.md](../ai/mcp-server.md)). |
-| `nex build <file> [-o out] [-O 0-3] [--release] [--target triple] [-g] [--keep-temps] [--json]` | Compile to a native executable. Default output: the file name without `.nex` (plus `.exe` on Windows). `--release` is `-O 2`. `--keep-temps` writes the generated LLVM IR next to the output (`<output>.ll`). The C runtime is compiled once and cached (see `NEX_CACHE_DIR`). |
+| `nex build <file> [-o out] [-O 0-3] [--release] [--overflow panic\|wrap] [--target triple] [-g] [--keep-temps] [--json]` | Compile to a native executable. `--overflow wrap` makes integer `+`, `-`, `*` and negation wrap instead of panicking (division and shift checks stay; [ADR 0012](../decisions/0012-opt-in-wrapping-arithmetic.md)). Default output: the file name without `.nex` (plus `.exe` on Windows). `--release` is `-O 2`. `--keep-temps` writes the generated LLVM IR next to the output (`<output>.ll`). The C runtime is compiled once and cached (see `NEX_CACHE_DIR`). |
 | `nex run <file> [build flags] [-- args...]` | Build to a temporary directory and run. Arguments after `--` are passed to the program (which cannot read them yet). |
 | `nex explain <code> [--json]` / `nex explain --list [--json]` | Explain a diagnostic code, with an example and a fix. |
 | `nex tokens <file> [--json]` | Print the token stream, including inserted statement terminators. |
 | `nex ast <file>` | Print the syntax tree as JSON. |
 | `nex ir <file> [--json] [--func name]` | Print NEX IR. Fails if the program has errors. |
-| `nex llvm <file> [-o file.ll] [--target triple]` | Print or write the generated LLVM IR. |
+| `nex llvm <file> [-o file.ll] [--target triple] [--overflow panic\|wrap]` | Print or write the generated LLVM IR. |
 | `nex symbols <path>... [--json]` | List top-level functions and constants with signatures, docs and locations. |
 | `nex type <file>:<line>:<col> [--json]` | Show the type (and constant value, if any) of the innermost expression at a position. |
 | `nex version [--json]` | Print compiler, language and edition versions. |

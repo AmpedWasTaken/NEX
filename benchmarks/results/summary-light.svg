@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="440" viewBox="0 0 880 440" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Benchmarks: time relative to the fastest program, geometric mean</title>
+<desc id="d">Horizontal bar chart, lower is better, over 9 benchmarks: NEX (unchecked) 1.09×; NEX 1.20×; Rust 1.23×; C (gcc) 1.27×; Rust (checked) 1.36×; Go 1.41×; C (clang) 1.49×; C (clang, checked) 1.66×; JavaScript (Node.js) 3.30× (8 of 9).</desc>
+<rect x="0.5" y="0.5" width="879" height="439" rx="10" fill="#ffffff" stroke="#d1d9e0"/>
+<text x="24.0" y="38.0" font-size="17.0" fill="#1f2328" text-anchor="start" font-weight="600">Overall speed: time relative to the fastest program</text>
+<text x="24.0" y="60.0" font-size="13.0" fill="#59636e" text-anchor="start" font-weight="400">Geometric mean over 9 benchmarks, including the output benchmark printnum · 1.00× = fastest on every benchmark · lower is better</text>
+<rect x="24.0" y="78.0" width="12" height="12" rx="3" fill="#257de0"/>
+<text x="42.0" y="88.0" font-size="12.5" fill="#59636e" text-anchor="start" font-weight="400">NEX (default: overflow-checked)</text>
+<rect x="263.1" y="78.0" width="12" height="12" rx="3" fill="#f47230"/>
+<text x="281.1" y="88.0" font-size="12.5" fill="#59636e" text-anchor="start" font-weight="400">NEX (unchecked: --overflow wrap)</text>
+<rect x="512.9" y="78.0" width="12" height="12" rx="3" fill="#b4bcc6"/>
+<text x="530.9" y="88.0" font-size="12.5" fill="#59636e" text-anchor="start" font-weight="400">Other languages</text>
+<line x1="224.0" y1="96.0" x2="224.0" y2="366.0" stroke="#c8d1da" stroke-width="1.0"/>
+<text x="224.0" y="384.0" font-size="12.0" fill="#59636e" text-anchor="middle" font-weight="400">0×</text>
+<line x1="305.1" y1="96.0" x2="305.1" y2="366.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="305.1" y="384.0" font-size="12.0" fill="#59636e" text-anchor="middle" font-weight="400">0.5×</text>
+<line x1="386.3" y1="96.0" x2="386.3" y2="366.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="386.3" y="384.0" font-size="12.0" fill="#59636e" text-anchor="middle" font-weight="400">1×</text>
+<line x1="467.4" y1="96.0" x2="467.4" y2="366.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="467.4" y="384.0" font-size="12.0" fill="#59636e" text-anchor="middle" font-weight="400">1.5×</text>
+<line x1="548.6" y1="96.0" x2="548.6" y2="366.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="548.6" y="384.0" font-size="12.0" fill="#59636e" text-anchor="middle" font-weight="400">2×</text>
+<line x1="629.7" y1="96.0" x2="629.7" y2="366.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="629.7" y="384.0" font-size="12.0" fill="#59636e" text-anchor="middle" font-weight="400">2.5×</text>
+<line x1="710.9" y1="96.0" x2="710.9" y2="366.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="710.9" y="384.0" font-size="12.0" fill="#59636e" text-anchor="middle" font-weight="400">3×</text>
+<line x1="792.0" y1="96.0" x2="792.0" y2="366.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="792.0" y="384.0" font-size="12.0" fill="#59636e" text-anchor="middle" font-weight="400">3.5×</text>
+<text x="212.0" y="120.5" font-size="13.0" fill="#1f2328" text-anchor="end" font-weight="600">NEX (unchecked)</text>
+<path d="M224.0 108.0h172.5a4.0 4.0 0 0 1 4.0 4.0v8.0a4.0 4.0 0 0 1 -4.0 4.0h-172.5z" fill="#f47230"/>
+<text x="408.5" y="120.5" font-size="12.5" fill="#1f2328" text-anchor="start" font-weight="600">1.09×</text>
+<text x="212.0" y="150.5" font-size="13.0" fill="#1f2328" text-anchor="end" font-weight="600">NEX</text>
+<path d="M224.0 138.0h191.0a4.0 4.0 0 0 1 4.0 4.0v8.0a4.0 4.0 0 0 1 -4.0 4.0h-191.0z" fill="#257de0"/>
+<text x="427.0" y="150.5" font-size="12.5" fill="#1f2328" text-anchor="start" font-weight="600">1.20×</text>
+<text x="212.0" y="180.5" font-size="13.0" fill="#1f2328" text-anchor="end" font-weight="400">Rust</text>
+<path d="M224.0 168.0h195.9a4.0 4.0 0 0 1 4.0 4.0v8.0a4.0 4.0 0 0 1 -4.0 4.0h-195.9z" fill="#b4bcc6"/>
+<text x="431.9" y="180.5" font-size="12.5" fill="#1f2328" text-anchor="start" font-weight="400">1.23×</text>
+<text x="212.0" y="210.5" font-size="13.0" fill="#1f2328" text-anchor="end" font-weight="400">C (gcc)</text>
+<path d="M224.0 198.0h201.5a4.0 4.0 0 0 1 4.0 4.0v8.0a4.0 4.0 0 0 1 -4.0 4.0h-201.5z" fill="#b4bcc6"/>
+<text x="437.5" y="210.5" font-size="12.5" fill="#1f2328" text-anchor="start" font-weight="400">1.27×</text>
+<text x="212.0" y="240.5" font-size="13.0" fill="#1f2328" text-anchor="end" font-weight="400">Rust (checked)</text>
+<path d="M224.0 228.0h217.2a4.0 4.0 0 0 1 4.0 4.0v8.0a4.0 4.0 0 0 1 -4.0 4.0h-217.2z" fill="#b4bcc6"/>
+<text x="453.2" y="240.5" font-size="12.5" fill="#1f2328" text-anchor="start" font-weight="400">1.36×</text>
+<text x="212.0" y="270.5" font-size="13.0" fill="#1f2328" text-anchor="end" font-weight="400">Go</text>
+<path d="M224.0 258.0h224.6a4.0 4.0 0 0 1 4.0 4.0v8.0a4.0 4.0 0 0 1 -4.0 4.0h-224.6z" fill="#b4bcc6"/>
+<text x="460.6" y="270.5" font-size="12.5" fill="#1f2328" text-anchor="start" font-weight="400">1.41×</text>
+<text x="212.0" y="300.5" font-size="13.0" fill="#1f2328" text-anchor="end" font-weight="400">C (clang)</text>
+<path d="M224.0 288.0h237.8a4.0 4.0 0 0 1 4.0 4.0v8.0a4.0 4.0 0 0 1 -4.0 4.0h-237.8z" fill="#b4bcc6"/>
+<text x="473.8" y="300.5" font-size="12.5" fill="#1f2328" text-anchor="start" font-weight="400">1.49×</text>
+<text x="212.0" y="330.5" font-size="13.0" fill="#1f2328" text-anchor="end" font-weight="400">C (clang, checked)</text>
+<path d="M224.0 318.0h265.0a4.0 4.0 0 0 1 4.0 4.0v8.0a4.0 4.0 0 0 1 -4.0 4.0h-265.0z" fill="#b4bcc6"/>
+<text x="501.0" y="330.5" font-size="12.5" fill="#1f2328" text-anchor="start" font-weight="400">1.66×</text>
+<text x="212.0" y="360.5" font-size="13.0" fill="#1f2328" text-anchor="end" font-weight="400">JavaScript (Node.js)</text>
+<path d="M224.0 348.0h530.7a4.0 4.0 0 0 1 4.0 4.0v8.0a4.0 4.0 0 0 1 -4.0 4.0h-530.7z" fill="#b4bcc6"/>
+<text x="766.7" y="360.5" font-size="12.5" fill="#1f2328" text-anchor="start" font-weight="400">3.30× (8 of 9)</text>
+<text x="508.0" y="406.0" font-size="12.0" fill="#59636e" text-anchor="middle" font-weight="400">time relative to the fastest program (geometric mean)</text>
+</svg>

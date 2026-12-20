@@ -1,0 +1,252 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="880" viewBox="0 0 980 880" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Benchmarks: time of each program relative to the fastest, per benchmark</title>
+<desc id="d">Small multiples of horizontal bar charts, lower is better. collatz (fastest 337 ms): NEX 1.77×, NEX (unchecked) 1.14×, C (clang) 1.14×, C (clang, checked) 1.77×, C (gcc) 1.00×, Rust 1.14×, Rust (checked) 1.76×, Go 1.71×, JavaScript (Node.js) 21×. fib (fastest 166 ms): NEX 2.63×, NEX (unchecked) 1.73×, C (clang) 1.73×, C (clang, checked) 2.92×, C (gcc) 1.00×, Rust 1.73×, Rust (checked) 2.64×, Go 3.11×, JavaScript (Node.js) 6.56×. gcd (fastest 193 ms): NEX 1.02×, NEX (unchecked) 1.02×, C (clang) 1.02×, C (clang, checked) 1.02×, C (gcc) 1.00×, Rust 1.02×, Rust (checked) 1.03×, Go 1.03×, JavaScript (Node.js) 1.47×. leibniz (fastest 510 ms): NEX 1.00×, NEX (unchecked) 1.00×, C (clang) 1.00×, C (clang, checked) 1.00×, C (gcc) 1.00×, Rust 1.00×, Rust (checked) 1.00×, Go 1.01×, JavaScript (Node.js) 1.22×. mandelbrot (fastest 515 ms): NEX 1.01×, NEX (unchecked) 1.00×, C (clang) 1.97×, C (clang, checked) 1.97×, C (gcc) 1.00×, Rust 1.00×, Rust (checked) 1.02×, Go 1.01×, JavaScript (Node.js) 1.11×. modhash (fastest 1012 ms): NEX 1.06×, NEX (unchecked) 1.06×, C (clang) 1.05×, C (clang, checked) 1.06×, C (gcc) 1.00×, Rust 1.03×, Rust (checked) 1.03×, Go 1.17×, JavaScript (Node.js) 4.95×. primes (fastest 162 ms): NEX 1.00×, NEX (unchecked) 1.00×, C (clang) 1.01×, C (clang, checked) 1.00×, C (gcc) 1.00×, Rust 1.01×, Rust (checked) 1.00×, Go 1.04×, JavaScript (Node.js) 1.34×. printnum (fastest 49.1 ms): NEX 1.03×, NEX (unchecked) 1.00×, C (clang) 8.65×, C (clang, checked) 8.65×, C (gcc) 8.32×, Rust 3.11×, Rust (checked) 3.24×, Go 3.11×, JavaScript (Node.js) 7.76×. xorshift (fastest 914 ms): NEX 1.00×, NEX (unchecked) 1.00×, C (clang) 1.00×, C (clang, checked) 1.00×, C (gcc) 1.00×, Rust 1.00×, Rust (checked) 1.00×, Go 1.03×.</desc>
+<rect x="0.5" y="0.5" width="979" height="879" rx="10" fill="#ffffff" stroke="#d1d9e0"/>
+<text x="24.0" y="38.0" font-size="17.0" fill="#1f2328" text-anchor="start" font-weight="600">Per benchmark: time relative to the fastest program</text>
+<text x="24.0" y="60.0" font-size="13.0" fill="#59636e" text-anchor="start" font-weight="400">1× = the fastest program on that benchmark · lower is better · bars past 3× are cut and labeled</text>
+<rect x="24.0" y="76.0" width="12" height="12" rx="3" fill="#257de0"/>
+<text x="42.0" y="86.0" font-size="12.5" fill="#59636e" text-anchor="start" font-weight="400">NEX (default: overflow-checked)</text>
+<rect x="263.1" y="76.0" width="12" height="12" rx="3" fill="#f47230"/>
+<text x="281.1" y="86.0" font-size="12.5" fill="#59636e" text-anchor="start" font-weight="400">NEX (unchecked: --overflow wrap)</text>
+<rect x="512.9" y="76.0" width="12" height="12" rx="3" fill="#b4bcc6"/>
+<text x="530.9" y="86.0" font-size="12.5" fill="#59636e" text-anchor="start" font-weight="400">Other languages</text>
+<text x="174.0" y="118.0" font-size="14.0" fill="#1f2328" text-anchor="start" font-weight="600">collatz</text>
+<text x="174.0" y="135.0" font-size="11.5" fill="#59636e" text-anchor="start" font-weight="400">fastest: C (gcc), 337 ms</text>
+<line x1="174.0" y1="140.0" x2="174.0" y2="303.0" stroke="#c8d1da" stroke-width="1.0"/>
+<text x="174.0" y="317.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">0×</text>
+<line x1="241.1" y1="140.0" x2="241.1" y2="303.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="241.1" y="317.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">1×</text>
+<line x1="308.2" y1="140.0" x2="308.2" y2="303.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="308.2" y="317.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">2×</text>
+<line x1="375.3" y1="140.0" x2="375.3" y2="303.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="375.3" y="317.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">3×</text>
+<text x="160.0" y="153.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="600">NEX</text>
+<path d="M174.0 144.0h114.8a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-114.8z" fill="#257de0"/>
+<text x="297.8" y="153.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.77×</text>
+<text x="160.0" y="171.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="600">NEX (unchecked)</text>
+<path d="M174.0 162.0h72.5a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-72.5z" fill="#f47230"/>
+<text x="255.5" y="171.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.14×</text>
+<text x="160.0" y="189.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">C (clang)</text>
+<path d="M174.0 180.0h72.4a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-72.4z" fill="#b4bcc6"/>
+<text x="160.0" y="207.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">C (clang, checked)</text>
+<path d="M174.0 198.0h114.8a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-114.8z" fill="#b4bcc6"/>
+<text x="160.0" y="225.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">C (gcc)</text>
+<path d="M174.0 216.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#b4bcc6"/>
+<text x="160.0" y="243.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">Rust</text>
+<path d="M174.0 234.0h72.7a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-72.7z" fill="#b4bcc6"/>
+<text x="160.0" y="261.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">Rust (checked)</text>
+<path d="M174.0 252.0h114.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-114.1z" fill="#b4bcc6"/>
+<text x="160.0" y="279.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">Go</text>
+<path d="M174.0 270.0h111.0a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-111.0z" fill="#b4bcc6"/>
+<text x="160.0" y="297.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">JavaScript (Node.js)</text>
+<path d="M174.0 288.0h197.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-197.3z" fill="#b4bcc6"/>
+<path d="M361.3 287.0l4 13.0M366.3 287.0l4 13.0" stroke="#ffffff" stroke-width="2"/>
+<text x="380.3" y="297.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="400">21×</text>
+<text x="443.3" y="118.0" font-size="14.0" fill="#1f2328" text-anchor="start" font-weight="600">fib</text>
+<text x="443.3" y="135.0" font-size="11.5" fill="#59636e" text-anchor="start" font-weight="400">fastest: C (gcc), 166 ms</text>
+<line x1="443.3" y1="140.0" x2="443.3" y2="303.0" stroke="#c8d1da" stroke-width="1.0"/>
+<text x="443.3" y="317.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">0×</text>
+<line x1="510.4" y1="140.0" x2="510.4" y2="303.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="510.4" y="317.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">1×</text>
+<line x1="577.6" y1="140.0" x2="577.6" y2="303.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="577.6" y="317.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">2×</text>
+<line x1="644.7" y1="140.0" x2="644.7" y2="303.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="644.7" y="317.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">3×</text>
+<path d="M443.3 144.0h172.6a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-172.6z" fill="#257de0"/>
+<text x="624.9" y="153.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">2.63×</text>
+<path d="M443.3 162.0h112.4a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-112.4z" fill="#f47230"/>
+<text x="564.7" y="171.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.73×</text>
+<path d="M443.3 180.0h112.0a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-112.0z" fill="#b4bcc6"/>
+<path d="M443.3 198.0h191.8a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-191.8z" fill="#b4bcc6"/>
+<path d="M443.3 216.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#b4bcc6"/>
+<path d="M443.3 234.0h112.4a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-112.4z" fill="#b4bcc6"/>
+<path d="M443.3 252.0h172.9a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-172.9z" fill="#b4bcc6"/>
+<path d="M443.3 270.0h197.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-197.3z" fill="#b4bcc6"/>
+<path d="M630.7 269.0l4 13.0M635.7 269.0l4 13.0" stroke="#ffffff" stroke-width="2"/>
+<text x="649.7" y="279.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="400">3.11×</text>
+<path d="M443.3 288.0h197.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-197.3z" fill="#b4bcc6"/>
+<path d="M630.7 287.0l4 13.0M635.7 287.0l4 13.0" stroke="#ffffff" stroke-width="2"/>
+<text x="649.7" y="297.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="400">6.56×</text>
+<text x="712.7" y="118.0" font-size="14.0" fill="#1f2328" text-anchor="start" font-weight="600">gcd</text>
+<text x="712.7" y="135.0" font-size="11.5" fill="#59636e" text-anchor="start" font-weight="400">fastest: C (gcc), 193 ms</text>
+<line x1="712.7" y1="140.0" x2="712.7" y2="303.0" stroke="#c8d1da" stroke-width="1.0"/>
+<text x="712.7" y="317.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">0×</text>
+<line x1="779.8" y1="140.0" x2="779.8" y2="303.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="779.8" y="317.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">1×</text>
+<line x1="846.9" y1="140.0" x2="846.9" y2="303.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="846.9" y="317.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">2×</text>
+<line x1="914.0" y1="140.0" x2="914.0" y2="303.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="914.0" y="317.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">3×</text>
+<path d="M712.7 144.0h64.2a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-64.2z" fill="#257de0"/>
+<text x="785.9" y="153.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.02×</text>
+<path d="M712.7 162.0h64.2a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-64.2z" fill="#f47230"/>
+<text x="785.9" y="171.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.02×</text>
+<path d="M712.7 180.0h64.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-64.3z" fill="#b4bcc6"/>
+<path d="M712.7 198.0h64.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-64.3z" fill="#b4bcc6"/>
+<path d="M712.7 216.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#b4bcc6"/>
+<path d="M712.7 234.0h64.4a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-64.4z" fill="#b4bcc6"/>
+<path d="M712.7 252.0h64.8a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-64.8z" fill="#b4bcc6"/>
+<path d="M712.7 270.0h65.4a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-65.4z" fill="#b4bcc6"/>
+<path d="M712.7 288.0h94.5a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-94.5z" fill="#b4bcc6"/>
+<text x="174.0" y="368.0" font-size="14.0" fill="#1f2328" text-anchor="start" font-weight="600">leibniz</text>
+<text x="174.0" y="385.0" font-size="11.5" fill="#59636e" text-anchor="start" font-weight="400">fastest: NEX, 510 ms</text>
+<line x1="174.0" y1="390.0" x2="174.0" y2="553.0" stroke="#c8d1da" stroke-width="1.0"/>
+<text x="174.0" y="567.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">0×</text>
+<line x1="241.1" y1="390.0" x2="241.1" y2="553.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="241.1" y="567.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">1×</text>
+<line x1="308.2" y1="390.0" x2="308.2" y2="553.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="308.2" y="567.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">2×</text>
+<line x1="375.3" y1="390.0" x2="375.3" y2="553.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="375.3" y="567.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">3×</text>
+<text x="160.0" y="403.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="600">NEX</text>
+<path d="M174.0 394.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#257de0"/>
+<text x="246.1" y="403.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.00×</text>
+<text x="160.0" y="421.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="600">NEX (unchecked)</text>
+<path d="M174.0 412.0h63.2a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.2z" fill="#f47230"/>
+<text x="246.2" y="421.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.00×</text>
+<text x="160.0" y="439.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">C (clang)</text>
+<path d="M174.0 430.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#b4bcc6"/>
+<text x="160.0" y="457.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">C (clang, checked)</text>
+<path d="M174.0 448.0h63.2a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.2z" fill="#b4bcc6"/>
+<text x="160.0" y="475.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">C (gcc)</text>
+<path d="M174.0 466.0h63.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.3z" fill="#b4bcc6"/>
+<text x="160.0" y="493.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">Rust</text>
+<path d="M174.0 484.0h63.2a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.2z" fill="#b4bcc6"/>
+<text x="160.0" y="511.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">Rust (checked)</text>
+<path d="M174.0 502.0h63.2a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.2z" fill="#b4bcc6"/>
+<text x="160.0" y="529.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">Go</text>
+<path d="M174.0 520.0h63.8a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.8z" fill="#b4bcc6"/>
+<text x="160.0" y="547.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">JavaScript (Node.js)</text>
+<path d="M174.0 538.0h77.7a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-77.7z" fill="#b4bcc6"/>
+<text x="443.3" y="368.0" font-size="14.0" fill="#1f2328" text-anchor="start" font-weight="600">mandelbrot</text>
+<text x="443.3" y="385.0" font-size="11.5" fill="#59636e" text-anchor="start" font-weight="400">fastest: Rust, 515 ms</text>
+<line x1="443.3" y1="390.0" x2="443.3" y2="553.0" stroke="#c8d1da" stroke-width="1.0"/>
+<text x="443.3" y="567.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">0×</text>
+<line x1="510.4" y1="390.0" x2="510.4" y2="553.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="510.4" y="567.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">1×</text>
+<line x1="577.6" y1="390.0" x2="577.6" y2="553.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="577.6" y="567.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">2×</text>
+<line x1="644.7" y1="390.0" x2="644.7" y2="553.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="644.7" y="567.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">3×</text>
+<path d="M443.3 394.0h63.8a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.8z" fill="#257de0"/>
+<text x="516.2" y="403.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.01×</text>
+<path d="M443.3 412.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#f47230"/>
+<text x="515.5" y="421.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.00×</text>
+<path d="M443.3 430.0h127.9a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-127.9z" fill="#b4bcc6"/>
+<path d="M443.3 448.0h128.0a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-128.0z" fill="#b4bcc6"/>
+<path d="M443.3 466.0h63.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.3z" fill="#b4bcc6"/>
+<path d="M443.3 484.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#b4bcc6"/>
+<path d="M443.3 502.0h64.4a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-64.4z" fill="#b4bcc6"/>
+<path d="M443.3 520.0h63.7a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.7z" fill="#b4bcc6"/>
+<path d="M443.3 538.0h70.8a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-70.8z" fill="#b4bcc6"/>
+<text x="712.7" y="368.0" font-size="14.0" fill="#1f2328" text-anchor="start" font-weight="600">modhash</text>
+<text x="712.7" y="385.0" font-size="11.5" fill="#59636e" text-anchor="start" font-weight="400">fastest: C (gcc), 1012 ms</text>
+<line x1="712.7" y1="390.0" x2="712.7" y2="553.0" stroke="#c8d1da" stroke-width="1.0"/>
+<text x="712.7" y="567.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">0×</text>
+<line x1="779.8" y1="390.0" x2="779.8" y2="553.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="779.8" y="567.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">1×</text>
+<line x1="846.9" y1="390.0" x2="846.9" y2="553.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="846.9" y="567.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">2×</text>
+<line x1="914.0" y1="390.0" x2="914.0" y2="553.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="914.0" y="567.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">3×</text>
+<path d="M712.7 394.0h66.8a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-66.8z" fill="#257de0"/>
+<text x="788.5" y="403.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.06×</text>
+<path d="M712.7 412.0h66.8a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-66.8z" fill="#f47230"/>
+<text x="788.5" y="421.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.06×</text>
+<path d="M712.7 430.0h66.8a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-66.8z" fill="#b4bcc6"/>
+<path d="M712.7 448.0h66.8a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-66.8z" fill="#b4bcc6"/>
+<path d="M712.7 466.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#b4bcc6"/>
+<path d="M712.7 484.0h65.0a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-65.0z" fill="#b4bcc6"/>
+<path d="M712.7 502.0h65.0a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-65.0z" fill="#b4bcc6"/>
+<path d="M712.7 520.0h74.6a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-74.6z" fill="#b4bcc6"/>
+<path d="M712.7 538.0h197.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-197.3z" fill="#b4bcc6"/>
+<path d="M900.0 537.0l4 13.0M905.0 537.0l4 13.0" stroke="#ffffff" stroke-width="2"/>
+<text x="919.0" y="547.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="400">4.95×</text>
+<text x="174.0" y="618.0" font-size="14.0" fill="#1f2328" text-anchor="start" font-weight="600">primes</text>
+<text x="174.0" y="635.0" font-size="11.5" fill="#59636e" text-anchor="start" font-weight="400">fastest: C (clang, checked), 162 ms</text>
+<line x1="174.0" y1="640.0" x2="174.0" y2="803.0" stroke="#c8d1da" stroke-width="1.0"/>
+<text x="174.0" y="817.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">0×</text>
+<line x1="241.1" y1="640.0" x2="241.1" y2="803.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="241.1" y="817.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">1×</text>
+<line x1="308.2" y1="640.0" x2="308.2" y2="803.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="308.2" y="817.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">2×</text>
+<line x1="375.3" y1="640.0" x2="375.3" y2="803.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="375.3" y="817.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">3×</text>
+<text x="160.0" y="653.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="600">NEX</text>
+<path d="M174.0 644.0h63.2a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.2z" fill="#257de0"/>
+<text x="246.2" y="653.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.00×</text>
+<text x="160.0" y="671.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="600">NEX (unchecked)</text>
+<path d="M174.0 662.0h63.2a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.2z" fill="#f47230"/>
+<text x="246.2" y="671.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.00×</text>
+<text x="160.0" y="689.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">C (clang)</text>
+<path d="M174.0 680.0h63.6a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.6z" fill="#b4bcc6"/>
+<text x="160.0" y="707.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">C (clang, checked)</text>
+<path d="M174.0 698.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#b4bcc6"/>
+<text x="160.0" y="725.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">C (gcc)</text>
+<path d="M174.0 716.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#b4bcc6"/>
+<text x="160.0" y="743.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">Rust</text>
+<path d="M174.0 734.0h63.5a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.5z" fill="#b4bcc6"/>
+<text x="160.0" y="761.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">Rust (checked)</text>
+<path d="M174.0 752.0h63.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.3z" fill="#b4bcc6"/>
+<text x="160.0" y="779.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">Go</text>
+<path d="M174.0 770.0h65.5a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-65.5z" fill="#b4bcc6"/>
+<text x="160.0" y="797.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">JavaScript (Node.js)</text>
+<path d="M174.0 788.0h85.7a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-85.7z" fill="#b4bcc6"/>
+<text x="443.3" y="618.0" font-size="14.0" fill="#1f2328" text-anchor="start" font-weight="600">printnum</text>
+<text x="443.3" y="635.0" font-size="11.5" fill="#59636e" text-anchor="start" font-weight="400">fastest: NEX (unchecked), 49.1 ms</text>
+<line x1="443.3" y1="640.0" x2="443.3" y2="803.0" stroke="#c8d1da" stroke-width="1.0"/>
+<text x="443.3" y="817.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">0×</text>
+<line x1="510.4" y1="640.0" x2="510.4" y2="803.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="510.4" y="817.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">1×</text>
+<line x1="577.6" y1="640.0" x2="577.6" y2="803.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="577.6" y="817.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">2×</text>
+<line x1="644.7" y1="640.0" x2="644.7" y2="803.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="644.7" y="817.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">3×</text>
+<path d="M443.3 644.0h65.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-65.3z" fill="#257de0"/>
+<text x="517.6" y="653.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.03×</text>
+<path d="M443.3 662.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#f47230"/>
+<text x="515.4" y="671.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.00×</text>
+<path d="M443.3 680.0h197.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-197.3z" fill="#b4bcc6"/>
+<path d="M630.7 679.0l4 13.0M635.7 679.0l4 13.0" stroke="#ffffff" stroke-width="2"/>
+<text x="649.7" y="689.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="400">8.65×</text>
+<path d="M443.3 698.0h197.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-197.3z" fill="#b4bcc6"/>
+<path d="M630.7 697.0l4 13.0M635.7 697.0l4 13.0" stroke="#ffffff" stroke-width="2"/>
+<text x="649.7" y="707.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="400">8.65×</text>
+<path d="M443.3 716.0h197.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-197.3z" fill="#b4bcc6"/>
+<path d="M630.7 715.0l4 13.0M635.7 715.0l4 13.0" stroke="#ffffff" stroke-width="2"/>
+<text x="649.7" y="725.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="400">8.32×</text>
+<path d="M443.3 734.0h197.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-197.3z" fill="#b4bcc6"/>
+<path d="M630.7 733.0l4 13.0M635.7 733.0l4 13.0" stroke="#ffffff" stroke-width="2"/>
+<text x="649.7" y="743.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="400">3.11×</text>
+<path d="M443.3 752.0h197.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-197.3z" fill="#b4bcc6"/>
+<path d="M630.7 751.0l4 13.0M635.7 751.0l4 13.0" stroke="#ffffff" stroke-width="2"/>
+<text x="649.7" y="761.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="400">3.24×</text>
+<path d="M443.3 770.0h197.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-197.3z" fill="#b4bcc6"/>
+<path d="M630.7 769.0l4 13.0M635.7 769.0l4 13.0" stroke="#ffffff" stroke-width="2"/>
+<text x="649.7" y="779.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="400">3.11×</text>
+<path d="M443.3 788.0h197.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-197.3z" fill="#b4bcc6"/>
+<path d="M630.7 787.0l4 13.0M635.7 787.0l4 13.0" stroke="#ffffff" stroke-width="2"/>
+<text x="649.7" y="797.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="400">7.76×</text>
+<text x="712.7" y="618.0" font-size="14.0" fill="#1f2328" text-anchor="start" font-weight="600">xorshift</text>
+<text x="712.7" y="635.0" font-size="11.5" fill="#59636e" text-anchor="start" font-weight="400">fastest: C (clang, checked), 914 ms</text>
+<line x1="712.7" y1="640.0" x2="712.7" y2="803.0" stroke="#c8d1da" stroke-width="1.0"/>
+<text x="712.7" y="817.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">0×</text>
+<line x1="779.8" y1="640.0" x2="779.8" y2="803.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="779.8" y="817.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">1×</text>
+<line x1="846.9" y1="640.0" x2="846.9" y2="803.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="846.9" y="817.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">2×</text>
+<line x1="914.0" y1="640.0" x2="914.0" y2="803.0" stroke="#eaeef2" stroke-width="1.0"/>
+<text x="914.0" y="817.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">3×</text>
+<path d="M712.7 644.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#257de0"/>
+<text x="784.8" y="653.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.00×</text>
+<path d="M712.7 662.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#f47230"/>
+<text x="784.8" y="671.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.00×</text>
+<path d="M712.7 680.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#b4bcc6"/>
+<path d="M712.7 698.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#b4bcc6"/>
+<path d="M712.7 716.0h63.2a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.2z" fill="#b4bcc6"/>
+<path d="M712.7 734.0h63.2a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.2z" fill="#b4bcc6"/>
+<path d="M712.7 752.0h63.2a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.2z" fill="#b4bcc6"/>
+<path d="M712.7 770.0h65.2a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-65.2z" fill="#b4bcc6"/>
+<text x="718.7" y="797.5" font-size="11.0" fill="#59636e" text-anchor="start" font-weight="400">—</text>
+<text x="24.0" y="862.0" font-size="11.5" fill="#59636e" text-anchor="start" font-weight="400">AMD Ryzen 7 5700X 8-Core Processor, Windows 10.0.26300.9818, 2026-12-20. Median of 10 runs. All numbers: the table below and benchmarks/results/latest.md.</text>
+</svg>

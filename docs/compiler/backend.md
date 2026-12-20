@@ -15,7 +15,8 @@ Packages `compiler/backend/llvm` (IR → LLVM IR text) and `compiler/backend/too
 | `bool`, `iN`/`uN`, `char`, `f32`, `f64` | `i1`, `iN`, `i32`, `float`, `double` |
 | `str` | `{ ptr, i64 }` (pointer to UTF-8 bytes, length) |
 | local slot | `alloca` in the entry block |
-| checked `add/sub/mul` | `llvm.{s,u}{add,sub,mul}.with.overflow` + branch to a panic block |
+| checked `add/sub/mul` | `llvm.{s,u}{add,sub,mul}.with.overflow` + branch to a panic block; plain `add/sub/mul` with `--overflow wrap` |
+| `add.wrap/sub.wrap/mul.wrap` | plain `add/sub/mul` |
 | `div/rem` | compare divisor with 0 (and `MIN`/`-1` for signed) + branch, then `sdiv/udiv/srem/urem` |
 | `shl/shr` | `icmp uge amount, bits` + branch, then `shl/ashr/lshr` |
 | `ftoi` | `llvm.fptosi.sat` / `llvm.fptoui.sat` |
@@ -26,7 +27,7 @@ All NEX functions are `internal`; their symbols are `"<module>.<name>"`. The bac
 
 ## Runtime
 
-`runtime/c/nexrt.c` (embedded in the compiler) provides start-up, panics (exit status 101) and printing. On Windows it sets standard output to binary mode so programs print `\n`, not `\r\n`, on every platform. See [ADR 0005](../decisions/0005-c-runtime.md).
+`runtime/c/nexrt.c` (embedded in the compiler) provides start-up, panics (exit status 101) and printing. Output bypasses C stdio: the runtime formats integers itself and keeps a 64 KiB buffer that it writes to file descriptor 1 when full, at exit, before a panic message, and after every line when standard output is a terminal. Floats print in the shortest form that reads back exactly, found in at most three `snprintf` attempts. On Windows standard output and error are in binary mode so programs print `\n`, not `\r\n`, on every platform. The runtime is compiled once per clang version and target and cached (`NEX_CACHE_DIR`). See [ADR 0005](../decisions/0005-c-runtime.md).
 
 ## Targets
 

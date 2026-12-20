@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="400" viewBox="0 0 1280 400" role="img" aria-labelledby="title desc">
+  <title id="title">NEX: Written by AI, for AI.</title>
+  <desc id="desc">NEX is a small, explicit systems programming language that compiles to native code through LLVM. The example shows nex fix adding a missing mut, then nex run printing 55.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a0f1f"/>
+      <stop offset="1" stop-color="#0f1a35"/>
+    </linearGradient>
+    <radialGradient id="glowBlue" cx="0.16" cy="0.12" r="0.62">
+      <stop offset="0" stop-color="#257de0" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#257de0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowOrange" cx="0.92" cy="1.05" r="0.5">
+      <stop offset="0" stop-color="#f47230" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#f47230" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="word" x1="0" y1="0" x2="1" y2="0.2">
+      <stop offset="0" stop-color="#7cc0ff"/>
+      <stop offset="1" stop-color="#a6f0df"/>
+    </linearGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#ffffff" fill-opacity="0.07"/>
+    </pattern>
+    <clipPath id="frame">
+      <rect width="1280" height="400" rx="18"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="1280" height="400" fill="url(#bg)"/>
+    <rect width="1280" height="400" fill="url(#dots)"/>
+    <rect width="1280" height="400" fill="url(#glowBlue)"/>
+    <rect width="1280" height="400" fill="url(#glowOrange)"/>
+  </g>
+
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+    <text x="72" y="98" font-size="14" font-weight="600" letter-spacing="3" fill="#8ea2c9">SYSTEMS LANGUAGE · PROTOTYPE 0.1</text>
+    <text x="66" y="222" font-size="136" font-weight="800" letter-spacing="-3" fill="url(#word)">NEX</text>
+    <text x="72" y="276" font-size="34" font-weight="650" fill="#f2f5ff">Written by AI, for AI.</text>
+    <text x="72" y="312" font-size="18" fill="#a9b6d3">Small and explicit. Native code through LLVM.</text>
+
+    <g font-size="14" font-weight="500" fill="#cdd8f2">
+      <rect x="72" y="338" width="146" height="30" rx="15" fill="#121c38" stroke="#2b3b66"/>
+      <text x="145" y="358" text-anchor="middle">overflow-checked</text>
+      <rect x="228" y="338" width="146" height="30" rx="15" fill="#121c38" stroke="#2b3b66"/>
+      <text x="301" y="358" text-anchor="middle">JSON diagnostics</text>
+      <rect x="384" y="338" width="112" height="30" rx="15" fill="#121c38" stroke="#2b3b66"/>
+      <text x="440" y="358" text-anchor="middle">auto-fixes</text>
+      <rect x="506" y="338" width="108" height="30" rx="15" fill="#121c38" stroke="#2b3b66"/>
+      <text x="560" y="358" text-anchor="middle">MCP server</text>
+    </g>
+  </g>
+
+  <g transform="translate(668 42)">
+    <rect width="548" height="316" rx="14" fill="#070b17" fill-opacity="0.92" stroke="#26365e"/>
+    <circle cx="24" cy="24" r="6" fill="#ff5f57"/>
+    <circle cx="44" cy="24" r="6" fill="#febc2e"/>
+    <circle cx="64" cy="24" r="6" fill="#28c840"/>
+    <line x1="0" y1="46" x2="548" y2="46" stroke="#1c2747"/>
+
+    <g font-family="ui-monospace, 'Cascadia Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#d7def0">
+      <text x="24" y="78" xml:space="preserve" style="white-space:pre"><tspan fill="#ff9e7a">fn</tspan> <tspan fill="#d2a8ff">main</tspan>() {</text>
+      <text x="24" y="102" xml:space="preserve" style="white-space:pre">    <tspan fill="#ff9e7a">let</tspan> total = <tspan fill="#a5d6ff">0</tspan></text>
+      <text x="24" y="126" xml:space="preserve" style="white-space:pre">    <tspan fill="#ff9e7a">for</tspan> i <tspan fill="#ff9e7a">in</tspan> <tspan fill="#a5d6ff">1</tspan>..=<tspan fill="#a5d6ff">10</tspan> { total += i }</text>
+      <text x="24" y="150" xml:space="preserve" style="white-space:pre">    <tspan fill="#d2a8ff">println</tspan>(total)</text>
+      <text x="24" y="174" xml:space="preserve" style="white-space:pre">}</text>
+    </g>
+    <line x1="24" y1="192" x2="524" y2="192" stroke="#1c2747"/>
+    <g font-family="ui-monospace, 'Cascadia Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" fill="#c3cce0">
+      <text x="24" y="220" xml:space="preserve" style="white-space:pre"><tspan fill="#3fb950">$</tspan> nex fix main.nex</text>
+      <text x="24" y="242" xml:space="preserve" style="white-space:pre" fill="#8b98b5">main.nex:3:23: fixed NEX-E-MUT-001: declare `total` as `mut`</text>
+      <text x="24" y="268" xml:space="preserve" style="white-space:pre"><tspan fill="#3fb950">$</tspan> nex run main.nex</text>
+      <text x="24" y="290" xml:space="preserve" style="white-space:pre" fill="#f2f5ff">55</text>
+    </g>
+  </g>
+</svg>

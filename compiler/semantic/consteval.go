@@ -116,6 +116,12 @@ func foldInt(op token.Kind, a, b *big.Int, t types.Type) (constant.Value, bool, 
 		return check(new(big.Int).Sub(a, b), "subtraction")
 	case token.Star:
 		return check(new(big.Int).Mul(a, b), "multiplication")
+	case token.PlusPct:
+		return constant.Make(wrap(new(big.Int).Add(a, b), t)), true, ""
+	case token.MinusPct:
+		return constant.Make(wrap(new(big.Int).Sub(a, b), t)), true, ""
+	case token.StarPct:
+		return constant.Make(wrap(new(big.Int).Mul(a, b), t)), true, ""
 	case token.Slash, token.Percent:
 		if b.Sign() == 0 {
 			return nil, false, "division by zero"

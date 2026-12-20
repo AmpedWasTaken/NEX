@@ -201,6 +201,7 @@ func TestLowerAndEmit(t *testing.T) {
 
 type runSpec struct {
 	exit   int
+	wrap   bool // `// overflow: wrap`: build with --overflow wrap
 	stderr []string
 	stdout string
 }
@@ -219,6 +220,8 @@ func readSpec(t *testing.T, path string) runSpec {
 		body := strings.TrimSpace(strings.TrimPrefix(line, "//"))
 		if v, ok := strings.CutPrefix(body, "exit:"); ok {
 			s.exit, _ = strconv.Atoi(strings.TrimSpace(v))
+		} else if v, ok := strings.CutPrefix(body, "overflow:"); ok {
+			s.wrap = strings.TrimSpace(v) == "wrap"
 		} else if v, ok := strings.CutPrefix(body, "stderr:"); ok {
 			s.stderr = append(s.stderr, strings.TrimSpace(v))
 		}
@@ -248,7 +251,7 @@ func TestRunFixtures(t *testing.T) {
 				if filepath.Separator == '\\' {
 					exe += ".exe"
 				}
-				if _, err := driver.Build(u, driver.BuildOptions{Output: exe, OptLevel: opt}); err != nil {
+				if _, err := driver.Build(u, driver.BuildOptions{Output: exe, OptLevel: opt, WrapOverflow: spec.wrap}); err != nil {
 					t.Fatalf("build: %v %v", err, codesOf(u.Diags))
 				}
 				var stdout, stderr bytes.Buffer
@@ -275,5 +278,45 @@ func TestRunFixtures(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+// TestLargeOutput checks that output larger than the runtime's buffer is
+// written completely and in order, and that it is flushed before a panic.
+func TestLargeOutput(t *testing.T) {
+	if _, err := toolchain.Find(); err != nil {
+		t.Skip("clang not found")
+	}
+	const n = 150000
+	src := fmt.Sprintf("fn main() {\n    for i in 0..%d {\n        print(i)\n        print(\" \")\n        println(-i * 3)\n    }\n    print(\"end\")\n    let z: i64 = %d - %d\n    println(1 / z)\n}\n", n, n, n)
+	u := driver.Check(source.NewFile("big.nex", []byte(src)))
+	if u.Diags.HasErrors() {
+		t.Fatal(codesOf(u.Diags))
+	}
+	exe := filepath.Join(t.TempDir(), "big")
+	if filepath.Separator == '\\' {
+		exe += ".exe"
+	}
+	if _, err := driver.Build(u, driver.BuildOptions{Output: exe, OptLevel: 2}); err != nil {
+		t.Fatal(err)
+	}
+	var want strings.Builder
+	for i := 0; i < n; i++ {
+		fmt.Fprintf(&want, "%d %d\n", i, -i*3)
+	}
+	want.WriteString("end")
+	var stdout, stderr bytes.Buffer
+	cmd := exec.Command(exe)
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	err := cmd.Run()
+	var ee *exec.ExitError
+	if !errors.As(err, &ee) || ee.ExitCode() != 101 {
+		t.Fatalf("want exit 101 from the division by zero, got %v", err)
+	}
+	if got := stdout.String(); got != want.String() {
+		t.Fatalf("output differs: got %d bytes, want %d", len(got), want.Len())
+	}
+	if !strings.Contains(stderr.String(), "division by zero") {
+		t.Fatalf("stderr: %s", stderr.String())
 	}
 }

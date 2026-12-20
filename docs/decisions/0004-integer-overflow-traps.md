@@ -1,6 +1,6 @@
 # ADR 0004: Integer overflow panics in every build mode
 
-Status: accepted (2026-12-19)
+Status: accepted (2026-12-19); amended by [ADR 0012](0012-opt-in-wrapping-arithmetic.md), which adds opt-in wrapping
 
 ## Context
 

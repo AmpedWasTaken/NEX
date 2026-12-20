@@ -834,9 +834,9 @@ func binPrec(k token.Kind) int {
 		return 6
 	case token.Shl, token.Shr:
 		return 7
-	case token.Plus, token.Minus:
+	case token.Plus, token.Minus, token.PlusPct, token.MinusPct:
 		return 8
-	case token.Star, token.Slash, token.Percent:
+	case token.Star, token.Slash, token.Percent, token.StarPct:
 		return 9
 	case token.KwAs:
 		return 10

@@ -63,8 +63,8 @@ Casts: between numeric types, `bool`/`char` → integer, `u8` → `char`. Float 
 |---|---|
 | `-x` `!x` | unary |
 | `as` | cast |
-| `* / %` | |
-| `+ -` | |
+| `* / %` `*%` | `*%`: wrapping multiply |
+| `+ -` `+% -%` | `+% -%`: wrapping add/subtract |
 | `<< >>` | |
 | `&` | |
 | `^` | |

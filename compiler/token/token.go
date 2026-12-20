@@ -24,6 +24,9 @@ const (
 	Star       // *
 	Slash      // /
 	Percent    // %
+	PlusPct    // +%  wrapping addition
+	MinusPct   // -%  wrapping subtraction
+	StarPct    // *%  wrapping multiplication
 	Amp        // &
 	Pipe       // |
 	Caret      // ^
@@ -49,6 +52,9 @@ const (
 	CaretEq    // ^=
 	ShlEq      // <<=
 	ShrEq      // >>=
+	PlusPctEq  // +%=
+	MinusPctEq // -%=
+	StarPctEq  // *%=
 	Arrow      // ->
 	FatArrow   // =>
 	Dot        // .
@@ -116,6 +122,7 @@ var names = map[Kind]string{
 	Ident: "identifier", Int: "integer literal", Float: "float literal",
 	String: "string literal", Char: "character literal",
 	Plus: "+", Minus: "-", Star: "*", Slash: "/", Percent: "%",
+	PlusPct: "+%", MinusPct: "-%", StarPct: "*%", PlusPctEq: "+%=", MinusPctEq: "-%=", StarPctEq: "*%=",
 	Amp: "&", Pipe: "|", Caret: "^", Shl: "<<", Shr: ">>",
 	AndAnd: "&&", OrOr: "||", Bang: "!",
 	Eq: "==", NotEq: "!=", Lt: "<", LtEq: "<=", Gt: ">", GtEq: ">=",
@@ -164,7 +171,8 @@ func (k Kind) IsReserved() bool { return k >= KwAsync && k < keywordEnd }
 // IsAssignOp reports whether k is `=` or a compound assignment operator.
 func (k Kind) IsAssignOp() bool {
 	switch k {
-	case Assign, PlusEq, MinusEq, StarEq, SlashEq, PercentEq, AmpEq, PipeEq, CaretEq, ShlEq, ShrEq:
+	case Assign, PlusEq, MinusEq, StarEq, SlashEq, PercentEq, AmpEq, PipeEq, CaretEq, ShlEq, ShrEq,
+		PlusPctEq, MinusPctEq, StarPctEq:
 		return true
 	}
 	return false
@@ -193,6 +201,12 @@ func BinaryOf(k Kind) Kind {
 		return Shl
 	case ShrEq:
 		return Shr
+	case PlusPctEq:
+		return PlusPct
+	case MinusPctEq:
+		return MinusPct
+	case StarPctEq:
+		return StarPct
 	}
 	return Invalid
 }
@@ -212,3 +226,7 @@ type Comment struct {
 	Span source.Span
 	Doc  bool // a `///` documentation comment
 }
+
+// IsWrapping reports whether k is a wrapping arithmetic operator (`+%`,
+// `-%`, `*%`), which never panics on overflow.
+func (k Kind) IsWrapping() bool { return k == PlusPct || k == MinusPct || k == StarPct }

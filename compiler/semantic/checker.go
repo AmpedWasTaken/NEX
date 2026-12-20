@@ -1028,6 +1028,8 @@ func (c *checker) binaryResult(op token.Kind, t types.Type) (types.Type, bool) {
 	switch op {
 	case token.Plus, token.Minus, token.Star, token.Slash, token.Percent:
 		return t, types.IsNumeric(t)
+	case token.PlusPct, token.MinusPct, token.StarPct:
+		return t, types.IsInteger(t)
 	case token.Amp, token.Pipe, token.Caret:
 		return t, types.IsInteger(t) || t == types.Bool
 	case token.Shl, token.Shr:
@@ -1114,6 +1116,8 @@ func (c *checker) checkBinary(e *ast.BinaryExpr, want types.Type) types.Type {
 			d.WithHelp("string concatenation is not yet supported; print the parts separately")
 		case t == types.Bool && (e.Op == token.Plus || e.Op == token.Minus):
 			d.WithHelp("convert with `as`: `(flag as i32)`")
+		case e.Op.IsWrapping() && types.IsFloat(t):
+			d.WithHelp("wrapping operators apply to integers only; use `" + strings.TrimSuffix(e.Op.String(), "%") + "` for floats")
 		}
 		return types.Invalid
 	}

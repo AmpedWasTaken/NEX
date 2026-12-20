@@ -195,3 +195,21 @@ func TestDeterministic(t *testing.T) {
 		}
 	}
 }
+
+func TestWrappingOperators(t *testing.T) {
+	r, diags := lex("a +% b -% c *% d\nx +%= 1\ny -%= 2\nz *%= 3\nr % s\n")
+	if diags.Len() != 0 {
+		t.Fatalf("unexpected diagnostics: %v", diags.All())
+	}
+	var got []string
+	for _, tk := range r.Tokens {
+		switch tk.Kind {
+		case token.Ident, token.Int, token.Newline, token.EOF:
+		default:
+			got = append(got, tk.Kind.String())
+		}
+	}
+	if want := "+% -% *% +%= -%= *%= %"; strings.Join(got, " ") != want {
+		t.Fatalf("got %q, want %q", strings.Join(got, " "), want)
+	}
+}

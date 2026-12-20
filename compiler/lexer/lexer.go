@@ -218,6 +218,8 @@ func (l *lexer) next() {
 		kind token.Kind
 	}{
 		{"<<=", token.ShlEq}, {">>=", token.ShrEq}, {"..=", token.DotDotEq},
+		{"+%=", token.PlusPctEq}, {"-%=", token.MinusPctEq}, {"*%=", token.StarPctEq},
+		{"+%", token.PlusPct}, {"-%", token.MinusPct}, {"*%", token.StarPct},
 		{"&&", token.AndAnd}, {"||", token.OrOr}, {"==", token.Eq}, {"!=", token.NotEq},
 		{"<=", token.LtEq}, {">=", token.GtEq}, {"<<", token.Shl}, {">>", token.Shr},
 		{"+=", token.PlusEq}, {"-=", token.MinusEq}, {"*=", token.StarEq}, {"/=", token.SlashEq},

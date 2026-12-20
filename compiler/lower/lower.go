@@ -219,6 +219,7 @@ func (l *lowerer) lowerStmt(s ast.Stmt) {
 
 var binOps = map[token.Kind]ir.Op{
 	token.Plus: ir.OpAdd, token.Minus: ir.OpSub, token.Star: ir.OpMul, token.Slash: ir.OpDiv,
+	token.PlusPct: ir.OpAddWrap, token.MinusPct: ir.OpSubWrap, token.StarPct: ir.OpMulWrap,
 	token.Percent: ir.OpRem, token.Amp: ir.OpAnd, token.Pipe: ir.OpOr, token.Caret: ir.OpXor,
 	token.Shl: ir.OpShl, token.Shr: ir.OpShr, token.Eq: ir.OpEq, token.NotEq: ir.OpNe,
 	token.Lt: ir.OpLt, token.LtEq: ir.OpLe, token.Gt: ir.OpGt, token.GtEq: ir.OpGe,
@@ -550,7 +551,8 @@ func (l *lowerer) lowerFor(e *ast.ForExpr) {
 	l.jump(e.Body.Sp, next)
 
 	// next: if i == hi (last value) leave; otherwise i += 1 and re-check.
-	// For exclusive ranges i < hi here, so i + 1 cannot overflow.
+	// Here i < hi (inclusive ranges left above when i == hi), so i + 1
+	// cannot overflow and needs no check.
 	l.cur = next
 	i2 := l.fn.NewReg(t)
 	l.emit(&ir.Load{At: at(r.Sp), Dst: i2, Local: iv})
@@ -564,7 +566,7 @@ func (l *lowerer) lowerFor(e *ast.ForExpr) {
 		l.cur = inc
 	}
 	n := l.fn.NewReg(t)
-	l.emit(&ir.Binary{At: at(r.Sp), Dst: n, Op: ir.OpAdd, X: i2, Y: &ir.Const{T: t, Int: 1}})
+	l.emit(&ir.Binary{At: at(r.Sp), Dst: n, Op: ir.OpAddWrap, X: i2, Y: &ir.Const{T: t, Int: 1}})
 	l.emit(&ir.Store{At: at(r.Sp), Local: iv, Val: n})
 	l.jump(e.Sp, check)
 	l.cur = exit

@@ -68,12 +68,12 @@ func Lower(u *Unit) (*ir.Module, error) {
 }
 
 // EmitLLVM produces LLVM IR text for a unit.
-func EmitLLVM(u *Unit, triple string) (string, error) {
+func EmitLLVM(u *Unit, opts llvm.Options) (string, error) {
 	m, err := Lower(u)
 	if err != nil {
 		return "", err
 	}
-	return llvm.Emit(m, llvm.Options{Triple: triple})
+	return llvm.Emit(m, opts)
 }
 
 // BuildOptions configure a native build.
@@ -83,6 +83,9 @@ type BuildOptions struct {
 	Triple    string // empty for the host
 	Debug     bool
 	KeepTemps bool // write the generated .ll next to the output
+	// WrapOverflow makes integer `+`, `-`, `*` and negation wrap instead of
+	// panicking (`--overflow wrap`).
+	WrapOverflow bool
 }
 
 // BuildResult describes a finished build.
@@ -90,6 +93,7 @@ type BuildResult struct {
 	Output   string        `json:"output"`
 	Clang    string        `json:"clang"`
 	OptLevel int           `json:"optimization"`
+	Overflow string        `json:"overflow"`
 	Triple   string        `json:"target,omitempty"`
 	Duration time.Duration `json:"-"`
 	Millis   int64         `json:"duration_ms"`
@@ -121,7 +125,7 @@ func Build(u *Unit, o BuildOptions) (*BuildResult, error) {
 	if !semantic.CheckMain(u.File, u.Info, u.Diags) {
 		return nil, fmt.Errorf("no main function")
 	}
-	text, err := EmitLLVM(u, o.Triple)
+	text, err := EmitLLVM(u, llvm.Options{Triple: o.Triple, WrapOverflow: o.WrapOverflow})
 	if err != nil {
 		return nil, err
 	}
@@ -168,7 +172,11 @@ func Build(u *Unit, o BuildOptions) (*BuildResult, error) {
 		return nil, err
 	}
 	d := time.Since(start)
-	return &BuildResult{Output: o.Output, Clang: clang.Version, OptLevel: o.OptLevel, Triple: o.Triple, Duration: d, Millis: d.Milliseconds()}, nil
+	overflow := "panic"
+	if o.WrapOverflow {
+		overflow = "wrap"
+	}
+	return &BuildResult{Output: o.Output, Clang: clang.Version, OptLevel: o.OptLevel, Overflow: overflow, Triple: o.Triple, Duration: d, Millis: d.Milliseconds()}, nil
 }
 
 // CollectFiles expands a path into NEX source files: a file is returned as

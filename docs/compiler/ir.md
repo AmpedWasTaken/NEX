@@ -21,7 +21,8 @@ Types: `void`, `bool`, `i8..i64`, `u8..u64` (integers carry signedness), `f32`, 
 | Instruction | Meaning |
 |---|---|
 | `%r = load $l` / `store $l, v` | read / write a local slot |
-| `%r = add/sub/mul T x, y` | integer ops **trap on overflow**; float ops are IEEE |
+| `%r = add/sub/mul T x, y` | integer ops **trap on overflow** (wrap when built with `--overflow wrap`); float ops are IEEE |
+| `%r = add.wrap/sub.wrap/mul.wrap T x, y` | integers only; wrap, never trap (`+%`, `-%`, `*%`, and the `for` loop increment, which cannot overflow) |
 | `%r = div/rem T x, y` | integer ops **trap on division by zero and on MIN/-1** |
 | `%r = and/or/xor T x, y` | bitwise / logical |
 | `%r = shl/shr T x, y` | **trap if y ≥ bit width**; `shr` is arithmetic for signed types |

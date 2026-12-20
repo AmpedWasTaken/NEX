@@ -1,0 +1,13 @@
+// Wrapping operators apply to integers only.
+
+fn main() {
+    let f = 1.5 +% 2.0 //~ NEX-E-TYPE-004
+    let mut c = 'a'
+    c = c *% 'b' //~ NEX-E-TYPE-004
+    let b = true -% false //~ NEX-E-TYPE-004
+    let n: u8 = 200 +% 100
+    println(f)
+    println(c)
+    println(b)
+    println(n)
+}

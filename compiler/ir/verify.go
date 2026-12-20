@@ -99,6 +99,9 @@ func verifyFunc(f *Func) []error {
 				if in.Op >= OpNeg || in.X.Type().Kind == TStr && !(in.Op == OpEq || in.Op == OpNe) {
 					fail("%s: invalid binary op for %s", s, in.X.Type())
 				}
+				if (in.Op == OpAddWrap || in.Op == OpSubWrap || in.Op == OpMulWrap) && in.X.Type().Kind != TInt {
+					fail("%s: wrapping op on %s", s, in.X.Type())
+				}
 			case *Unary:
 				use(s, in.X)
 				if in.Op != OpNeg && in.Op != OpNot {

@@ -90,7 +90,8 @@ LetStmt      = "let" [ "mut" ] ( IDENT | "_" ) [ ":" Type ] [ "=" Expr ] ;
                (* a let without "=" is [unsupported] *)
 AssignStmt   = Place AssignOp Expr ;
 Place        = IDENT | Expr "." IDENT | Expr "[" Expr "]" | "*" Expr ;   (* only IDENT is supported *)
-AssignOp     = "=" | "+=" | "-=" | "*=" | "/=" | "%=" | "&=" | "|=" | "^=" | "<<=" | ">>=" ;
+AssignOp     = "=" | "+=" | "-=" | "*=" | "/=" | "%=" | "&=" | "|=" | "^=" | "<<=" | ">>="
+             | "+%=" | "-%=" | "*%=" ;
 
 (* ---- Expressions ----------------------------------------------------- *)
 
@@ -123,8 +124,8 @@ BitOrExpr    = BitXorExpr { "|" BitXorExpr } ;
 BitXorExpr   = BitAndExpr { "^" BitAndExpr } ;
 BitAndExpr   = ShiftExpr { "&" ShiftExpr } ;
 ShiftExpr    = AddExpr { ( "<<" | ">>" ) AddExpr } ;
-AddExpr      = MulExpr { ( "+" | "-" ) MulExpr } ;
-MulExpr      = CastExpr { ( "*" | "/" | "%" ) CastExpr } ;
+AddExpr      = MulExpr { ( "+" | "-" | "+%" | "-%" ) MulExpr } ;
+MulExpr      = CastExpr { ( "*" | "/" | "%" | "*%" ) CastExpr } ;
 CastExpr     = Unary { "as" Type } ;
 Unary        = ( "-" | "!" ) Unary
              | "*" Unary                                (* [unsupported] *)

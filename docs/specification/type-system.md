@@ -61,6 +61,7 @@ Both operands of a binary operator must have the **same type** (NEX-E-TYPE-004).
 | Operators | Operand types | Result |
 |---|---|---|
 | `+` `-` `*` `/` `%` | any integer or float type | the operand type |
+| `+%` `-%` `*%` (wrapping) | any integer type | the operand type |
 | `&` `\|` `^` | any integer type, or `bool` | the operand type |
 | `<<` `>>` | any integer type (the shift amount has the same type) | the operand type |
 | `&&` `\|\|` | `bool` (short-circuit) | `bool` |
@@ -73,14 +74,20 @@ Both operands of a binary operator must have the **same type** (NEX-E-TYPE-004).
 
 ### 4.1 Integer arithmetic is checked
 
-Integer arithmetic never silently wraps. In **every** build mode (debug and release):
+Integer arithmetic never silently wraps. In **every** build mode (debug and release), unless the program is built with `--overflow wrap` (§4.1.1):
 
 - `+`, `-`, `*` and unary `-` **panic** with `arithmetic overflow` if the mathematical result does not fit the type.
 - `/` and `%` **panic** with `division by zero` when the divisor is zero, and with `arithmetic overflow` for `MIN / -1` and `MIN % -1` on signed types.
 - `/` truncates toward zero; `%` has the sign of the dividend (`-7 % 3 == -1`).
 - `<<` and `>>` **panic** with `shift amount out of range` when the shift amount is at least the bit width (or negative). `>>` is arithmetic for signed types and logical for unsigned types. Bits shifted out of `<<` are discarded.
 
-Wrapping, saturating and checked-returning-`Option` arithmetic will be explicit methods in the standard library. See [ADR 0004](../decisions/0004-integer-overflow-traps.md).
+Saturating and checked-returning-`Option` arithmetic will be methods in the standard library. See [ADR 0004](../decisions/0004-integer-overflow-traps.md).
+
+#### 4.1.1 Wrapping arithmetic
+
+`+%`, `-%` and `*%` compute the mathematical result modulo 2^N, where N is the bit width (two's complement for signed types), and never panic. They have the precedence of `+`, `-` and `*`, apply to integer types only (NEX-E-TYPE-004 otherwise), and have compound forms `+%=`, `-%=` and `*%=`. In constants they wrap as well.
+
+A program built with `--overflow wrap` (`nex build`, `nex run`, `nex llvm`) treats every integer `+`, `-`, `*` and unary `-` as wrapping. `/`, `%` and shifts keep their checks, and overflow detected during constant evaluation remains a compile error. See [ADR 0012](../decisions/0012-opt-in-wrapping-arithmetic.md).
 
 ### 4.2 Float arithmetic
 
