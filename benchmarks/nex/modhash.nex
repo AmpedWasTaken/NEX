@@ -1,0 +1,11 @@
+// 300 million steps of a polynomial hash modulo 1e9+7: checked multiply and add.
+const STEPS: u64 = 300000000
+const MOD: u64 = 1000000007
+
+fn main() {
+    let mut h: u64 = 0
+    for i in 0..STEPS {
+        h = (h * 31 + i) % MOD
+    }
+    println(h)
+}

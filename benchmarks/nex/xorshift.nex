@@ -1,0 +1,15 @@
+// 500 million steps of a xorshift64 generator: shifts and xor.
+const STEPS: u64 = 500000000
+
+fn main() {
+    let mut x: u64 = 88172645463325252
+    let mut acc: u64 = 0
+    for _ in 0..STEPS {
+        x ^= x << 13
+        x ^= x >> 7
+        x ^= x << 17
+        acc ^= x >> 11
+    }
+    println(x)
+    println(acc)
+}

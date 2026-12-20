@@ -1,0 +1,1446 @@
+{
+  "date": "2026-12-20",
+  "host": {
+    "cpu": "AMD Ryzen 7 5700X 8-Core Processor",
+    "os": "Microsoft Windows [Version 10.0.26300.9818]",
+    "arch": "amd64",
+    "logical_cpus": 16
+  },
+  "runs": 10,
+  "toolchains": {
+    "clang": "clang version 23.1.7 (https://github.com/llvm/llvm-project 6532c21545b74e8dbc62183785d397da73e2442e)",
+    "gcc": "gcc.exe (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r3) 16.2.0",
+    "go": "go version go1.26.3 windows/amd64",
+    "nex": "nex 0.1.0 (language 0.1, edition 2026)",
+    "node": "Node.js v22.21.1",
+    "rustc": "rustc 1.93.0 (254b59607 2026-01-19)"
+  },
+  "variants": [
+    {
+      "id": "nex",
+      "label": "NEX",
+      "language": "nex",
+      "overflow_checked": true,
+      "command": "nex build --release (clang -O2)"
+    },
+    {
+      "id": "c-clang",
+      "label": "C (clang)",
+      "language": "c",
+      "overflow_checked": false,
+      "command": "clang -O2"
+    },
+    {
+      "id": "c-clang-checked",
+      "label": "C (clang, checked)",
+      "language": "c",
+      "overflow_checked": true,
+      "command": "clang -O2 -fsanitize=signed-integer-overflow,unsigned-integer-overflow,integer-divide-by-zero -fsanitize-trap=all"
+    },
+    {
+      "id": "c-gcc",
+      "label": "C (gcc)",
+      "language": "c",
+      "overflow_checked": false,
+      "command": "gcc -O2"
+    },
+    {
+      "id": "rust",
+      "label": "Rust",
+      "language": "rust",
+      "overflow_checked": false,
+      "command": "rustc -C opt-level=3 (cargo release default)"
+    },
+    {
+      "id": "rust-checked",
+      "label": "Rust (checked)",
+      "language": "rust",
+      "overflow_checked": true,
+      "command": "rustc -C opt-level=3 -C overflow-checks=on"
+    },
+    {
+      "id": "go",
+      "label": "Go",
+      "language": "go",
+      "overflow_checked": false,
+      "command": "go build"
+    },
+    {
+      "id": "node",
+      "label": "JavaScript (Node.js)",
+      "language": "js",
+      "overflow_checked": false,
+      "command": "node"
+    }
+  ],
+  "benchmarks": [
+    {
+      "name": "collatz",
+      "description": "Longest Collatz chain below 3 million: integer division and branches.",
+      "output": "2298025\n559\n",
+      "results": {
+        "c-clang": {
+          "status": "ok",
+          "build_ms": 239.621,
+          "binary_bytes": 143872,
+          "median_ms": 383.6,
+          "min_ms": 381.9,
+          "mean_ms": 383.5,
+          "stddev_ms": 0.8,
+          "samples_ms": [
+            384.6,
+            383.8,
+            384.2,
+            383,
+            383.1,
+            384.3,
+            383.2,
+            381.9,
+            383.8,
+            383.4
+          ]
+        },
+        "c-clang-checked": {
+          "status": "ok",
+          "build_ms": 245.163,
+          "binary_bytes": 143872,
+          "median_ms": 595.9,
+          "min_ms": 594.5,
+          "mean_ms": 595.8,
+          "stddev_ms": 0.8,
+          "samples_ms": [
+            597.2,
+            596.2,
+            595.7,
+            596.1,
+            595.3,
+            594.5,
+            595.2,
+            596.3,
+            595.1,
+            596.7
+          ]
+        },
+        "c-gcc": {
+          "status": "ok",
+          "build_ms": 302.771,
+          "binary_bytes": 61309,
+          "median_ms": 336.8,
+          "min_ms": 335.9,
+          "mean_ms": 336.7,
+          "stddev_ms": 0.4,
+          "samples_ms": [
+            336.8,
+            336.9,
+            336.8,
+            336.9,
+            337,
+            336.8,
+            337.1,
+            336.1,
+            335.9,
+            336.4
+          ]
+        },
+        "go": {
+          "status": "ok",
+          "build_ms": 790.052,
+          "binary_bytes": 2463232,
+          "median_ms": 578,
+          "min_ms": 576.9,
+          "mean_ms": 577.9,
+          "stddev_ms": 0.7,
+          "samples_ms": [
+            577.9,
+            576.9,
+            578.4,
+            579.1,
+            578.3,
+            578.1,
+            578.1,
+            577.8,
+            577.8,
+            577
+          ]
+        },
+        "nex": {
+          "status": "ok",
+          "build_ms": 448.746,
+          "binary_bytes": 167424,
+          "median_ms": 595.6,
+          "min_ms": 593.9,
+          "mean_ms": 595.7,
+          "stddev_ms": 1.3,
+          "samples_ms": [
+            595.5,
+            594,
+            596.6,
+            594.6,
+            595.6,
+            595.9,
+            596.7,
+            598.3,
+            593.9,
+            595.5
+          ]
+        },
+        "node": {
+          "status": "ok",
+          "median_ms": 6990.3,
+          "min_ms": 6958.6,
+          "mean_ms": 6985.2,
+          "stddev_ms": 15.5,
+          "samples_ms": [
+            6996.3,
+            6993.7,
+            7001.1,
+            6967.5,
+            6973,
+            6958.6,
+            6975.9,
+            6990.5,
+            7005.6,
+            6990.2
+          ]
+        },
+        "rust": {
+          "status": "ok",
+          "build_ms": 407.257,
+          "binary_bytes": 129536,
+          "median_ms": 384.1,
+          "min_ms": 383.7,
+          "mean_ms": 384.4,
+          "stddev_ms": 0.8,
+          "samples_ms": [
+            383.7,
+            383.9,
+            384.7,
+            384.4,
+            384.7,
+            386.4,
+            384,
+            384,
+            384,
+            384.2
+          ]
+        },
+        "rust-checked": {
+          "status": "ok",
+          "build_ms": 233.115,
+          "binary_bytes": 130048,
+          "median_ms": 591.8,
+          "min_ms": 587.4,
+          "mean_ms": 591.3,
+          "stddev_ms": 2.1,
+          "samples_ms": [
+            592.2,
+            594,
+            590.4,
+            592.8,
+            592.2,
+            591.4,
+            589.9,
+            589.1,
+            593.4,
+            587.4
+          ]
+        }
+      }
+    },
+    {
+      "name": "fib",
+      "description": "Recursive Fibonacci: function call overhead.",
+      "output": "102334155\n",
+      "results": {
+        "c-clang": {
+          "status": "ok",
+          "build_ms": 239.506,
+          "binary_bytes": 143872,
+          "median_ms": 288.3,
+          "min_ms": 287.5,
+          "mean_ms": 288.7,
+          "stddev_ms": 1.8,
+          "samples_ms": [
+            288.6,
+            287.6,
+            288.1,
+            287.9,
+            288.3,
+            288.4,
+            293.6,
+            288.3,
+            287.5,
+            288.5
+          ]
+        },
+        "c-clang-checked": {
+          "status": "ok",
+          "build_ms": 239.781,
+          "binary_bytes": 143872,
+          "median_ms": 485.1,
+          "min_ms": 483.8,
+          "mean_ms": 485.8,
+          "stddev_ms": 1.9,
+          "samples_ms": [
+            484.9,
+            484.9,
+            490.2,
+            484.7,
+            485.9,
+            485,
+            485.1,
+            485.5,
+            487.9,
+            483.8
+          ]
+        },
+        "c-gcc": {
+          "status": "ok",
+          "build_ms": 328.493,
+          "binary_bytes": 62441,
+          "median_ms": 166,
+          "min_ms": 165.5,
+          "mean_ms": 166.2,
+          "stddev_ms": 0.9,
+          "samples_ms": [
+            167.6,
+            165.5,
+            167.9,
+            166.6,
+            165.6,
+            165.9,
+            165.5,
+            165.5,
+            166.1,
+            166
+          ]
+        },
+        "go": {
+          "status": "ok",
+          "build_ms": 827.132,
+          "binary_bytes": 2463232,
+          "median_ms": 517.3,
+          "min_ms": 510.6,
+          "mean_ms": 519.4,
+          "stddev_ms": 7.1,
+          "samples_ms": [
+            515.7,
+            510.6,
+            534.6,
+            517.1,
+            516,
+            519.3,
+            513.8,
+            528.2,
+            521.2,
+            517.5
+          ]
+        },
+        "nex": {
+          "status": "ok",
+          "build_ms": 431.474,
+          "binary_bytes": 167424,
+          "median_ms": 438.3,
+          "min_ms": 437.5,
+          "mean_ms": 438.5,
+          "stddev_ms": 0.8,
+          "samples_ms": [
+            438.3,
+            440.1,
+            438.3,
+            439.5,
+            438.1,
+            438.8,
+            438.2,
+            438,
+            438.2,
+            437.5
+          ]
+        },
+        "node": {
+          "status": "ok",
+          "median_ms": 1095.1,
+          "min_ms": 1091.6,
+          "mean_ms": 1110.3,
+          "stddev_ms": 27.8,
+          "samples_ms": [
+            1094.1,
+            1162.9,
+            1123.6,
+            1093.8,
+            1157,
+            1091.6,
+            1093,
+            1095.8,
+            1096.5,
+            1094.4
+          ]
+        },
+        "rust": {
+          "status": "ok",
+          "build_ms": 259.485,
+          "binary_bytes": 129536,
+          "median_ms": 288.7,
+          "min_ms": 287.6,
+          "mean_ms": 289.2,
+          "stddev_ms": 1.3,
+          "samples_ms": [
+            287.6,
+            289.6,
+            291.9,
+            288.5,
+            290.8,
+            288.2,
+            289.4,
+            288.2,
+            288.7,
+            288.6
+          ]
+        },
+        "rust-checked": {
+          "status": "ok",
+          "build_ms": 230.424,
+          "binary_bytes": 130048,
+          "median_ms": 438.8,
+          "min_ms": 437.7,
+          "mean_ms": 440.6,
+          "stddev_ms": 6,
+          "samples_ms": [
+            440.6,
+            438.3,
+            457.4,
+            438.9,
+            439.2,
+            437.7,
+            438.7,
+            437.9,
+            437.7,
+            439.7
+          ]
+        }
+      }
+    },
+    {
+      "name": "gcd",
+      "description": "Sum of gcd(i, j) for all 1 \u003c= i, j \u003c= 3000: tight loops with remainder.",
+      "output": "46033296\n",
+      "results": {
+        "c-clang": {
+          "status": "ok",
+          "build_ms": 240.073,
+          "binary_bytes": 143872,
+          "median_ms": 195.9,
+          "min_ms": 194.8,
+          "mean_ms": 195.8,
+          "stddev_ms": 0.6,
+          "samples_ms": [
+            196.4,
+            195.6,
+            196.3,
+            196.1,
+            196.2,
+            196.8,
+            195.8,
+            195.2,
+            194.8,
+            195.2
+          ]
+        },
+        "c-clang-checked": {
+          "status": "ok",
+          "build_ms": 240.414,
+          "binary_bytes": 143872,
+          "median_ms": 195.4,
+          "min_ms": 194.5,
+          "mean_ms": 195.5,
+          "stddev_ms": 0.6,
+          "samples_ms": [
+            195.2,
+            195.1,
+            195.7,
+            195.5,
+            195.9,
+            196.3,
+            196.5,
+            195.3,
+            194.5,
+            195.3
+          ]
+        },
+        "c-gcc": {
+          "status": "ok",
+          "build_ms": 293.697,
+          "binary_bytes": 61309,
+          "median_ms": 192.8,
+          "min_ms": 191.5,
+          "mean_ms": 192.8,
+          "stddev_ms": 0.6,
+          "samples_ms": [
+            193.6,
+            193.3,
+            192.5,
+            192.9,
+            193.1,
+            192.8,
+            191.5,
+            192.9,
+            192.7,
+            192.5
+          ]
+        },
+        "go": {
+          "status": "ok",
+          "build_ms": 811.314,
+          "binary_bytes": 2463232,
+          "median_ms": 198.5,
+          "min_ms": 197.9,
+          "mean_ms": 198.6,
+          "stddev_ms": 0.3,
+          "samples_ms": [
+            198.3,
+            198.6,
+            199.1,
+            198.5,
+            197.9,
+            198.8,
+            198.5,
+            198.6,
+            198.9,
+            198.4
+          ]
+        },
+        "nex": {
+          "status": "ok",
+          "build_ms": 439.29,
+          "binary_bytes": 167424,
+          "median_ms": 194.8,
+          "min_ms": 194.1,
+          "mean_ms": 194.8,
+          "stddev_ms": 0.4,
+          "samples_ms": [
+            195.2,
+            195.4,
+            194.8,
+            195,
+            194.8,
+            194.2,
+            194.1,
+            194.6,
+            195.3,
+            194.9
+          ]
+        },
+        "node": {
+          "status": "ok",
+          "median_ms": 283.1,
+          "min_ms": 281.7,
+          "mean_ms": 283.3,
+          "stddev_ms": 1,
+          "samples_ms": [
+            282.6,
+            285.4,
+            283.2,
+            283.2,
+            284.7,
+            282.7,
+            282.9,
+            283.2,
+            283,
+            281.7
+          ]
+        },
+        "rust": {
+          "status": "ok",
+          "build_ms": 235.322,
+          "binary_bytes": 129536,
+          "median_ms": 196,
+          "min_ms": 195.4,
+          "mean_ms": 196.1,
+          "stddev_ms": 0.5,
+          "samples_ms": [
+            196.4,
+            195.7,
+            196.2,
+            196,
+            196.6,
+            196,
+            197,
+            195.8,
+            195.5,
+            195.4
+          ]
+        },
+        "rust-checked": {
+          "status": "ok",
+          "build_ms": 236.315,
+          "binary_bytes": 130048,
+          "median_ms": 197.4,
+          "min_ms": 196.9,
+          "mean_ms": 197.4,
+          "stddev_ms": 0.4,
+          "samples_ms": [
+            197.3,
+            198.3,
+            197.1,
+            197.1,
+            197.6,
+            197.5,
+            197.6,
+            197.2,
+            196.9,
+            197.6
+          ]
+        }
+      }
+    },
+    {
+      "name": "leibniz",
+      "description": "Leibniz series for pi with 400 million terms: dependent float additions.",
+      "output": "3141592651089\n",
+      "results": {
+        "c-clang": {
+          "status": "ok",
+          "build_ms": 241.977,
+          "binary_bytes": 143872,
+          "median_ms": 510.3,
+          "min_ms": 509.4,
+          "mean_ms": 510.3,
+          "stddev_ms": 0.6,
+          "samples_ms": [
+            510.3,
+            511.4,
+            510,
+            510.7,
+            510.3,
+            511.1,
+            509.6,
+            510,
+            509.4,
+            510.7
+          ]
+        },
+        "c-clang-checked": {
+          "status": "ok",
+          "build_ms": 241.444,
+          "binary_bytes": 143872,
+          "median_ms": 510.3,
+          "min_ms": 509.9,
+          "mean_ms": 510.4,
+          "stddev_ms": 0.5,
+          "samples_ms": [
+            510.7,
+            510.2,
+            509.9,
+            510.4,
+            511.6,
+            510.5,
+            510.9,
+            510.2,
+            509.9,
+            510.1
+          ]
+        },
+        "c-gcc": {
+          "status": "ok",
+          "build_ms": 289.219,
+          "binary_bytes": 61309,
+          "median_ms": 510.6,
+          "min_ms": 509.6,
+          "mean_ms": 510.5,
+          "stddev_ms": 0.5,
+          "samples_ms": [
+            511.3,
+            510,
+            510.9,
+            510.2,
+            510.5,
+            511,
+            510.7,
+            509.6,
+            510.7,
+            510.3
+          ]
+        },
+        "go": {
+          "status": "ok",
+          "build_ms": 842.471,
+          "binary_bytes": 2462720,
+          "median_ms": 515,
+          "min_ms": 514.5,
+          "mean_ms": 515.1,
+          "stddev_ms": 0.5,
+          "samples_ms": [
+            514.7,
+            515.4,
+            515.5,
+            516.3,
+            515.2,
+            514.5,
+            514.9,
+            515,
+            514.9,
+            514.6
+          ]
+        },
+        "nex": {
+          "status": "ok",
+          "build_ms": 427.275,
+          "binary_bytes": 167424,
+          "median_ms": 510.5,
+          "min_ms": 509.7,
+          "mean_ms": 510.5,
+          "stddev_ms": 0.4,
+          "samples_ms": [
+            510.6,
+            510.4,
+            510.9,
+            511.1,
+            510.3,
+            509.7,
+            511.2,
+            510.4,
+            510.2,
+            510.5
+          ]
+        },
+        "node": {
+          "status": "ok",
+          "median_ms": 619.5,
+          "min_ms": 618.1,
+          "mean_ms": 619.6,
+          "stddev_ms": 1,
+          "samples_ms": [
+            618.1,
+            619.1,
+            618.6,
+            621.5,
+            620.4,
+            620.5,
+            619.3,
+            619.6,
+            620.3,
+            618.8
+          ]
+        },
+        "rust": {
+          "status": "ok",
+          "build_ms": 230.271,
+          "binary_bytes": 130048,
+          "median_ms": 511.1,
+          "min_ms": 509.5,
+          "mean_ms": 511,
+          "stddev_ms": 0.9,
+          "samples_ms": [
+            510.3,
+            511.5,
+            511.4,
+            511,
+            510,
+            512.4,
+            509.5,
+            511.9,
+            510.7,
+            511.1
+          ]
+        },
+        "rust-checked": {
+          "status": "ok",
+          "build_ms": 243.971,
+          "binary_bytes": 130048,
+          "median_ms": 510.8,
+          "min_ms": 509.6,
+          "mean_ms": 510.8,
+          "stddev_ms": 0.7,
+          "samples_ms": [
+            510.8,
+            510.8,
+            510.8,
+            509.9,
+            511.4,
+            511.2,
+            512.2,
+            509.6,
+            510.8,
+            510.6
+          ]
+        }
+      }
+    },
+    {
+      "name": "mandelbrot",
+      "description": "Mandelbrot set on a 1200x1200 grid, 500 iterations: floating point.",
+      "output": "349103\n182502548\n",
+      "results": {
+        "c-clang": {
+          "status": "ok",
+          "build_ms": 244.314,
+          "binary_bytes": 144384,
+          "median_ms": 1010.6,
+          "min_ms": 1008.9,
+          "mean_ms": 1010.5,
+          "stddev_ms": 0.7,
+          "samples_ms": [
+            1011.2,
+            1010.3,
+            1010.2,
+            1011.2,
+            1010.9,
+            1010.7,
+            1011.3,
+            1010.1,
+            1008.9,
+            1010.6
+          ]
+        },
+        "c-clang-checked": {
+          "status": "ok",
+          "build_ms": 245.725,
+          "binary_bytes": 144384,
+          "median_ms": 1010.6,
+          "min_ms": 1009.7,
+          "mean_ms": 1011,
+          "stddev_ms": 1.2,
+          "samples_ms": [
+            1010.4,
+            1010.4,
+            1010,
+            1013.7,
+            1011.9,
+            1011.6,
+            1010.8,
+            1009.7,
+            1010.3,
+            1011.7
+          ]
+        },
+        "c-gcc": {
+          "status": "ok",
+          "build_ms": 299.632,
+          "binary_bytes": 61309,
+          "median_ms": 515.1,
+          "min_ms": 514.3,
+          "mean_ms": 515.2,
+          "stddev_ms": 0.6,
+          "samples_ms": [
+            514.3,
+            515.1,
+            515.8,
+            515,
+            516.2,
+            514.8,
+            515,
+            515.5,
+            515.8,
+            514.4
+          ]
+        },
+        "go": {
+          "status": "ok",
+          "build_ms": 808.906,
+          "binary_bytes": 2463232,
+          "median_ms": 519.4,
+          "min_ms": 518.6,
+          "mean_ms": 519.2,
+          "stddev_ms": 0.4,
+          "samples_ms": [
+            519.4,
+            519.4,
+            519.8,
+            519,
+            519.4,
+            518.8,
+            519.4,
+            518.6,
+            519.2,
+            519.5
+          ]
+        },
+        "nex": {
+          "status": "ok",
+          "build_ms": 442.145,
+          "binary_bytes": 167936,
+          "median_ms": 520.4,
+          "min_ms": 519.7,
+          "mean_ms": 520.4,
+          "stddev_ms": 0.6,
+          "samples_ms": [
+            520.3,
+            521.3,
+            521,
+            519.7,
+            520.6,
+            519.8,
+            521.1,
+            520.7,
+            519.8,
+            520.2
+          ]
+        },
+        "node": {
+          "status": "ok",
+          "median_ms": 572.3,
+          "min_ms": 570.2,
+          "mean_ms": 572.6,
+          "stddev_ms": 1.6,
+          "samples_ms": [
+            574.3,
+            570.2,
+            573,
+            571.9,
+            572.2,
+            572.6,
+            572.5,
+            571.5,
+            575.9,
+            572
+          ]
+        },
+        "rust": {
+          "status": "ok",
+          "build_ms": 238.026,
+          "binary_bytes": 130560,
+          "median_ms": 513.4,
+          "min_ms": 512.8,
+          "mean_ms": 513.5,
+          "stddev_ms": 0.6,
+          "samples_ms": [
+            514.5,
+            514.4,
+            513,
+            513.1,
+            513.3,
+            512.8,
+            513.9,
+            512.8,
+            513.7,
+            513.5
+          ]
+        },
+        "rust-checked": {
+          "status": "ok",
+          "build_ms": 264.893,
+          "binary_bytes": 130560,
+          "median_ms": 521.6,
+          "min_ms": 520.8,
+          "mean_ms": 521.9,
+          "stddev_ms": 0.8,
+          "samples_ms": [
+            520.8,
+            521.7,
+            521.7,
+            522.7,
+            523.3,
+            522.6,
+            521.6,
+            521.5,
+            521.3,
+            521.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "modhash",
+      "description": "300 million steps of a polynomial hash modulo 1e9+7: checked multiply and add.",
+      "output": "293764491\n",
+      "results": {
+        "c-clang": {
+          "status": "ok",
+          "build_ms": 246.834,
+          "binary_bytes": 143872,
+          "median_ms": 1067.5,
+          "min_ms": 1067.1,
+          "mean_ms": 1067.7,
+          "stddev_ms": 0.7,
+          "samples_ms": [
+            1068.7,
+            1068.9,
+            1068.1,
+            1067.1,
+            1068,
+            1067.8,
+            1067.2,
+            1067.3,
+            1067.1,
+            1067.1
+          ]
+        },
+        "c-clang-checked": {
+          "status": "ok",
+          "build_ms": 247.89,
+          "binary_bytes": 143872,
+          "median_ms": 1067,
+          "min_ms": 1066.5,
+          "mean_ms": 1067.3,
+          "stddev_ms": 1.1,
+          "samples_ms": [
+            1067.4,
+            1070.3,
+            1066.9,
+            1066.5,
+            1067.7,
+            1066.9,
+            1067,
+            1067.1,
+            1066.6,
+            1066.7
+          ]
+        },
+        "c-gcc": {
+          "status": "ok",
+          "build_ms": 297.645,
+          "binary_bytes": 61309,
+          "median_ms": 1011.7,
+          "min_ms": 1011.3,
+          "mean_ms": 1013.3,
+          "stddev_ms": 3.9,
+          "samples_ms": [
+            1011.6,
+            1024.2,
+            1013.2,
+            1011.7,
+            1011.5,
+            1013.9,
+            1011.6,
+            1011.7,
+            1011.9,
+            1011.3
+          ]
+        },
+        "go": {
+          "status": "ok",
+          "build_ms": 842.087,
+          "binary_bytes": 2462720,
+          "median_ms": 1184.5,
+          "min_ms": 1183.9,
+          "mean_ms": 1184.8,
+          "stddev_ms": 1.6,
+          "samples_ms": [
+            1183.9,
+            1183.9,
+            1184.5,
+            1184.5,
+            1184.1,
+            1184.5,
+            1189.1,
+            1184.2,
+            1184.9,
+            1184.6
+          ]
+        },
+        "nex": {
+          "status": "ok",
+          "build_ms": 432.962,
+          "binary_bytes": 167424,
+          "median_ms": 1067,
+          "min_ms": 1065.9,
+          "mean_ms": 1067,
+          "stddev_ms": 0.8,
+          "samples_ms": [
+            1066.2,
+            1067.1,
+            1066.8,
+            1067.1,
+            1065.9,
+            1066.8,
+            1068.6,
+            1066.7,
+            1067.7,
+            1067.4
+          ]
+        },
+        "node": {
+          "status": "ok",
+          "median_ms": 5005.1,
+          "min_ms": 4985.4,
+          "mean_ms": 5002.7,
+          "stddev_ms": 12.3,
+          "samples_ms": [
+            4987.5,
+            5002.8,
+            4994.3,
+            5007.4,
+            5019.7,
+            5010,
+            4991.6,
+            4985.4,
+            5016.5,
+            5012.4
+          ]
+        },
+        "rust": {
+          "status": "ok",
+          "build_ms": 262.695,
+          "binary_bytes": 129536,
+          "median_ms": 1040.2,
+          "min_ms": 1039.4,
+          "mean_ms": 1040.8,
+          "stddev_ms": 2.2,
+          "samples_ms": [
+            1040.5,
+            1039.4,
+            1039.6,
+            1046.9,
+            1040.2,
+            1040.6,
+            1040.3,
+            1039.6,
+            1040.4,
+            1040.1
+          ]
+        },
+        "rust-checked": {
+          "status": "ok",
+          "build_ms": 241.294,
+          "binary_bytes": 129536,
+          "median_ms": 1040.2,
+          "min_ms": 1039.5,
+          "mean_ms": 1040.4,
+          "stddev_ms": 0.8,
+          "samples_ms": [
+            1040,
+            1040.3,
+            1039.7,
+            1041.1,
+            1041.9,
+            1039.7,
+            1039.8,
+            1039.5,
+            1040.8,
+            1041.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "primes",
+      "description": "Count primes below 2 million by trial division: integer remainder.",
+      "output": "148933\n",
+      "results": {
+        "c-clang": {
+          "status": "ok",
+          "build_ms": 239.563,
+          "binary_bytes": 143872,
+          "median_ms": 163,
+          "min_ms": 162.4,
+          "mean_ms": 163.2,
+          "stddev_ms": 0.6,
+          "samples_ms": [
+            163.4,
+            163.9,
+            162.9,
+            164.1,
+            162.4,
+            163.8,
+            162.7,
+            162.9,
+            163.1,
+            162.6
+          ]
+        },
+        "c-clang-checked": {
+          "status": "ok",
+          "build_ms": 243.954,
+          "binary_bytes": 143872,
+          "median_ms": 162.3,
+          "min_ms": 161.3,
+          "mean_ms": 162.5,
+          "stddev_ms": 1.1,
+          "samples_ms": [
+            164.2,
+            163.9,
+            163.3,
+            162.8,
+            163,
+            161.9,
+            161.3,
+            161.3,
+            161.5,
+            161.7
+          ]
+        },
+        "c-gcc": {
+          "status": "ok",
+          "build_ms": 303.421,
+          "binary_bytes": 61309,
+          "median_ms": 162.6,
+          "min_ms": 161.3,
+          "mean_ms": 162.7,
+          "stddev_ms": 1.6,
+          "samples_ms": [
+            163.1,
+            166.8,
+            162.8,
+            162.8,
+            162.4,
+            161.7,
+            162.8,
+            161.9,
+            161.4,
+            161.3
+          ]
+        },
+        "go": {
+          "status": "ok",
+          "build_ms": 821.922,
+          "binary_bytes": 2463232,
+          "median_ms": 168.5,
+          "min_ms": 166.5,
+          "mean_ms": 168.4,
+          "stddev_ms": 1.3,
+          "samples_ms": [
+            169.4,
+            170.8,
+            169,
+            168.9,
+            169.5,
+            168.2,
+            166.5,
+            167.5,
+            167,
+            167.5
+          ]
+        },
+        "nex": {
+          "status": "ok",
+          "build_ms": 442.167,
+          "binary_bytes": 167424,
+          "median_ms": 161.5,
+          "min_ms": 160.9,
+          "mean_ms": 161.6,
+          "stddev_ms": 0.6,
+          "samples_ms": [
+            161,
+            161.4,
+            162.3,
+            161.4,
+            162.7,
+            160.9,
+            161.7,
+            161.8,
+            161.3,
+            162
+          ]
+        },
+        "node": {
+          "status": "ok",
+          "median_ms": 217,
+          "min_ms": 214.3,
+          "mean_ms": 219.9,
+          "stddev_ms": 6.9,
+          "samples_ms": [
+            223.6,
+            236.2,
+            217.3,
+            216.6,
+            226,
+            216.8,
+            217.4,
+            214.6,
+            214.3,
+            215.8
+          ]
+        },
+        "rust": {
+          "status": "ok",
+          "build_ms": 262.627,
+          "binary_bytes": 130048,
+          "median_ms": 163.1,
+          "min_ms": 161.5,
+          "mean_ms": 163.2,
+          "stddev_ms": 1.2,
+          "samples_ms": [
+            165.5,
+            164.6,
+            163.2,
+            163.4,
+            161.5,
+            163.1,
+            162.5,
+            163.3,
+            163,
+            162.1
+          ]
+        },
+        "rust-checked": {
+          "status": "ok",
+          "build_ms": 239.116,
+          "binary_bytes": 130048,
+          "median_ms": 162.9,
+          "min_ms": 161.3,
+          "mean_ms": 163.2,
+          "stddev_ms": 1.7,
+          "samples_ms": [
+            163.4,
+            167.6,
+            162.3,
+            162.1,
+            163.6,
+            163.4,
+            163,
+            161.3,
+            162.7,
+            162.9
+          ]
+        }
+      }
+    },
+    {
+      "name": "xorshift",
+      "description": "500 million steps of a xorshift64 generator: shifts and xor.",
+      "output": "9235260077198427029\n8897156119345334\n",
+      "results": {
+        "c-clang": {
+          "status": "ok",
+          "build_ms": 240.354,
+          "binary_bytes": 143872,
+          "median_ms": 914.7,
+          "min_ms": 913.8,
+          "mean_ms": 914.7,
+          "stddev_ms": 0.7,
+          "samples_ms": [
+            914.8,
+            915.6,
+            915.3,
+            915.4,
+            914,
+            914.6,
+            914,
+            914.4,
+            915.1,
+            913.8
+          ]
+        },
+        "c-clang-checked": {
+          "status": "ok",
+          "build_ms": 241.026,
+          "binary_bytes": 143872,
+          "median_ms": 914.2,
+          "min_ms": 913,
+          "mean_ms": 914.3,
+          "stddev_ms": 0.9,
+          "samples_ms": [
+            913.8,
+            914.8,
+            914.4,
+            914.7,
+            913.6,
+            914.2,
+            914,
+            913,
+            916.4,
+            914.2
+          ]
+        },
+        "c-gcc": {
+          "status": "ok",
+          "build_ms": 287.564,
+          "binary_bytes": 61309,
+          "median_ms": 914.3,
+          "min_ms": 913.2,
+          "mean_ms": 914.4,
+          "stddev_ms": 0.6,
+          "samples_ms": [
+            914.6,
+            915.3,
+            914.3,
+            913.2,
+            914.6,
+            914.4,
+            914.2,
+            915.2,
+            914.1,
+            914.2
+          ]
+        },
+        "go": {
+          "status": "ok",
+          "build_ms": 793.557,
+          "binary_bytes": 2463232,
+          "median_ms": 942.5,
+          "min_ms": 941.8,
+          "mean_ms": 942.7,
+          "stddev_ms": 0.8,
+          "samples_ms": [
+            941.8,
+            942.5,
+            943.5,
+            943.1,
+            942.4,
+            941.9,
+            942.3,
+            944.6,
+            942.1,
+            942.6
+          ]
+        },
+        "nex": {
+          "status": "ok",
+          "build_ms": 431.12,
+          "binary_bytes": 167424,
+          "median_ms": 914.2,
+          "min_ms": 913.3,
+          "mean_ms": 914.2,
+          "stddev_ms": 0.6,
+          "samples_ms": [
+            914.8,
+            914.9,
+            914.2,
+            913.7,
+            914.7,
+            913.3,
+            914.2,
+            914.2,
+            914.7,
+            913.5
+          ]
+        },
+        "node": {
+          "status": "missing"
+        },
+        "rust": {
+          "status": "ok",
+          "build_ms": 231.369,
+          "binary_bytes": 129536,
+          "median_ms": 914.9,
+          "min_ms": 913.9,
+          "mean_ms": 915,
+          "stddev_ms": 0.7,
+          "samples_ms": [
+            915.4,
+            914.2,
+            915.9,
+            914.9,
+            915.1,
+            914.7,
+            914.8,
+            913.9,
+            916.3,
+            914.5
+          ]
+        },
+        "rust-checked": {
+          "status": "ok",
+          "build_ms": 233.423,
+          "binary_bytes": 129536,
+          "median_ms": 914.7,
+          "min_ms": 913.5,
+          "mean_ms": 914.8,
+          "stddev_ms": 0.7,
+          "samples_ms": [
+            914.6,
+            914.7,
+            914,
+            914.7,
+            915.1,
+            916,
+            914.6,
+            914.9,
+            915.4,
+            913.5
+          ]
+        }
+      }
+    }
+  ]
+}
