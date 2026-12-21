@@ -1,6 +1,6 @@
 # NEX status
 
-Compiler **0.1.0**, language **0.1**. Last updated: 2026-12-20.
+Compiler **0.1.0**, language **0.1**. Last updated: 2026-12-21.
 
 This file is the authoritative list of what works. If documentation elsewhere disagrees, this file and the test suite are right.
 
@@ -25,7 +25,8 @@ Every item below is covered by tests (`go test ./...`).
 | Tools | `nex check`, `fix`, `fmt`, `build`, `run`, `explain`, `context`, `mcp`, `tokens`, `ast`, `ir`, `llvm`, `symbols`, `type`, `version` |
 | MCP server | `nex mcp`: stdio JSON-RPC, protocol 2024-11-05 to 2025-06-18, tools `nex_reference`, `nex_check`, `nex_fix`, `nex_format`, `nex_run`, `nex_explain`, `nex_symbols`, `nex_type_at`, `nex_inspect` |
 | Formatter | `nex fmt`: canonical layout, keeps comments, idempotent on every `.nex` file in the repository, verified to preserve the program |
-| Backend | NEX IR with verifier → LLVM IR text → clang; C runtime, compiled once and cached; no overflow check on `for` loop increments, which cannot overflow |
+| Optimizer | optional O1–O3 IR passes, SSA/phi verification, range-proven arithmetic checks, reference IR interpreter; indexed array locals stay in storage |
+| Backend | NEX IR with verifier → optional IR optimizer → LLVM IR text → clang; C runtime, compiled once and cached; no overflow check on `for` loop increments, which cannot overflow |
 | Runtime | buffered output written directly to the file descriptor (line-buffered on a terminal), own integer formatting, shortest round-trip floats |
 | Benchmarks | 8 kernels and an output benchmark against C (clang, gcc), Rust, Go and Node.js, with checked and unchecked variants; results in the [README](README.md#benchmarks) |
 
@@ -47,7 +48,7 @@ Not implemented commands (they exit with status 2): `new`, `init`, `add`, `remov
 
 ## Test status
 
-Full run: `go test -count=1 ./...` — 286 tests passed, 0 skipped, 0 failed on Linux x86-64 (Go 1.25.5, clang 19.1.7).
+Full run: `go test -count=1 ./...` — 691 tests passed, 0 skipped, 0 failed on Linux x86-64 (Go 1.25.5, clang 19.1.7).
 
 | Suite | Result |
 |---|---|
@@ -60,7 +61,7 @@ Full run: `go test -count=1 ./...` — 286 tests passed, 0 skipped, 0 failed on 
 | Diagnostic registry examples and coverage | pass |
 | Lowering and LLVM emission of all run fixtures | pass |
 | Documentation examples: compile / expected errors | pass |
-| Native run fixtures at `-O0` and `-O2`, documentation and example outputs | pass on Linux x86-64 with clang 19.1.7; the earlier scalar-only suite passed on Windows with clang 23.1.7 |
+| Native run fixtures at NEX `-O0` through `-O3`, documentation and example outputs | pass on Linux x86-64 with clang 19.1.7; the earlier scalar-only suite passed on Windows with clang 23.1.7 |
 
 ## Known bugs and limitations
 
@@ -68,6 +69,6 @@ Full run: `go test -count=1 ./...` — 286 tests passed, 0 skipped, 0 failed on 
 - **Diagnostics after syntax errors:** in a function with a syntax error, unknown-name errors and the missing-result error are not reported (they are usually caused by code the parser skipped); other errors in that function still are.
 - **Arrays:** scalar elements only, by-value copies, maximum 65536 elements per array; no heap allocation or slicing. Large stack allocations can exhaust the stack.
 - **Windows:** clang needs the MSVC linker and Windows SDK; without them `nex build` fails with NEX-E-BUILD-002 and clang's message.
-- **Performance:** with `--overflow wrap` NEX ties clang-compiled C and Rust on the benchmarks; by default it ties C and Rust compiled with overflow checks, which is about 1.5× slower where checked arithmetic is on the hot path (`fib`, `collatz`). gcc is faster than all LLVM-based compilers on `fib`. The benchmarks cover scalar code and integer output only, because the published measurements predate fixed-size array support. Heap storage is not implemented.
+- **Performance:** with `--overflow wrap` NEX ties clang-compiled C and Rust on the benchmarks; by default it ties C and Rust compiled with overflow checks, which is about 1.5× slower where checked arithmetic is on the hot path (`fib`, `collatz`). gcc is faster than all LLVM-based compilers on `fib`. The benchmarks cover scalar code and integer output only, because the published measurements predate fixed-size array support and the new optimizer. Heap storage is not implemented.
 
 See [TODO.md](TODO.md) for technical debt and [ROADMAP.md](ROADMAP.md) for what comes next.

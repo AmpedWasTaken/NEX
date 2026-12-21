@@ -19,6 +19,7 @@ import (
 	"github.com/AmpedWasTaken/NEX/compiler/ir"
 	"github.com/AmpedWasTaken/NEX/compiler/lexer"
 	"github.com/AmpedWasTaken/NEX/compiler/lower"
+	"github.com/AmpedWasTaken/NEX/compiler/optimize"
 	"github.com/AmpedWasTaken/NEX/compiler/parser"
 	"github.com/AmpedWasTaken/NEX/compiler/semantic"
 	"github.com/AmpedWasTaken/NEX/compiler/source"
@@ -67,9 +68,42 @@ func Lower(u *Unit) (*ir.Module, error) {
 	return lower.Lower(u.File, u.AST, u.Info)
 }
 
-// EmitLLVM produces LLVM IR text for a unit.
-func EmitLLVM(u *Unit, opts llvm.Options) (string, error) {
+// OptOptions select the NEX IR optimizations for a build or an
+// inspection command.
+type OptOptions struct {
+	Level    int      // 0..3; 0 runs no NEX passes
+	Wrap     bool     // --overflow wrap
+	Passes   []string // explicit pipeline, overriding Level's (nil: use Level)
+	Disable  []string // passes to skip
+	Remarks  bool     // collect remarks in the report
+	Snapshot bool     // record IR before/after each changed function
+}
+
+// LowerOptimized lowers a unit and runs the optimizer on the result.
+func LowerOptimized(u *Unit, o OptOptions) (*ir.Module, *optimize.Report, error) {
 	m, err := Lower(u)
+	if err != nil {
+		return nil, nil, err
+	}
+	rep, err := optimize.Optimize(m, optimize.Options{
+		Level: o.Level, Wrap: o.Wrap, Pipeline: o.Passes, Disable: o.Disable,
+		Remarks: o.Remarks, Snapshots: o.Snapshot,
+	})
+	if err != nil {
+		return nil, nil, err
+	}
+	return m, rep, nil
+}
+
+// EmitLLVM produces LLVM IR text for a unit, without NEX optimizations.
+func EmitLLVM(u *Unit, opts llvm.Options) (string, error) {
+	return EmitLLVMOptimized(u, opts, OptOptions{Wrap: opts.WrapOverflow})
+}
+
+// EmitLLVMOptimized produces LLVM IR text after running NEX optimizations.
+func EmitLLVMOptimized(u *Unit, opts llvm.Options, o OptOptions) (string, error) {
+	o.Wrap = opts.WrapOverflow
+	m, _, err := LowerOptimized(u, o)
 	if err != nil {
 		return "", err
 	}
@@ -86,6 +120,26 @@ type BuildOptions struct {
 	// WrapOverflow makes integer `+`, `-`, `*` and negation wrap instead of
 	// panicking (`--overflow wrap`).
 	WrapOverflow bool
+	// IROptLevel overrides the NEX IR optimization level (nil: OptLevel).
+	// Passes and DisablePasses adjust the NEX pipeline, for experiments and
+	// per-pass benchmarks.
+	IROptLevel    *int
+	Passes        []string
+	DisablePasses []string
+	// ClangOptLevel overrides the -O level passed to clang (nil: the
+	// default for OptLevel, see ClangLevel).
+	ClangOptLevel *int
+}
+
+// ClangLevel is the clang -O level used for a NEX optimization level.
+// Measured on the benchmark suite (docs/compiler/optimization.md), clang's
+// -O3 gives no speedup over -O2 on NEX code, so NEX -O3 uses clang -O2 and
+// spends its extra effort in NEX passes instead.
+func ClangLevel(level int) int {
+	if level >= 3 {
+		return 2
+	}
+	return level
 }
 
 // BuildResult describes a finished build.
@@ -125,7 +179,19 @@ func Build(u *Unit, o BuildOptions) (*BuildResult, error) {
 	if !semantic.CheckMain(u.File, u.Info, u.Diags) {
 		return nil, fmt.Errorf("no main function")
 	}
-	text, err := EmitLLVM(u, llvm.Options{Triple: o.Triple, WrapOverflow: o.WrapOverflow})
+	if o.OptLevel < 0 || o.OptLevel > 3 {
+		return nil, fmt.Errorf("optimization level must be 0..3, got %d", o.OptLevel)
+	}
+	irLevel := o.OptLevel
+	if o.IROptLevel != nil {
+		irLevel = *o.IROptLevel
+	}
+	clangLevel := ClangLevel(o.OptLevel)
+	if o.ClangOptLevel != nil {
+		clangLevel = *o.ClangOptLevel
+	}
+	text, err := EmitLLVMOptimized(u, llvm.Options{Triple: o.Triple, WrapOverflow: o.WrapOverflow},
+		OptOptions{Level: irLevel, Passes: o.Passes, Disable: o.DisablePasses})
 	if err != nil {
 		return nil, err
 	}
@@ -160,12 +226,9 @@ func Build(u *Unit, o BuildOptions) (*BuildResult, error) {
 		base := strings.TrimSuffix(o.Output, filepath.Ext(o.Output))
 		_ = os.WriteFile(base+".ll", []byte(text), 0o644)
 	}
-	if o.OptLevel < 0 || o.OptLevel > 3 {
-		return nil, fmt.Errorf("optimization level must be 0..3, got %d", o.OptLevel)
-	}
 	err = clang.Build(toolchain.BuildOptions{
 		LLFile: llPath, RuntimeFile: rtPath, Output: o.Output,
-		OptLevel: o.OptLevel, Triple: o.Triple, Debug: o.Debug,
+		OptLevel: clangLevel, Triple: o.Triple, Debug: o.Debug,
 	})
 	if err != nil {
 		u.Diags.Report("NEX-E-BUILD-002", nil, source.Span{}, "native code generation failed: %v", err)

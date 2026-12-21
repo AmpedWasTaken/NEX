@@ -240,7 +240,7 @@ func TestRunFixtures(t *testing.T) {
 	}
 	dir := t.TempDir()
 	for _, path := range fixtures(t, "run") {
-		for _, opt := range []int{0, 2} {
+		for _, opt := range []int{0, 1, 2, 3} {
 			path, opt := path, opt
 			name := fmt.Sprintf("%s/O%d", strings.TrimSuffix(filepath.Base(path), ".nex"), opt)
 			t.Run(name, func(t *testing.T) {

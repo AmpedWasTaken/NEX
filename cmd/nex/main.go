@@ -509,12 +509,59 @@ func (c *cli) ast(args []string) int {
 	return exitFor(u.Diags)
 }
 
+// optFlags are the NEX optimizer flags shared by ir, llvm, asm and opt.
+type optFlags struct {
+	level    *int
+	passes   *string
+	disable  *string
+	overflow *string
+}
+
+func addOptFlags(fs *flag.FlagSet) *optFlags {
+	return &optFlags{
+		level:    fs.Int("O", 0, "NEX optimization level 0..3"),
+		passes:   fs.String("passes", "", "comma-separated NEX pass pipeline (overrides -O's)"),
+		disable:  fs.String("disable", "", "comma-separated NEX passes to skip"),
+		overflow: fs.String("overflow", "panic", "integer overflow in + - *: panic (default) or wrap"),
+	}
+}
+
+func splitList(s string) []string {
+	if s == "" {
+		return nil
+	}
+	var out []string
+	for _, p := range strings.Split(s, ",") {
+		if p = strings.TrimSpace(p); p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+func (o *optFlags) options(cmd string, stderr io.Writer) (driver.OptOptions, bool) {
+	if *o.overflow != "panic" && *o.overflow != "wrap" {
+		fmt.Fprintf(stderr, "nex %s: --overflow must be `panic` or `wrap`, not %q\n", cmd, *o.overflow)
+		return driver.OptOptions{}, false
+	}
+	if *o.level < 0 || *o.level > 3 {
+		fmt.Fprintf(stderr, "nex %s: -O must be 0..3\n", cmd)
+		return driver.OptOptions{}, false
+	}
+	return driver.OptOptions{Level: *o.level, Wrap: *o.overflow == "wrap", Passes: splitList(*o.passes), Disable: splitList(*o.disable)}, true
+}
+
 func (c *cli) ir(args []string) int {
 	fs := newFlags("ir", c.stderr)
 	asJSON := fs.Bool("json", false, "machine-readable output")
 	fn := fs.String("func", "", "show only this function")
+	of := addOptFlags(fs)
 	pos, _, err := parseFlags(fs, args)
 	if err != nil {
+		return 2
+	}
+	oo, ok := of.options("ir", c.stderr)
+	if !ok {
 		return 2
 	}
 	f, ok := c.loadOne("ir", pos)
@@ -533,7 +580,7 @@ func (c *cli) ir(args []string) int {
 		}
 		return 1
 	}
-	m, err := driver.Lower(u)
+	m, _, err := driver.LowerOptimized(u, oo)
 	if err != nil {
 		fmt.Fprintf(c.stderr, "nex ir: %v\n", err)
 		return 2
@@ -563,13 +610,13 @@ func (c *cli) llvm(args []string) int {
 	fs := newFlags("llvm", c.stderr)
 	output := fs.String("o", "", "write to this file instead of stdout")
 	target := fs.String("target", "", "LLVM target triple")
-	overflow := fs.String("overflow", "panic", "integer overflow in + - *: panic (default) or wrap")
+	of := addOptFlags(fs)
 	pos, _, err := parseFlags(fs, args)
 	if err != nil {
 		return 2
 	}
-	if *overflow != "panic" && *overflow != "wrap" {
-		fmt.Fprintf(c.stderr, "nex llvm: --overflow must be `panic` or `wrap`, not %q\n", *overflow)
+	oo, ok := of.options("llvm", c.stderr)
+	if !ok {
 		return 2
 	}
 	f, ok := c.loadOne("llvm", pos)
@@ -581,7 +628,7 @@ func (c *cli) llvm(args []string) int {
 	if u.Diags.HasErrors() {
 		return 1
 	}
-	text, err := driver.EmitLLVM(u, llvm.Options{Triple: *target, WrapOverflow: *overflow == "wrap"})
+	text, err := driver.EmitLLVMOptimized(u, llvm.Options{Triple: *target, WrapOverflow: oo.Wrap}, oo)
 	if err != nil {
 		fmt.Fprintf(c.stderr, "nex llvm: %v\n", err)
 		return 2

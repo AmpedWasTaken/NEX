@@ -80,3 +80,14 @@ bb0.entry:
 ## Planned
 
 Ownership annotations (moves and drops) for the borrow checker's results, aggregate types for structs and enums, debug information, and optimization passes ([optimization.md](optimization.md)).
+
+## Optimization integration
+
+The NEX optimizer tracks array construction and indexed operands in def-use
+chains and cloning. Fixed-array locals remain in storage during NEX-level
+scalar promotion and dead-store elimination: an indexed write only replaces
+one element. Indexed reads and writes are conservatively considered trapping,
+even when the result is unused. The LLVM backend can omit a bounds check
+for an in-range constant index, but wrapping arithmetic never disables
+bounds checks. The interpreter implements array value semantics using
+immutable shared values and copying on indexed writes.
