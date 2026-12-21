@@ -15,6 +15,7 @@ import (
 	"fmt"
 	"math"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/AmpedWasTaken/NEX/compiler/ir"
@@ -46,11 +47,14 @@ type emitter struct {
 	fileStr string
 
 	// per function
-	fn     *ir.Func
-	body   strings.Builder
-	tmp    int
-	alias  map[*ir.Reg]string
-	panics []string // out-of-line panic blocks
+	fn       *ir.Func
+	body     strings.Builder
+	tmp      int
+	aliasOf  map[*ir.Reg]ir.Value // no-op conversions: register -> source value
+	panics   []string             // out-of-line panic blocks
+	cur      string               // label of the LLVM block being emitted
+	endLabel map[*ir.Block]string // label of the LLVM block that ends each IR block
+	phis     []*ir.Phi
 }
 
 // Emit generates LLVM IR for a module.
@@ -58,7 +62,7 @@ func Emit(m *ir.Module, opts Options) (string, error) {
 	if errs := ir.Verify(m); len(errs) > 0 {
 		return "", fmt.Errorf("llvm: invalid IR: %v", errs)
 	}
-	e := &emitter{mod: m, opts: opts, strs: map[string]int{}, decls: map[string]string{}}
+	e := &emitter{mod: m, opts: opts, strs: map[string]int{}, decls: map[string]string{}, aliasOf: map[*ir.Reg]ir.Value{}}
 	fileName := "<unknown>"
 	if m.File != nil {
 		fileName = m.File.Name
@@ -99,6 +103,8 @@ func Emit(m *ir.Module, opts Options) (string, error) {
 		fmt.Fprintf(&e.out, "define void @%s() {\n  call void %s()\n  ret void\n}\n\n", EntrySymbol, funcName(m.Entry))
 	}
 	e.out.WriteString("attributes #0 = { cold noreturn nounwind }\n")
+	// NEX functions never unwind: a panic calls nex_panic, which exits.
+	e.out.WriteString("attributes #1 = { nounwind }\n")
 	return e.out.String(), nil
 }
 
@@ -200,10 +206,10 @@ func (e *emitter) constStr(c *ir.Const) string {
 func (e *emitter) val(v ir.Value) string {
 	switch v := v.(type) {
 	case *ir.Reg:
-		if a, ok := e.alias[v]; ok {
-			return a
+		if a, ok := e.aliasOf[v]; ok {
+			return e.val(a)
 		}
-		return fmt.Sprintf("%%r%d", v.ID)
+		return "%r" + strconv.Itoa(v.ID)
 	case *ir.Const:
 		return e.constStr(v)
 	}
@@ -243,8 +249,10 @@ func (e *emitter) function(f *ir.Func) string {
 	e.fn = f
 	e.body.Reset()
 	e.tmp = 0
-	e.alias = map[*ir.Reg]string{}
 	e.panics = nil
+	e.endLabel = map[*ir.Block]string{}
+	e.phis = nil
+	e.precomputeAliases(f)
 
 	var params []string
 	for _, p := range f.Params {
@@ -252,26 +260,100 @@ func (e *emitter) function(f *ir.Func) string {
 	}
 	var b strings.Builder
 	fmt.Fprintf(&b, "; %s\n", f.Name)
-	fmt.Fprintf(&b, "define internal %s %s(%s) {\n", llType(f.Result), funcName(f), strings.Join(params, ", "))
+	fmt.Fprintf(&b, "define internal %s %s(%s) #1 {\n", llType(f.Result), funcName(f), strings.Join(params, ", "))
 	b.WriteString("entry:\n")
+	// Only slots that are still accessed need stack space; after slot
+	// promotion (mem2reg) there are usually none.
+	used := map[*ir.Local]bool{}
+	for _, blk := range f.Blocks {
+		for _, in := range blk.Instrs {
+			switch in := in.(type) {
+			case *ir.Load:
+				used[in.Local] = true
+			case *ir.Store:
+				used[in.Local] = true
+			}
+		}
+	}
 	for _, l := range f.Locals {
-		fmt.Fprintf(&b, "  %s = alloca %s\n", localName(l), llType(l.T))
+		if used[l] {
+			fmt.Fprintf(&b, "  %s = alloca %s\n", localName(l), llType(l.T))
+		}
 	}
 	fmt.Fprintf(&b, "  br label %%%s\n", blockName(f.Blocks[0]))
 
 	for _, blk := range f.Blocks {
 		fmt.Fprintf(&e.body, "%s:\n", blockName(blk))
+		e.cur = blockName(blk)
 		for _, in := range blk.Instrs {
+			if phi, ok := in.(*ir.Phi); ok {
+				// Incoming labels are known only after every block has been
+				// emitted (checks split blocks), so phis are filled in last.
+				e.phis = append(e.phis, phi)
+				fmt.Fprintf(&e.body, "\x00phi%d\x00\n", len(e.phis)-1)
+				continue
+			}
 			e.instr(in)
 		}
+		e.endLabel[blk] = e.cur
 		e.term(blk.Term)
 	}
 	for _, p := range e.panics {
 		e.body.WriteString(p)
 	}
-	b.WriteString(e.body.String())
+	body := e.body.String()
+	if len(e.phis) > 0 {
+		var r []string
+		for i, phi := range e.phis {
+			var edges []string
+			for _, ed := range phi.Edges {
+				edges = append(edges, fmt.Sprintf("[ %s, %%%s ]", e.val(ed.Val), e.endLabel[ed.Pred]))
+			}
+			r = append(r, fmt.Sprintf("\x00phi%d\x00", i),
+				fmt.Sprintf("  %s = phi %s %s", regName(phi.Dst), llType(phi.Dst.T), strings.Join(edges, ", ")))
+		}
+		body = strings.NewReplacer(r...).Replace(body)
+	}
+	b.WriteString(body)
 	b.WriteString("}\n")
 	return b.String()
+}
+
+// precomputeAliases records registers defined by conversions that are
+// no-ops in LLVM (same width), so that every use, including uses in blocks
+// emitted before the conversion's block, refers to the original value.
+func (e *emitter) precomputeAliases(f *ir.Func) {
+	var defs []*ir.Conv
+	for _, b := range f.Blocks {
+		for _, in := range b.Instrs {
+			if c, ok := in.(*ir.Conv); ok && convIsNoop(c) {
+				defs = append(defs, c)
+			}
+		}
+	}
+	// Chains (a conversion of a conversion) resolve in any order because
+	// val() consults the alias map recursively at use time.
+	for _, c := range defs {
+		e.aliasOf[c.Dst] = c.X
+	}
+}
+
+func convIsNoop(in *ir.Conv) bool {
+	from, to := in.X.Type(), in.Dst.T
+	switch in.Kind {
+	case ir.ConvIntToInt, ir.ConvCharToInt, ir.ConvBoolToInt, ir.ConvU8ToChar:
+		return intBits(from) == intBits(to)
+	case ir.ConvFloatToFloat:
+		return from.Bits == to.Bits
+	}
+	return false
+}
+
+func intBits(t ir.Type) int {
+	if t.Kind == ir.TBool {
+		return 1
+	}
+	return t.Bits
 }
 
 // panicCall emits a call to nex_panic with a constant message.
@@ -300,6 +382,7 @@ func (e *emitter) check(cond, msg string, sp source.Span) {
 	e.panicCall(&sb, e.strGlobal(msg), fmt.Sprint(len(msg)), sp)
 	e.panics = append(e.panics, sb.String())
 	fmt.Fprintf(&e.body, "%s:\n", cl)
+	e.cur = cl
 }
 
 func (e *emitter) instr(in ir.Instr) {
@@ -422,15 +505,23 @@ func (e *emitter) binary(in *ir.Binary) {
 	switch in.Op {
 	case ir.OpAddWrap, ir.OpSubWrap, ir.OpMulWrap:
 		op := map[ir.Op]string{ir.OpAddWrap: "add", ir.OpSubWrap: "sub", ir.OpMulWrap: "mul"}[in.Op]
-		e.line("%s = %s %s %s, %s", dst, op, lt, x, y)
+		e.line("%s = %s%s %s %s, %s", dst, op, noWrapFlags(in.Safe, signed), lt, x, y)
 		return
 	case ir.OpAdd, ir.OpSub, ir.OpMul:
 		if t.Kind == ir.TBool {
 			break
 		}
 		name := map[ir.Op]string{ir.OpAdd: "add", ir.OpSub: "sub", ir.OpMul: "mul"}[in.Op]
+		if in.Safe.Has(ir.NoOverflow) {
+			// Proven not to overflow: no check, and LLVM may rely on it.
+			e.line("%s = %s%s %s %s, %s", dst, name, noWrapFlags(in.Safe, signed), lt, x, y)
+			return
+		}
 		if e.opts.WrapOverflow {
 			e.line("%s = %s %s %s, %s", dst, name, lt, x, y)
+			return
+		}
+		if in.Op == ir.OpMul && e.mulByConstant(in, t, dst, sp) {
 			return
 		}
 		s := "u"
@@ -446,10 +537,12 @@ func (e *emitter) binary(in *ir.Binary) {
 		e.line("%s = extractvalue { %s, i1 } %s, 0", dst, lt, pair)
 		return
 	case ir.OpDiv, ir.OpRem:
-		zero := e.newTmp()
-		e.line("%s = icmp eq %s %s, 0", zero, lt, y)
-		e.check(zero, "division by zero", sp)
-		if signed {
+		if !in.Safe.Has(ir.NonZeroDivisor) {
+			zero := e.newTmp()
+			e.line("%s = icmp eq %s %s, 0", zero, lt, y)
+			e.check(zero, "division by zero", sp)
+		}
+		if signed && !in.Safe.Has(ir.NoDivOverflow) {
 			min := fmt.Sprint(-(int64(1) << (t.Bits - 1)))
 			if t.Bits == 64 {
 				min = "-9223372036854775808"
@@ -467,9 +560,11 @@ func (e *emitter) binary(in *ir.Binary) {
 		e.line("%s = %s %s %s, %s", dst, op, lt, x, y)
 		return
 	case ir.OpShl, ir.OpShr:
-		big := e.newTmp()
-		e.line("%s = icmp uge %s %s, %d", big, lt, y, t.Bits)
-		e.check(big, "shift amount out of range", sp)
+		if !in.Safe.Has(ir.ShiftInRange) {
+			big := e.newTmp()
+			e.line("%s = icmp uge %s %s, %d", big, lt, y, t.Bits)
+			e.check(big, "shift amount out of range", sp)
+		}
 		op := "shl"
 		if in.Op == ir.OpShr {
 			op = "lshr"
@@ -484,6 +579,83 @@ func (e *emitter) binary(in *ir.Binary) {
 	e.line("%s = %s %s %s, %s", dst, op, lt, x, y)
 }
 
+// noWrapFlags returns LLVM's nuw/nsw flag for an operation proven not to
+// overflow, or "".
+func noWrapFlags(s ir.Safety, signed bool) string {
+	if !s.Has(ir.NoOverflow) {
+		return ""
+	}
+	if signed {
+		return " nsw"
+	}
+	return " nuw"
+}
+
+// mulByConstant emits a checked multiplication by a constant c as a range
+// test on the other operand followed by a no-wrap multiplication:
+//
+//	x * c overflows  <=>  x is outside [ceil(MIN/c), floor(MAX/c)]  (c > 0)
+//
+// This has exactly the semantics of the overflow intrinsic (the same panic
+// in the same place), but the test does not depend on the product, so on
+// the hot path the multiplication can be strength-reduced by LLVM (shift,
+// lea) instead of being a full multiply whose flags are inspected. It
+// reports false (emitting nothing) when the pattern does not apply.
+func (e *emitter) mulByConstant(in *ir.Binary, t ir.Type, dst string, sp source.Span) bool {
+	xv, cv := in.X, in.Y
+	if _, ok := xv.(*ir.Const); ok {
+		xv, cv = cv, xv
+	}
+	c, ok := cv.(*ir.Const)
+	if !ok {
+		return false
+	}
+	if _, isConst := xv.(*ir.Const); isConst {
+		return false // both constant: left to the generic path
+	}
+	lt := llType(t)
+	x := e.val(xv)
+	w := t.Bits
+	flag := ""
+	if t.Signed {
+		k := signExtend(c.Int, w)
+		if k <= 0 {
+			return false // c = 0 never overflows; c < 0 has asymmetric bounds
+		}
+		maxV := int64(uint64(1)<<(w-1) - 1)
+		minV := -maxV - 1
+		hi := maxV / k
+		lo := minV / k // Go truncates toward zero: ceil for negative quotients
+		if lo == minV && hi == maxV {
+			return false // c == 1
+		}
+		// x in [lo, hi]  <=>  (x - lo) <=u (hi - lo)
+		d, ovf := e.newTmp(), e.newTmp()
+		e.line("%s = sub %s %s, %d", d, lt, x, lo)
+		e.line("%s = icmp ugt %s %s, %d", ovf, lt, d, uint64(hi-lo))
+		e.check(ovf, "arithmetic overflow", sp)
+		flag = " nsw"
+	} else {
+		k := c.Int
+		if k <= 1 {
+			return false
+		}
+		maxV := uint64(math.MaxUint64)
+		if w < 64 {
+			maxV = uint64(1)<<w - 1
+		}
+		hi := maxV / k
+		ovf := e.newTmp()
+		// Unsigned constants above the signed range print as negative in
+		// LLVM's two's complement notation.
+		e.line("%s = icmp ugt %s %s, %d", ovf, lt, x, signExtend(hi, w))
+		e.check(ovf, "arithmetic overflow", sp)
+		flag = " nuw"
+	}
+	e.line("%s = mul%s %s %s, %s", dst, flag, lt, x, e.val(cv))
+	return true
+}
+
 func (e *emitter) unary(in *ir.Unary) {
 	t := in.X.Type()
 	lt := llType(t)
@@ -492,6 +664,8 @@ func (e *emitter) unary(in *ir.Unary) {
 	switch {
 	case in.Op == ir.OpNeg && t.Kind == ir.TFloat:
 		e.line("%s = fneg %s %s", dst, lt, x)
+	case in.Op == ir.OpNeg && in.Safe.Has(ir.NoOverflow):
+		e.line("%s = sub nsw %s 0, %s", dst, lt, x)
 	case in.Op == ir.OpNeg && e.opts.WrapOverflow:
 		e.line("%s = sub %s 0, %s", dst, lt, x)
 	case in.Op == ir.OpNeg:
@@ -514,11 +688,8 @@ func (e *emitter) conv(in *ir.Conv) {
 	lf, lt := llType(from), llType(to)
 	dst := regName(in.Dst)
 	x := e.val(in.X)
-	intBits := func(t ir.Type) int {
-		if t.Kind == ir.TBool {
-			return 1
-		}
-		return t.Bits
+	if convIsNoop(in) {
+		return // uses of in.Dst refer to in.X (see precomputeAliases)
 	}
 	switch in.Kind {
 	case ir.ConvIntToInt, ir.ConvCharToInt, ir.ConvBoolToInt, ir.ConvU8ToChar:
@@ -526,7 +697,6 @@ func (e *emitter) conv(in *ir.Conv) {
 		signedSrc := from.Kind == ir.TInt && from.Signed
 		switch {
 		case fb == tb:
-			e.alias[in.Dst] = x
 		case fb > tb:
 			e.line("%s = trunc %s %s to %s", dst, lf, x, lt)
 		case signedSrc:
@@ -554,8 +724,6 @@ func (e *emitter) conv(in *ir.Conv) {
 		e.line("%s = call %s %s(%s %s)", dst, lt, fn, lf, x)
 	case ir.ConvFloatToFloat:
 		switch {
-		case from.Bits == to.Bits:
-			e.alias[in.Dst] = x
 		case from.Bits < to.Bits:
 			e.line("%s = fpext %s %s to %s", dst, lf, x, lt)
 		default:

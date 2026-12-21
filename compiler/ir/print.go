@@ -117,10 +117,26 @@ func InstrString(in Instr) string {
 		return fmt.Sprintf("%s = load %s", RegString(in.Dst), LocalString(in.Local))
 	case *Store:
 		return fmt.Sprintf("store %s, %s", LocalString(in.Local), ValueString(in.Val))
+	case *Phi:
+		var b strings.Builder
+		b.WriteString(RegString(in.Dst))
+		b.WriteString(" = phi ")
+		b.WriteString(in.Dst.T.String())
+		for i, e := range in.Edges {
+			if i > 0 {
+				b.WriteString(",")
+			}
+			b.WriteString(" [")
+			b.WriteString(BlockString(e.Pred))
+			b.WriteString(": ")
+			b.WriteString(ValueString(e.Val))
+			b.WriteString("]")
+		}
+		return b.String()
 	case *Binary:
-		return fmt.Sprintf("%s = %s %s %s, %s", RegString(in.Dst), in.Op, in.X.Type(), ValueString(in.X), ValueString(in.Y))
+		return fmt.Sprintf("%s = %s %s %s, %s", RegString(in.Dst), in.Op, in.X.Type(), ValueString(in.X), ValueString(in.Y)) + safeSuffix(in.Safe)
 	case *Unary:
-		return fmt.Sprintf("%s = %s %s %s", RegString(in.Dst), in.Op, in.X.Type(), ValueString(in.X))
+		return fmt.Sprintf("%s = %s %s %s", RegString(in.Dst), in.Op, in.X.Type(), ValueString(in.X)) + safeSuffix(in.Safe)
 	case *Conv:
 		return fmt.Sprintf("%s = %s %s %s to %s", RegString(in.Dst), in.Kind, in.X.Type(), ValueString(in.X), in.Dst.T)
 	case *Call:
@@ -144,6 +160,14 @@ func InstrString(in Instr) string {
 		return fmt.Sprintf("%s %s", name, ValueString(in.Val))
 	}
 	return "?"
+}
+
+// safeSuffix renders proven Safety bits, e.g. " !no-overflow".
+func safeSuffix(s Safety) string {
+	if s == 0 {
+		return ""
+	}
+	return " !" + strings.ReplaceAll(s.String(), " ", " !")
 }
 
 // TermString formats a terminator.

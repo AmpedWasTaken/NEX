@@ -14,6 +14,8 @@
 package ir
 
 import (
+	"strings"
+
 	"github.com/AmpedWasTaken/NEX/compiler/source"
 )
 
@@ -176,6 +178,45 @@ type Store struct {
 	Val   Value
 }
 
+// Safety records run-time checks that the optimizer has proven can never
+// fail for an instruction. A backend must not emit a check whose bit is set,
+// and may tell its own optimizer that the condition holds (LLVM nuw/nsw,
+// for example). Lowering never sets these bits; only a pass that can prove
+// the condition does (see compiler/optimize), and it records why in its
+// report. A wrong bit is a miscompilation, so passes set them only from
+// sound facts: constant operands or proven value ranges.
+type Safety uint8
+
+const (
+	// NoOverflow: the integer result of add/sub/mul/neg (checked or
+	// wrapping) is exactly representable, so no overflow check is needed
+	// and the operation never wraps.
+	NoOverflow Safety = 1 << iota
+	// NonZeroDivisor: the divisor of div/rem is never zero.
+	NonZeroDivisor
+	// NoDivOverflow: a signed div/rem never computes MIN / -1.
+	NoDivOverflow
+	// ShiftInRange: the shift amount is always less than the bit width.
+	ShiftInRange
+)
+
+// Has reports whether all bits of x are set in s.
+func (s Safety) Has(x Safety) bool { return s&x == x }
+
+// String lists the set bits, e.g. "no-overflow nonzero".
+func (s Safety) String() string {
+	var parts []string
+	for _, b := range []struct {
+		bit  Safety
+		name string
+	}{{NoOverflow, "no-overflow"}, {NonZeroDivisor, "nonzero"}, {NoDivOverflow, "no-div-overflow"}, {ShiftInRange, "shift-in-range"}} {
+		if s&b.bit != 0 {
+			parts = append(parts, b.name)
+		}
+	}
+	return strings.Join(parts, " ")
+}
+
 // Binary is Dst = Op X, Y. X and Y have the same type. For comparisons Dst
 // is bool.
 type Binary struct {
@@ -183,14 +224,32 @@ type Binary struct {
 	Dst  *Reg
 	Op   Op
 	X, Y Value
+	Safe Safety // checks proven unnecessary
 }
 
 // Unary is Dst = Op X.
 type Unary struct {
 	At
-	Dst *Reg
-	Op  Op
-	X   Value
+	Dst  *Reg
+	Op   Op
+	X    Value
+	Safe Safety // checks proven unnecessary (NoOverflow for neg)
+}
+
+// PhiEdge is one incoming value of a phi: Val when control arrives from Pred.
+type PhiEdge struct {
+	Pred *Block
+	Val  Value
+}
+
+// Phi selects a value by the predecessor control came from. Phis appear
+// only at the start of a block, before any other instruction, and have
+// exactly one edge per predecessor of the block. Lowering does not produce
+// phis; the optimizer's slot promotion (mem2reg) does.
+type Phi struct {
+	At
+	Dst   *Reg
+	Edges []PhiEdge
 }
 
 // ConvKind selects the semantics of a conversion.
@@ -233,6 +292,7 @@ type Print struct {
 	Newline bool
 }
 
+func (*Phi) isInstr()    {}
 func (*Load) isInstr()   {}
 func (*Store) isInstr()  {}
 func (*Binary) isInstr() {}
@@ -321,6 +381,121 @@ func (f *Func) NewReg(t Type) *Reg {
 	r := &Reg{ID: f.nextReg, T: t}
 	f.nextReg++
 	return r
+}
+
+// NumRegs returns one more than the highest register ID allocated so far,
+// a bound for tables indexed by register ID.
+func (f *Func) NumRegs() int { return f.nextReg }
+
+// Renumber gives blocks the IDs 0..n-1 in their current order. Passes that
+// delete or reorder blocks call it so that block names stay dense.
+func (f *Func) Renumber() {
+	for i, b := range f.Blocks {
+		b.ID = i
+	}
+}
+
+// Dst returns the register an instruction defines, or nil.
+func Dst(in Instr) *Reg {
+	switch in := in.(type) {
+	case *Phi:
+		return in.Dst
+	case *Load:
+		return in.Dst
+	case *Binary:
+		return in.Dst
+	case *Unary:
+		return in.Dst
+	case *Conv:
+		return in.Dst
+	case *Call:
+		return in.Dst
+	}
+	return nil
+}
+
+// Operands calls fn with a pointer to each value operand of an instruction,
+// so that callers can read or replace operands in place.
+func Operands(in Instr, fn func(*Value)) {
+	switch in := in.(type) {
+	case *Phi:
+		for i := range in.Edges {
+			fn(&in.Edges[i].Val)
+		}
+	case *Store:
+		fn(&in.Val)
+	case *Binary:
+		fn(&in.X)
+		fn(&in.Y)
+	case *Unary:
+		fn(&in.X)
+	case *Conv:
+		fn(&in.X)
+	case *Call:
+		for i := range in.Args {
+			fn(&in.Args[i])
+		}
+	case *Print:
+		if in.Val != nil {
+			fn(&in.Val)
+		}
+	}
+}
+
+// TermOperands calls fn with a pointer to each value operand of a terminator.
+func TermOperands(t Term, fn func(*Value)) {
+	switch t := t.(type) {
+	case *Ret:
+		if t.Val != nil {
+			fn(&t.Val)
+		}
+	case *Branch:
+		fn(&t.Cond)
+	case *Panic:
+		fn(&t.Msg)
+	}
+}
+
+// CanTrap reports whether executing the instruction may panic, given the
+// module's overflow mode (wrap is true for `--overflow wrap`) and the
+// instruction's proven Safety bits.
+func CanTrap(in Instr, wrap bool) bool {
+	switch in := in.(type) {
+	case *Binary:
+		t := in.X.Type()
+		if t.Kind != TInt {
+			return false
+		}
+		switch in.Op {
+		case OpAdd, OpSub, OpMul:
+			return !wrap && !in.Safe.Has(NoOverflow)
+		case OpDiv, OpRem:
+			if !in.Safe.Has(NonZeroDivisor) {
+				return true
+			}
+			return t.Signed && !in.Safe.Has(NoDivOverflow)
+		case OpShl, OpShr:
+			return !in.Safe.Has(ShiftInRange)
+		}
+		return false
+	case *Unary:
+		return in.Op == OpNeg && in.X.Type().Kind == TInt && !wrap && !in.Safe.Has(NoOverflow)
+	case *Call:
+		return true // conservatively: the callee may panic
+	}
+	return false
+}
+
+// HasSideEffects reports whether an instruction does more than compute its
+// result: writes a slot, prints, calls a function (which may do either,
+// panic or not terminate), or may trap. Instructions without side effects
+// may be removed when their result is unused.
+func HasSideEffects(in Instr, wrap bool) bool {
+	switch in.(type) {
+	case *Store, *Print, *Call:
+		return true
+	}
+	return CanTrap(in, wrap)
 }
 
 // NewLocal allocates a local slot.
