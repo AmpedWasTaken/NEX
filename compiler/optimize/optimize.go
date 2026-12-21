@@ -317,6 +317,14 @@ func Stats(m *ir.Module, wrap bool) ModuleStats {
 func checksOf(in ir.Instr, wrap bool) []string {
 	var out []string
 	switch in := in.(type) {
+	case *ir.IndexLoad:
+		if k, ok := in.Index.(*ir.Const); !ok || k.Int >= uint64(in.Local.T.Len) {
+			out = append(out, "bounds")
+		}
+	case *ir.IndexStore:
+		if k, ok := in.Index.(*ir.Const); !ok || k.Int >= uint64(in.Local.T.Len) {
+			out = append(out, "bounds")
+		}
 	case *ir.Binary:
 		if in.X.Type().Kind != ir.TInt {
 			return nil

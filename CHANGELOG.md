@@ -6,6 +6,9 @@ All notable changes to NEX are recorded here. Versions follow [compatibility.md]
 
 ### Added
 
+- Fixed-size scalar arrays with array literals, by-value parameters/results, bounds-checked indexing and mutable indexed assignments.
+- IR verification checks local ownership, register definition order and reachable-block dominance.
+
 - Benchmarks: 8 kernels in NEX, C, Rust, Go and JavaScript, a runner that verifies identical output and reports medians with warm-up, and results in the README.
 - Machine-applicable fixes in diagnostics (`fixes` in JSON, `always`/`maybe`), and `nex fix`.
 - `nex fmt`, a formatter that keeps comments and verifies the result parses to the same program.
@@ -28,6 +31,9 @@ All notable changes to NEX are recorded here. Versions follow [compatibility.md]
 ## 0.1.0 (first milestone)
 
 ### Added
+
+- Fixed-size scalar arrays with array literals, by-value parameters/results, bounds-checked indexing and mutable indexed assignments.
+- IR verification checks local ownership, register definition order and reachable-block dominance.
 
 - Language design: specification for language 0.1 (grammar, type system), design documents for the memory and concurrency models, and ADRs 0001–0011.
 - Compiler, written in Go:

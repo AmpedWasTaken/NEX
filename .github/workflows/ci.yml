@@ -1,0 +1,29 @@
+name: Compiler CI
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Install LLVM
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang
+          clang --version
+          echo "NEX_CLANG=$(command -v clang)" >> "$GITHUB_ENV"
+      - name: Test compiler and native programs
+        run: go test -count=1 ./...
+      - name: Static analysis
+        run: go vet ./...
+      - name: Build CLI
+        run: go build ./cmd/nex

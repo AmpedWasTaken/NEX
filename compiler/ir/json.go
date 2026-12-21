@@ -98,6 +98,12 @@ func kindOf(x any) string {
 	switch x.(type) {
 	case *Phi:
 		return "phi"
+	case *ArrayMake:
+		return "array"
+	case *IndexLoad:
+		return "index.load"
+	case *IndexStore:
+		return "index.store"
 	case *Load:
 		return "load"
 	case *Store:

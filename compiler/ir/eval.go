@@ -19,6 +19,8 @@ type Val struct {
 	I uint64
 	F float64
 	S string
+	// Array is immutable shared storage; the interpreter copies on indexed writes.
+	Array *[]Val
 }
 
 // Trap identifies a run-time check that fails.

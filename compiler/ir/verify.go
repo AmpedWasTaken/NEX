@@ -114,6 +114,7 @@ func verifyFunc(f *Func, funcs map[*Func]bool) []error {
 
 	// Definitions.
 	defs := make(map[*Reg]defSite)
+	regIDs := map[int]*Reg{}
 	define := func(r *Reg, site defSite, what func() string) {
 		if r == nil {
 			return
@@ -122,6 +123,10 @@ func verifyFunc(f *Func, funcs map[*Func]bool) []error {
 			v.fail("register %s defined more than once (%s)", RegString(r), what())
 			return
 		}
+		if prior, ok := regIDs[r.ID]; ok && prior != r {
+			v.fail("duplicate register id %s", RegString(r))
+		}
+		regIDs[r.ID] = r
 		defs[r] = site
 	}
 	for _, p := range f.Params {
@@ -145,11 +150,11 @@ func verifyFunc(f *Func, funcs map[*Func]bool) []error {
 		if !ok {
 			return false
 		}
-		if d.block == nil || !g.Reachable(b) {
-			return true // parameters; unreachable code is exempt
-		}
 		if d.block == b {
 			return d.index < idx
+		}
+		if d.block == nil || !g.Reachable(b) {
+			return true // parameters; unreachable paths are exempt from inter-block dominance
 		}
 		return g.Dominates(d.block, b)
 	}
@@ -166,7 +171,11 @@ func verifyFunc(f *Func, funcs map[*Func]bool) []error {
 			return
 		}
 		if !available(r, b, idx) {
-			v.fail("%s: definition of %s does not dominate this use", what(), RegString(r))
+			if defs[r].block == b && defs[r].index >= idx {
+				v.fail("%s: uses register %s before its definition", what(), RegString(r))
+			} else {
+				v.fail("%s: definition of %s does not dominate use", what(), RegString(r))
+			}
 		}
 	}
 
@@ -274,6 +283,26 @@ func isWrapOp(o Op) bool { return o == OpAddWrap || o == OpSubWrap || o == OpMul
 
 func (v *verifier) checkInstr(in Instr, locals map[*Local]bool, funcs map[*Func]bool, what func() string) {
 	switch in := in.(type) {
+	case *ArrayMake:
+		if in.Dst == nil || in.Dst.T.Kind != TArray || len(in.Elems) != in.Dst.T.Len {
+			v.fail("invalid array construction")
+			return
+		}
+		for _, x := range in.Elems {
+			if x == nil || x.Type() != in.Dst.T.Element() {
+				v.fail("array element type mismatch")
+			}
+		}
+	case *IndexLoad:
+		if in.Local == nil || !locals[in.Local] || in.Dst == nil || in.Index == nil ||
+			in.Local.T.Kind != TArray || in.Index.Type() != Int(64, false) || in.Dst.T != in.Local.T.Element() {
+			v.fail("invalid array load")
+		}
+	case *IndexStore:
+		if in.Local == nil || !locals[in.Local] || in.Index == nil || in.Val == nil ||
+			in.Local.T.Kind != TArray || in.Index.Type() != Int(64, false) || in.Val.Type() != in.Local.T.Element() {
+			v.fail("invalid array store")
+		}
 	case *Load:
 		if in.Dst == nil || in.Local == nil {
 			v.fail("%s: incomplete load", what())
@@ -317,7 +346,7 @@ func (v *verifier) checkInstr(in Instr, locals map[*Local]bool, funcs map[*Func]
 		case in.Op >= OpNeg:
 			ok = false
 		case in.Op.IsCompare():
-			ok = t.Kind != TVoid && (t.Kind != TStr || in.Op == OpEq || in.Op == OpNe)
+			ok = t.Kind != TVoid && t.Kind != TArray && (t.Kind != TStr || in.Op == OpEq || in.Op == OpNe)
 		case in.Op == OpAnd || in.Op == OpOr || in.Op == OpXor:
 			ok = t.Kind == TInt || t.Kind == TBool
 		case isWrapOp(in.Op) || in.Op == OpShl || in.Op == OpShr:

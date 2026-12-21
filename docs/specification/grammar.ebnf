@@ -73,7 +73,7 @@ Type         = NamedType
              | "(" Type "," [ Type { "," Type } ] [ "," ] ")"   (* [unsupported] tuple *)
              | "&" [ "mut" ] Type                       (* [unsupported] *)
              | "[" Type "]"                             (* [unsupported] slice *)
-             | "[" Type ";" Expr "]"                    (* [unsupported] array *)
+             | "[" Type ";" Expr "]"                    (* fixed-size scalar array; see type system *)
              | "fn" "(" [ Type { "," Type } ] ")" [ "->" Type ]   (* [unsupported] *)
              | "Self" ;                                 (* [unsupported] *)
 NamedType    = Path [ "<" Type { "," Type } [ "," ] ">" ] ;   (* generic arguments [unsupported] *)
@@ -132,7 +132,7 @@ Unary        = ( "-" | "!" ) Unary
              | "&" [ "mut" ] Unary                      (* [unsupported] *)
              | Postfix ;
 Postfix      = Primary { Call | "." IDENT | "[" Expr "]" | "?" } ;
-               (* field access, indexing and "?" are [unsupported] *)
+               (* field access and "?" are [unsupported]; fixed-array indexing is implemented *)
 Call         = "(" [ Expr { "," Expr } [ "," ] ] ")" ;
 
 Primary      = INT | FLOAT | STRING | CHAR | "true" | "false"
@@ -140,7 +140,7 @@ Primary      = INT | FLOAT | STRING | CHAR | "true" | "false"
              | "(" ")"                                  (* unit value *)
              | "(" Expr ")"
              | "(" Expr "," [ Expr { "," Expr } ] ")"   (* [unsupported] tuple *)
-             | "[" [ Expr { "," Expr } [ "," ] ] "]"    (* [unsupported] array *)
+             | "[" [ Expr { "," Expr } [ "," ] ] "]"    (* fixed-size scalar array; see type system *)
              | StructLit                                (* [unsupported] *)
              | Block | IfExpr | WhileExpr | LoopExpr | ForExpr
              | MatchExpr                                (* [unsupported] *)

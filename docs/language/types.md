@@ -1,6 +1,6 @@
 # Types
 
-Language version: 0.1. Status: scalar types implemented. Full rules: [type-system.md](../specification/type-system.md).
+Language version: 0.1. Status: scalar types and fixed-size scalar arrays implemented. Full rules: [type-system.md](../specification/type-system.md).
 
 ## Purpose
 
@@ -90,11 +90,11 @@ NEX-E-TYPE-001 (mismatched types), NEX-E-TYPE-004 (invalid operands), NEX-E-TYPE
 
 ## Limitations
 
-No structs, enums, tuples, arrays, references, `String` or generic types yet:
+Fixed-size arrays of scalar types are copied by value; indexes have type `usize` and always trap when out of bounds. Array sizes are compile-time `usize` values between 0 and 65536. Nested arrays, slices, structs, enums, tuples, references, `String` and generic types are not yet supported.
 
-```nex unsupported
+```nex
 fn first(values: [i32; 3]) -> i32 {
-    0
+    values[0]
 }
 ```
 

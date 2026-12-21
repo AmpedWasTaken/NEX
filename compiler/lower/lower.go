@@ -63,6 +63,9 @@ func Lower(file *source.File, f *ast.File, info *semantic.Info) (*ir.Module, err
 }
 
 func irType(t types.Type) ir.Type {
+	if a, ok := t.(*types.Array); ok {
+		return ir.Array(irType(a.Elem), a.Len)
+	}
 	switch {
 	case t == types.Bool:
 		return ir.Bool
@@ -196,6 +199,10 @@ func (l *lowerer) lowerStmt(s ast.Stmt) {
 		l.locals[sym] = slot
 		l.emit(&ir.Store{At: at(s.Sp), Local: slot, Val: v})
 	case *ast.AssignStmt:
+		if ix, ok := s.Target.(*ast.IndexExpr); ok {
+			l.lowerIndexAssign(s, ix)
+			return
+		}
 		id := s.Target.(*ast.IdentExpr)
 		sym := l.info.Uses[id.Name]
 		slot := l.locals[sym]
@@ -259,6 +266,20 @@ func (l *lowerer) lowerExpr(e ast.Expr) ir.Value {
 		return l.lowerExpr(e.X)
 	case *ast.UnitLit:
 		return nil
+	case *ast.ArrayLit:
+		var elems []ir.Value
+		for _, x := range e.Elems {
+			v := l.lowerExpr(x)
+			if v == nil {
+				return nil
+			}
+			elems = append(elems, v)
+		}
+		dst := l.fn.NewReg(irType(t))
+		l.emit(&ir.ArrayMake{At: at(e.Sp), Dst: dst, Elems: elems})
+		return dst
+	case *ast.IndexExpr:
+		return l.lowerIndex(e)
 	case *ast.UnaryExpr:
 		x := l.lowerExpr(e.X)
 		if x == nil {

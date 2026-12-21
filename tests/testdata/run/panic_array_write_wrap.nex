@@ -1,0 +1,10 @@
+// overflow: wrap
+// exit: 101
+// stderr: panic: index out of bounds
+
+fn main() {
+    let mut a = [1, 2]
+    let i: usize = 18446744073709551615
+    a[i] = 9
+    println(a[0])
+}

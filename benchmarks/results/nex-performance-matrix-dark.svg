@@ -1,0 +1,382 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1087" height="761" viewBox="0 0 1087 761" role="img" aria-labelledby="title desc">
+<title id="title">NEX performance matrix</title>
+<desc id="desc">collatz; NEX: 596.1 ms; NEX (unchecked): 383.9 ms; C (clang): 383.2 ms; C (clang, checked): 595.9 ms; C (gcc): 336.7 ms; Rust: 384.8 ms; Rust (checked): 592.4 ms; Go: 576.8 ms; JavaScript (Node.js): 6982.1 ms. fib; NEX: 438.1 ms; NEX (unchecked): 288.8 ms; C (clang): 287.9 ms; C (clang, checked): 485.8 ms; C (gcc): 166.5 ms; Rust: 288.8 ms; Rust (checked): 438.8 ms; Go: 518.0 ms; JavaScript (Node.js): 1092.6 ms. gcd; NEX: 196.0 ms; NEX (unchecked): 195.9 ms; C (clang): 196.2 ms; C (clang, checked): 196.2 ms; C (gcc): 192.8 ms; Rust: 196.6 ms; Rust (checked): 197.7 ms; Go: 199.5 ms; JavaScript (Node.js): 282.9 ms. leibniz; NEX: 510.2 ms; NEX (unchecked): 510.8 ms; C (clang): 510.4 ms; C (clang, checked): 510.5 ms; C (gcc): 511.3 ms; Rust: 511.2 ms; Rust (checked): 510.9 ms; Go: 515.3 ms; JavaScript (Node.js): 621.1 ms. mandelbrot; NEX: 520.6 ms; NEX (unchecked): 515.2 ms; C (clang): 1012.0 ms; C (clang, checked): 1013.1 ms; C (gcc): 516.6 ms; Rust: 515.0 ms; Rust (checked): 525.0 ms; Go: 519.6 ms; JavaScript (Node.js): 574.1 ms. modhash; NEX: 1067.6 ms; NEX (unchecked): 1067.6 ms; C (clang): 1067.3 ms; C (clang, checked): 1067.5 ms; C (gcc): 1011.8 ms; Rust: 1041.0 ms; Rust (checked): 1040.4 ms; Go: 1184.5 ms; JavaScript (Node.js): 5005.4 ms. primes; NEX: 162.7 ms; NEX (unchecked): 162.6 ms; C (clang): 163.6 ms; C (clang, checked): 162.4 ms; C (gcc): 162.4 ms; Rust: 163.3 ms; Rust (checked): 162.9 ms; Go: 168.2 ms; JavaScript (Node.js): 217.1 ms. printnum; NEX: 50.7 ms; NEX (unchecked): 49.1 ms; C (clang): 424.6 ms; C (clang, checked): 424.8 ms; C (gcc): 408.7 ms; Rust: 152.6 ms; Rust (checked): 158.9 ms; Go: 152.5 ms; JavaScript (Node.js): 380.8 ms. xorshift; NEX: 914.0 ms; NEX (unchecked): 914.3 ms; C (clang): 914.2 ms; C (clang, checked): 913.8 ms; C (gcc): 914.6 ms; Rust: 914.7 ms; Rust (checked): 914.7 ms; Go: 942.6 ms; JavaScript (Node.js): not measured. Compilation time; NEX: 305.8 ms; NEX (unchecked): 300.9 ms; C (clang): 244.0 ms; C (clang, checked): 241.8 ms; C (gcc): 304.5 ms; Rust: 333.1 ms; Rust (checked): 238.8 ms; Go: 821.7 ms. Executable size; NEX: 165.0 KiB; NEX (unchecked): 165.0 KiB; C (clang): 140.5 KiB; C (clang, checked): 140.5 KiB; C (gcc): 59.9 KiB; Rust: 126.5 KiB; Rust (checked): 127.0 KiB; Go: 2405.5 KiB.</desc>
+<rect x="0.5" y="0.5" width="1086.0" height="760.0" rx="15.0" fill="#0c1220" stroke="#283548"/>
+<text x="26.0" y="38.0" font-size="28.0" fill="#e6edf7" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">NEX</text>
+<text x="91.0" y="38.0" font-size="23.0" fill="#a3b2c7" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">/ Benchmarks</text>
+<text x="1061.0" y="32.0" font-size="12.0" fill="#a3b2c7" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">2026-12-20</text>
+<text x="26.0" y="64.0" font-size="13.0" fill="#a3b2c7" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">9 workloads · median of 10 runs · absolute measurements</text>
+<rect x="26.0" y="78.0" width="1035.0" height="1.0" rx="0.0" fill="#283548" stroke="none"/>
+<text x="26.0" y="116.0" font-size="12.0" fill="#a3b2c7" text-anchor="start" font-weight="600" font-family="system-ui, -apple-system, Segoe UI, sans-serif">WORKLOAD</text>
+<rect x="162.0" y="92.0" width="101.0" height="44.0" rx="0.0" fill="#14253b" stroke="none"/>
+<rect x="162.0" y="92.0" width="101.0" height="2.0" rx="0.0" fill="#7bbaff" stroke="none"/>
+<text x="212.5" y="110.0" font-size="14.0" fill="#7bbaff" text-anchor="middle" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">NEX</text>
+<text x="212.5" y="127.0" font-size="11.0" fill="#a3b2c7" text-anchor="middle" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">checked</text>
+<rect x="263.0" y="92.0" width="101.0" height="44.0" rx="0.0" fill="#14253b" stroke="none"/>
+<rect x="263.0" y="92.0" width="101.0" height="2.0" rx="0.0" fill="#f3a46f" stroke="none"/>
+<text x="313.5" y="110.0" font-size="14.0" fill="#f3a46f" text-anchor="middle" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">NEX</text>
+<text x="313.5" y="127.0" font-size="11.0" fill="#a3b2c7" text-anchor="middle" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">wrapping</text>
+<text x="414.5" y="110.0" font-size="14.0" fill="#e6edf7" text-anchor="middle" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C</text>
+<text x="414.5" y="127.0" font-size="11.0" fill="#a3b2c7" text-anchor="middle" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Clang</text>
+<text x="515.5" y="110.0" font-size="14.0" fill="#e6edf7" text-anchor="middle" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C / Clang</text>
+<text x="515.5" y="127.0" font-size="11.0" fill="#a3b2c7" text-anchor="middle" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">checked</text>
+<text x="616.5" y="110.0" font-size="14.0" fill="#e6edf7" text-anchor="middle" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C</text>
+<text x="616.5" y="127.0" font-size="11.0" fill="#a3b2c7" text-anchor="middle" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">GCC</text>
+<text x="717.5" y="110.0" font-size="14.0" fill="#e6edf7" text-anchor="middle" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Rust</text>
+<text x="717.5" y="127.0" font-size="11.0" fill="#a3b2c7" text-anchor="middle" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">release</text>
+<text x="818.5" y="110.0" font-size="14.0" fill="#e6edf7" text-anchor="middle" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Rust</text>
+<text x="818.5" y="127.0" font-size="11.0" fill="#a3b2c7" text-anchor="middle" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">checked</text>
+<text x="919.5" y="110.0" font-size="14.0" fill="#e6edf7" text-anchor="middle" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Go</text>
+<text x="919.5" y="127.0" font-size="11.0" fill="#a3b2c7" text-anchor="middle" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif"></text>
+<text x="1020.5" y="110.0" font-size="14.0" fill="#e6edf7" text-anchor="middle" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">JavaScript</text>
+<text x="1020.5" y="127.0" font-size="11.0" fill="#a3b2c7" text-anchor="middle" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Node.js</text>
+<text x="26.0" y="162.0" font-size="13.0" fill="#e6edf7" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Runtime</text>
+<text x="1061.0" y="162.0" font-size="11.0" fill="#a3b2c7" text-anchor="end" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Milliseconds · lower is better</text>
+<rect x="16.0" y="174.0" width="1055.0" height="43.0" rx="0.0" fill="#101827" stroke="none"/>
+<rect x="16.0" y="216.5" width="1055.0" height="0.5" rx="0.0" fill="#283548" stroke="none"/>
+<text x="26.0" y="199.0" font-size="14.0" fill="#e6edf7" text-anchor="start" font-weight="600" font-family="system-ui, -apple-system, Segoe UI, sans-serif">collatz</text>
+<rect x="162.0" y="174.0" width="101.0" height="43.0" rx="0.0" fill="#14253b" stroke="none"/>
+<text x="212.5" y="196.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">596.1 ms</text>
+<rect x="172.0" y="205.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="172.0" y="205.0" width="6.9" height="4.0" rx="2.0" fill="#7bbaff" stroke="none"/>
+<rect x="263.0" y="174.0" width="101.0" height="43.0" rx="0.0" fill="#14253b" stroke="none"/>
+<text x="313.5" y="196.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">383.9 ms</text>
+<rect x="273.0" y="205.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="273.0" y="205.0" width="4.5" height="4.0" rx="2.0" fill="#f3a46f" stroke="none"/>
+<text x="414.5" y="196.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">383.2 ms</text>
+<rect x="374.0" y="205.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="374.0" y="205.0" width="4.4" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="515.5" y="196.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">595.9 ms</text>
+<rect x="475.0" y="205.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="475.0" y="205.0" width="6.9" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="616.5" y="196.0" font-size="13.5" fill="#79e4b7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">336.7 ms</text>
+<rect x="576.0" y="205.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="576.0" y="205.0" width="3.9" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="717.5" y="196.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">384.8 ms</text>
+<rect x="677.0" y="205.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="677.0" y="205.0" width="4.5" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="818.5" y="196.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">592.4 ms</text>
+<rect x="778.0" y="205.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="778.0" y="205.0" width="6.9" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="919.5" y="196.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">576.8 ms</text>
+<rect x="879.0" y="205.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="879.0" y="205.0" width="6.7" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="1020.5" y="196.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">6982.1 ms</text>
+<rect x="980.0" y="205.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="980.0" y="205.0" width="81.0" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<rect x="16.0" y="259.5" width="1055.0" height="0.5" rx="0.0" fill="#283548" stroke="none"/>
+<text x="26.0" y="242.0" font-size="14.0" fill="#e6edf7" text-anchor="start" font-weight="600" font-family="system-ui, -apple-system, Segoe UI, sans-serif">fib</text>
+<rect x="162.0" y="217.0" width="101.0" height="43.0" rx="0.0" fill="#14253b" stroke="none"/>
+<text x="212.5" y="239.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">438.1 ms</text>
+<rect x="172.0" y="248.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="172.0" y="248.0" width="32.5" height="4.0" rx="2.0" fill="#7bbaff" stroke="none"/>
+<rect x="263.0" y="217.0" width="101.0" height="43.0" rx="0.0" fill="#14253b" stroke="none"/>
+<text x="313.5" y="239.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">288.8 ms</text>
+<rect x="273.0" y="248.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="273.0" y="248.0" width="21.4" height="4.0" rx="2.0" fill="#f3a46f" stroke="none"/>
+<text x="414.5" y="239.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">287.9 ms</text>
+<rect x="374.0" y="248.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="374.0" y="248.0" width="21.3" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="515.5" y="239.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">485.8 ms</text>
+<rect x="475.0" y="248.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="475.0" y="248.0" width="36.0" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="616.5" y="239.0" font-size="13.5" fill="#79e4b7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">166.5 ms</text>
+<rect x="576.0" y="248.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="576.0" y="248.0" width="12.3" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="717.5" y="239.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">288.8 ms</text>
+<rect x="677.0" y="248.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="677.0" y="248.0" width="21.4" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="818.5" y="239.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">438.8 ms</text>
+<rect x="778.0" y="248.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="778.0" y="248.0" width="32.5" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="919.5" y="239.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">518.0 ms</text>
+<rect x="879.0" y="248.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="879.0" y="248.0" width="38.4" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="1020.5" y="239.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">1092.6 ms</text>
+<rect x="980.0" y="248.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="980.0" y="248.0" width="81.0" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<rect x="16.0" y="260.0" width="1055.0" height="43.0" rx="0.0" fill="#101827" stroke="none"/>
+<rect x="16.0" y="302.5" width="1055.0" height="0.5" rx="0.0" fill="#283548" stroke="none"/>
+<text x="26.0" y="285.0" font-size="14.0" fill="#e6edf7" text-anchor="start" font-weight="600" font-family="system-ui, -apple-system, Segoe UI, sans-serif">gcd</text>
+<rect x="162.0" y="260.0" width="101.0" height="43.0" rx="0.0" fill="#14253b" stroke="none"/>
+<text x="212.5" y="282.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">196.0 ms</text>
+<rect x="172.0" y="291.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="172.0" y="291.0" width="56.1" height="4.0" rx="2.0" fill="#7bbaff" stroke="none"/>
+<rect x="263.0" y="260.0" width="101.0" height="43.0" rx="0.0" fill="#14253b" stroke="none"/>
+<text x="313.5" y="282.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">195.9 ms</text>
+<rect x="273.0" y="291.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="273.0" y="291.0" width="56.1" height="4.0" rx="2.0" fill="#f3a46f" stroke="none"/>
+<text x="414.5" y="282.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">196.2 ms</text>
+<rect x="374.0" y="291.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="374.0" y="291.0" width="56.2" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="515.5" y="282.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">196.2 ms</text>
+<rect x="475.0" y="291.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="475.0" y="291.0" width="56.2" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="616.5" y="282.0" font-size="13.5" fill="#79e4b7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">192.8 ms</text>
+<rect x="576.0" y="291.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="576.0" y="291.0" width="55.2" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="717.5" y="282.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">196.6 ms</text>
+<rect x="677.0" y="291.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="677.0" y="291.0" width="56.3" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="818.5" y="282.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">197.7 ms</text>
+<rect x="778.0" y="291.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="778.0" y="291.0" width="56.6" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="919.5" y="282.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">199.5 ms</text>
+<rect x="879.0" y="291.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="879.0" y="291.0" width="57.1" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="1020.5" y="282.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">282.9 ms</text>
+<rect x="980.0" y="291.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="980.0" y="291.0" width="81.0" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<rect x="16.0" y="345.5" width="1055.0" height="0.5" rx="0.0" fill="#283548" stroke="none"/>
+<text x="26.0" y="328.0" font-size="14.0" fill="#e6edf7" text-anchor="start" font-weight="600" font-family="system-ui, -apple-system, Segoe UI, sans-serif">leibniz</text>
+<rect x="162.0" y="303.0" width="101.0" height="43.0" rx="0.0" fill="#14253b" stroke="none"/>
+<text x="212.5" y="325.0" font-size="13.5" fill="#79e4b7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">510.2 ms</text>
+<rect x="172.0" y="334.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="172.0" y="334.0" width="66.5" height="4.0" rx="2.0" fill="#7bbaff" stroke="none"/>
+<rect x="263.0" y="303.0" width="101.0" height="43.0" rx="0.0" fill="#14253b" stroke="none"/>
+<text x="313.5" y="325.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">510.8 ms</text>
+<rect x="273.0" y="334.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="273.0" y="334.0" width="66.6" height="4.0" rx="2.0" fill="#f3a46f" stroke="none"/>
+<text x="414.5" y="325.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">510.4 ms</text>
+<rect x="374.0" y="334.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="374.0" y="334.0" width="66.6" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="515.5" y="325.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">510.5 ms</text>
+<rect x="475.0" y="334.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="475.0" y="334.0" width="66.6" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="616.5" y="325.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">511.3 ms</text>
+<rect x="576.0" y="334.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="576.0" y="334.0" width="66.7" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="717.5" y="325.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">511.2 ms</text>
+<rect x="677.0" y="334.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="677.0" y="334.0" width="66.7" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="818.5" y="325.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">510.9 ms</text>
+<rect x="778.0" y="334.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="778.0" y="334.0" width="66.6" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="919.5" y="325.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">515.3 ms</text>
+<rect x="879.0" y="334.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="879.0" y="334.0" width="67.2" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="1020.5" y="325.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">621.1 ms</text>
+<rect x="980.0" y="334.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="980.0" y="334.0" width="81.0" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<rect x="16.0" y="346.0" width="1055.0" height="43.0" rx="0.0" fill="#101827" stroke="none"/>
+<rect x="16.0" y="388.5" width="1055.0" height="0.5" rx="0.0" fill="#283548" stroke="none"/>
+<text x="26.0" y="371.0" font-size="14.0" fill="#e6edf7" text-anchor="start" font-weight="600" font-family="system-ui, -apple-system, Segoe UI, sans-serif">mandelbrot</text>
+<rect x="162.0" y="346.0" width="101.0" height="43.0" rx="0.0" fill="#14253b" stroke="none"/>
+<text x="212.5" y="368.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">520.6 ms</text>
+<rect x="172.0" y="377.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="172.0" y="377.0" width="41.6" height="4.0" rx="2.0" fill="#7bbaff" stroke="none"/>
+<rect x="263.0" y="346.0" width="101.0" height="43.0" rx="0.0" fill="#14253b" stroke="none"/>
+<text x="313.5" y="368.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">515.2 ms</text>
+<rect x="273.0" y="377.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="273.0" y="377.0" width="41.2" height="4.0" rx="2.0" fill="#f3a46f" stroke="none"/>
+<text x="414.5" y="368.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">1012.0 ms</text>
+<rect x="374.0" y="377.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="374.0" y="377.0" width="80.9" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="515.5" y="368.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">1013.1 ms</text>
+<rect x="475.0" y="377.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="475.0" y="377.0" width="81.0" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="616.5" y="368.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">516.6 ms</text>
+<rect x="576.0" y="377.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="576.0" y="377.0" width="41.3" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="717.5" y="368.0" font-size="13.5" fill="#79e4b7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">515.0 ms</text>
+<rect x="677.0" y="377.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="677.0" y="377.0" width="41.2" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="818.5" y="368.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">525.0 ms</text>
+<rect x="778.0" y="377.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="778.0" y="377.0" width="42.0" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="919.5" y="368.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">519.6 ms</text>
+<rect x="879.0" y="377.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="879.0" y="377.0" width="41.5" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="1020.5" y="368.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">574.1 ms</text>
+<rect x="980.0" y="377.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="980.0" y="377.0" width="45.9" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<rect x="16.0" y="431.5" width="1055.0" height="0.5" rx="0.0" fill="#283548" stroke="none"/>
+<text x="26.0" y="414.0" font-size="14.0" fill="#e6edf7" text-anchor="start" font-weight="600" font-family="system-ui, -apple-system, Segoe UI, sans-serif">modhash</text>
+<rect x="162.0" y="389.0" width="101.0" height="43.0" rx="0.0" fill="#14253b" stroke="none"/>
+<text x="212.5" y="411.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">1067.6 ms</text>
+<rect x="172.0" y="420.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="172.0" y="420.0" width="17.3" height="4.0" rx="2.0" fill="#7bbaff" stroke="none"/>
+<rect x="263.0" y="389.0" width="101.0" height="43.0" rx="0.0" fill="#14253b" stroke="none"/>
+<text x="313.5" y="411.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">1067.6 ms</text>
+<rect x="273.0" y="420.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="273.0" y="420.0" width="17.3" height="4.0" rx="2.0" fill="#f3a46f" stroke="none"/>
+<text x="414.5" y="411.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">1067.3 ms</text>
+<rect x="374.0" y="420.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="374.0" y="420.0" width="17.3" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="515.5" y="411.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">1067.5 ms</text>
+<rect x="475.0" y="420.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="475.0" y="420.0" width="17.3" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="616.5" y="411.0" font-size="13.5" fill="#79e4b7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">1011.8 ms</text>
+<rect x="576.0" y="420.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="576.0" y="420.0" width="16.4" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="717.5" y="411.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">1041.0 ms</text>
+<rect x="677.0" y="420.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="677.0" y="420.0" width="16.8" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="818.5" y="411.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">1040.4 ms</text>
+<rect x="778.0" y="420.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="778.0" y="420.0" width="16.8" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="919.5" y="411.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">1184.5 ms</text>
+<rect x="879.0" y="420.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="879.0" y="420.0" width="19.2" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="1020.5" y="411.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">5005.4 ms</text>
+<rect x="980.0" y="420.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="980.0" y="420.0" width="81.0" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<rect x="16.0" y="432.0" width="1055.0" height="43.0" rx="0.0" fill="#101827" stroke="none"/>
+<rect x="16.0" y="474.5" width="1055.0" height="0.5" rx="0.0" fill="#283548" stroke="none"/>
+<text x="26.0" y="457.0" font-size="14.0" fill="#e6edf7" text-anchor="start" font-weight="600" font-family="system-ui, -apple-system, Segoe UI, sans-serif">primes</text>
+<rect x="162.0" y="432.0" width="101.0" height="43.0" rx="0.0" fill="#14253b" stroke="none"/>
+<text x="212.5" y="454.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">162.7 ms</text>
+<rect x="172.0" y="463.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="172.0" y="463.0" width="60.7" height="4.0" rx="2.0" fill="#7bbaff" stroke="none"/>
+<rect x="263.0" y="432.0" width="101.0" height="43.0" rx="0.0" fill="#14253b" stroke="none"/>
+<text x="313.5" y="454.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">162.6 ms</text>
+<rect x="273.0" y="463.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="273.0" y="463.0" width="60.7" height="4.0" rx="2.0" fill="#f3a46f" stroke="none"/>
+<text x="414.5" y="454.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">163.6 ms</text>
+<rect x="374.0" y="463.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="374.0" y="463.0" width="61.0" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="515.5" y="454.0" font-size="13.5" fill="#79e4b7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">162.4 ms</text>
+<rect x="475.0" y="463.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="475.0" y="463.0" width="60.6" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="616.5" y="454.0" font-size="13.5" fill="#79e4b7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">162.4 ms</text>
+<rect x="576.0" y="463.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="576.0" y="463.0" width="60.6" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="717.5" y="454.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">163.3 ms</text>
+<rect x="677.0" y="463.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="677.0" y="463.0" width="60.9" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="818.5" y="454.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">162.9 ms</text>
+<rect x="778.0" y="463.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="778.0" y="463.0" width="60.8" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="919.5" y="454.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">168.2 ms</text>
+<rect x="879.0" y="463.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="879.0" y="463.0" width="62.8" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="1020.5" y="454.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">217.1 ms</text>
+<rect x="980.0" y="463.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="980.0" y="463.0" width="81.0" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<rect x="16.0" y="517.5" width="1055.0" height="0.5" rx="0.0" fill="#283548" stroke="none"/>
+<text x="26.0" y="500.0" font-size="14.0" fill="#e6edf7" text-anchor="start" font-weight="600" font-family="system-ui, -apple-system, Segoe UI, sans-serif">printnum</text>
+<rect x="162.0" y="475.0" width="101.0" height="43.0" rx="0.0" fill="#14253b" stroke="none"/>
+<text x="212.5" y="497.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">50.7 ms</text>
+<rect x="172.0" y="506.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="172.0" y="506.0" width="9.7" height="4.0" rx="2.0" fill="#7bbaff" stroke="none"/>
+<rect x="263.0" y="475.0" width="101.0" height="43.0" rx="0.0" fill="#14253b" stroke="none"/>
+<text x="313.5" y="497.0" font-size="13.5" fill="#79e4b7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">49.1 ms</text>
+<rect x="273.0" y="506.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="273.0" y="506.0" width="9.4" height="4.0" rx="2.0" fill="#f3a46f" stroke="none"/>
+<text x="414.5" y="497.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">424.6 ms</text>
+<rect x="374.0" y="506.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="374.0" y="506.0" width="81.0" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="515.5" y="497.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">424.8 ms</text>
+<rect x="475.0" y="506.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="475.0" y="506.0" width="81.0" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="616.5" y="497.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">408.7 ms</text>
+<rect x="576.0" y="506.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="576.0" y="506.0" width="77.9" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="717.5" y="497.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">152.6 ms</text>
+<rect x="677.0" y="506.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="677.0" y="506.0" width="29.1" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="818.5" y="497.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">158.9 ms</text>
+<rect x="778.0" y="506.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="778.0" y="506.0" width="30.3" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="919.5" y="497.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">152.5 ms</text>
+<rect x="879.0" y="506.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="879.0" y="506.0" width="29.1" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="1020.5" y="497.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">380.8 ms</text>
+<rect x="980.0" y="506.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="980.0" y="506.0" width="72.6" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<rect x="16.0" y="518.0" width="1055.0" height="43.0" rx="0.0" fill="#101827" stroke="none"/>
+<rect x="16.0" y="560.5" width="1055.0" height="0.5" rx="0.0" fill="#283548" stroke="none"/>
+<text x="26.0" y="543.0" font-size="14.0" fill="#e6edf7" text-anchor="start" font-weight="600" font-family="system-ui, -apple-system, Segoe UI, sans-serif">xorshift</text>
+<rect x="162.0" y="518.0" width="101.0" height="43.0" rx="0.0" fill="#14253b" stroke="none"/>
+<text x="212.5" y="540.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">914.0 ms</text>
+<rect x="172.0" y="549.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="172.0" y="549.0" width="78.5" height="4.0" rx="2.0" fill="#7bbaff" stroke="none"/>
+<rect x="263.0" y="518.0" width="101.0" height="43.0" rx="0.0" fill="#14253b" stroke="none"/>
+<text x="313.5" y="540.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">914.3 ms</text>
+<rect x="273.0" y="549.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="273.0" y="549.0" width="78.6" height="4.0" rx="2.0" fill="#f3a46f" stroke="none"/>
+<text x="414.5" y="540.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">914.2 ms</text>
+<rect x="374.0" y="549.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="374.0" y="549.0" width="78.6" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="515.5" y="540.0" font-size="13.5" fill="#79e4b7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">913.8 ms</text>
+<rect x="475.0" y="549.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="475.0" y="549.0" width="78.5" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="616.5" y="540.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">914.6 ms</text>
+<rect x="576.0" y="549.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="576.0" y="549.0" width="78.6" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="717.5" y="540.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">914.7 ms</text>
+<rect x="677.0" y="549.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="677.0" y="549.0" width="78.6" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="818.5" y="540.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">914.7 ms</text>
+<rect x="778.0" y="549.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="778.0" y="549.0" width="78.6" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="919.5" y="540.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">942.6 ms</text>
+<rect x="879.0" y="549.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="879.0" y="549.0" width="81.0" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="1020.5" y="543.0" font-size="12.0" fill="#a3b2c7" text-anchor="middle" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">—</text>
+<text x="26.0" y="591.0" font-size="13.0" fill="#e6edf7" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Build &amp; size</text>
+<text x="1061.0" y="591.0" font-size="11.0" fill="#a3b2c7" text-anchor="end" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Median across measured native workloads</text>
+<rect x="16.0" y="603.0" width="1055.0" height="43.0" rx="0.0" fill="#101827" stroke="none"/>
+<rect x="16.0" y="645.5" width="1055.0" height="0.5" rx="0.0" fill="#283548" stroke="none"/>
+<text x="26.0" y="628.0" font-size="14.0" fill="#e6edf7" text-anchor="start" font-weight="600" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Compilation time</text>
+<rect x="162.0" y="603.0" width="101.0" height="43.0" rx="0.0" fill="#14253b" stroke="none"/>
+<text x="212.5" y="625.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">305.8 ms</text>
+<rect x="172.0" y="634.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="172.0" y="634.0" width="30.1" height="4.0" rx="2.0" fill="#7bbaff" stroke="none"/>
+<rect x="263.0" y="603.0" width="101.0" height="43.0" rx="0.0" fill="#14253b" stroke="none"/>
+<text x="313.5" y="625.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">300.9 ms</text>
+<rect x="273.0" y="634.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="273.0" y="634.0" width="29.7" height="4.0" rx="2.0" fill="#f3a46f" stroke="none"/>
+<text x="414.5" y="625.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">244.0 ms</text>
+<rect x="374.0" y="634.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="374.0" y="634.0" width="24.0" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="515.5" y="625.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">241.8 ms</text>
+<rect x="475.0" y="634.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="475.0" y="634.0" width="23.8" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="616.5" y="625.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">304.5 ms</text>
+<rect x="576.0" y="634.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="576.0" y="634.0" width="30.0" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="717.5" y="625.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">333.1 ms</text>
+<rect x="677.0" y="634.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="677.0" y="634.0" width="32.8" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="818.5" y="625.0" font-size="13.5" fill="#79e4b7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">238.8 ms</text>
+<rect x="778.0" y="634.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="778.0" y="634.0" width="23.5" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="919.5" y="625.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">821.7 ms</text>
+<rect x="879.0" y="634.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="879.0" y="634.0" width="81.0" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="1020.5" y="628.0" font-size="12.0" fill="#a3b2c7" text-anchor="middle" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">—</text>
+<rect x="16.0" y="688.5" width="1055.0" height="0.5" rx="0.0" fill="#283548" stroke="none"/>
+<text x="26.0" y="671.0" font-size="14.0" fill="#e6edf7" text-anchor="start" font-weight="600" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Executable size</text>
+<rect x="162.0" y="646.0" width="101.0" height="43.0" rx="0.0" fill="#14253b" stroke="none"/>
+<text x="212.5" y="668.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">165.0 KiB</text>
+<rect x="172.0" y="677.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="172.0" y="677.0" width="5.6" height="4.0" rx="2.0" fill="#7bbaff" stroke="none"/>
+<rect x="263.0" y="646.0" width="101.0" height="43.0" rx="0.0" fill="#14253b" stroke="none"/>
+<text x="313.5" y="668.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">165.0 KiB</text>
+<rect x="273.0" y="677.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="273.0" y="677.0" width="5.6" height="4.0" rx="2.0" fill="#f3a46f" stroke="none"/>
+<text x="414.5" y="668.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">140.5 KiB</text>
+<rect x="374.0" y="677.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="374.0" y="677.0" width="4.7" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="515.5" y="668.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">140.5 KiB</text>
+<rect x="475.0" y="677.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="475.0" y="677.0" width="4.7" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="616.5" y="668.0" font-size="13.5" fill="#79e4b7" text-anchor="middle" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">59.9 KiB</text>
+<rect x="576.0" y="677.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="576.0" y="677.0" width="2.0" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="717.5" y="668.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">126.5 KiB</text>
+<rect x="677.0" y="677.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="677.0" y="677.0" width="4.3" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="818.5" y="668.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">127.0 KiB</text>
+<rect x="778.0" y="677.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="778.0" y="677.0" width="4.3" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="919.5" y="668.0" font-size="13.5" fill="#e6edf7" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">2405.5 KiB</text>
+<rect x="879.0" y="677.0" width="81.0" height="4.0" rx="2.0" fill="#253247" stroke="none"/>
+<rect x="879.0" y="677.0" width="81.0" height="4.0" rx="2.0" fill="#667a94" stroke="none"/>
+<text x="1020.5" y="671.0" font-size="12.0" fill="#a3b2c7" text-anchor="middle" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">—</text>
+<text x="26.0" y="716.0" font-size="11.0" fill="#79e4b7" text-anchor="start" font-weight="600" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Green: lowest measured value in row</text>
+<text x="1061.0" y="716.0" font-size="11.0" fill="#a3b2c7" text-anchor="end" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Bars: linear scale within each row · — not measured / not applicable</text>
+<text x="26.0" y="738.0" font-size="11.0" fill="#a3b2c7" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">AMD Ryzen 7 5700X 8-Core Processor</text>
+<text x="1061.0" y="738.0" font-size="11.0" fill="#a3b2c7" text-anchor="end" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Windows 10.0.26300.9818 · amd64 · process startup included</text>
+</svg>

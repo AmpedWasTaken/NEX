@@ -62,6 +62,16 @@ func cloneInstr(in Instr, reg func(*Reg) *Reg, val func(Value) Value, locals map
 			n.Edges = append(n.Edges, PhiEdge{Pred: blocks[e.Pred], Val: val(e.Val)})
 		}
 		return n
+	case *ArrayMake:
+		n := &ArrayMake{At: in.At, Dst: reg(in.Dst)}
+		for _, x := range in.Elems {
+			n.Elems = append(n.Elems, val(x))
+		}
+		return n
+	case *IndexLoad:
+		return &IndexLoad{At: in.At, Dst: reg(in.Dst), Local: locals[in.Local], Index: val(in.Index)}
+	case *IndexStore:
+		return &IndexStore{At: in.At, Local: locals[in.Local], Index: val(in.Index), Val: val(in.Val)}
 	case *Load:
 		return &Load{At: in.At, Dst: reg(in.Dst), Local: locals[in.Local]}
 	case *Store:

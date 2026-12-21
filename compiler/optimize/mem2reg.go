@@ -29,7 +29,7 @@ func init() {
 	})
 	register(&Pass{
 		Name:        "mem2reg",
-		Description: "promote local slots to SSA registers, inserting phis at dominance frontiers (Cytron et al.)",
+		Description: "promote scalar local slots to SSA registers, inserting phis at dominance frontiers (Cytron et al.)",
 		Func:        mem2reg,
 	})
 }
@@ -54,6 +54,9 @@ func deadStores(c *Context, f *ir.Func) bool {
 		for i := len(b.Instrs) - 1; i >= 0; i-- {
 			switch in := b.Instrs[i].(type) {
 			case *ir.Store:
+				if in.Local.T.Kind == ir.TArray {
+					continue
+				}
 				if !loaded[in.Local] || overwritten[in.Local] {
 					dead[in] = true
 				}
@@ -75,6 +78,10 @@ func deadStores(c *Context, f *ir.Func) bool {
 				used[in.Local] = true
 			case *ir.Store:
 				used[in.Local] = true
+			case *ir.IndexLoad:
+				used[in.Local] = true
+			case *ir.IndexStore:
+				used[in.Local] = true
 			}
 		}
 	}
@@ -90,8 +97,8 @@ func deadStores(c *Context, f *ir.Func) bool {
 	return n > 0
 }
 
-// mem2reg promotes every local slot to SSA form. NEX IR slots never have
-// their address taken, so all of them are promotable. The algorithm is the
+// mem2reg promotes scalar local slots to SSA form. Array slots retain their
+// storage because indexed writes are partial updates. The algorithm is the
 // classic one: place phis at the iterated dominance frontier of the blocks
 // that store to a slot (only for slots live across blocks), then rename by
 // walking the dominator tree with a stack of current values per slot.
@@ -115,10 +122,16 @@ func mem2reg(c *Context, f *ir.Func) bool {
 		for _, in := range b.Instrs {
 			switch in := in.(type) {
 			case *ir.Load:
+				if in.Local.T.Kind == ir.TArray {
+					continue
+				}
 				if !written[in.Local] {
 					global[in.Local] = true
 				}
 			case *ir.Store:
+				if in.Local.T.Kind == ir.TArray {
+					continue
+				}
 				if !written[in.Local] {
 					defBlocks[in.Local] = append(defBlocks[in.Local], b)
 				}
@@ -214,9 +227,15 @@ func mem2reg(c *Context, f *ir.Func) bool {
 		for _, in := range b.Instrs {
 			switch in := in.(type) {
 			case *ir.Load:
+				if in.Local.T.Kind == ir.TArray {
+					break
+				}
 				repl[in.Dst] = current(in.Local)
 				continue
 			case *ir.Store:
+				if in.Local.T.Kind == ir.TArray {
+					break
+				}
 				stacks[in.Local] = append(stacks[in.Local], resolve(in.Val))
 				fr.pushed = append(fr.pushed, in.Local)
 				continue
@@ -246,11 +265,17 @@ func mem2reg(c *Context, f *ir.Func) bool {
 		}
 	}
 	ir.Substitute(f, repl)
-	n := len(f.Locals)
-	f.Locals = nil
+	kept := f.Locals[:0]
+	for _, l := range f.Locals {
+		if l.T.Kind == ir.TArray {
+			kept = append(kept, l)
+		}
+	}
+	n := len(f.Locals) - len(kept)
+	f.Locals = kept
 	c.Changed(n)
-	if c.RemarksOn() {
+	if n > 0 && c.RemarksOn() {
 		c.Remark(Applied, "slots-promoted", f, ir.At{Span: f.Span}, itoa(n)+" local slot(s) promoted to registers", "", nil)
 	}
-	return true
+	return n > 0
 }

@@ -88,17 +88,6 @@ type report struct {
 	Benchmarks []*benchResult    `json:"benchmarks"`
 }
 
-// fastest returns the lowest median among the variants with results.
-func fastest(br *benchResult) float64 {
-	best := 0.0
-	for _, s := range br.Results {
-		if ok(s) && (best == 0 || s.MedianMS < best) {
-			best = s.MedianMS
-		}
-	}
-	return best
-}
-
 func main() {
 	runs := flag.Int("runs", 10, "timed runs per program")
 	warmup := flag.Int("warmup", 2, "untimed runs per program after the verification run")
@@ -169,6 +158,7 @@ func run(runs, warmup int, only string, updateReadme bool) error {
 		bins := map[string]string{}
 		srcs := map[string]string{}
 		var ready []*variant
+		haveReference := false
 		for _, v := range variants {
 			s := &sample{}
 			br.Results[v.ID] = s
@@ -202,8 +192,9 @@ func run(runs, warmup int, only string, updateReadme bool) error {
 				fmt.Printf("  %-16s run failed: %v\n", v.ID, err)
 				continue
 			}
-			if br.Output == "" {
+			if !haveReference {
 				br.Output = out
+				haveReference = true
 			} else if out != br.Output {
 				s.Status = "wrong-output"
 				s.Error = fmt.Sprintf("printed %q, expected %q", clip(out), clip(br.Output))
@@ -228,9 +219,16 @@ func run(runs, warmup int, only string, updateReadme bool) error {
 			for k := range ready {
 				v := ready[(k+r)%len(ready)]
 				s := br.Results[v.ID]
-				_, d, err := execute(v.run(bins[v.ID], srcs[v.ID]), tmp)
+				if s.Status != "ok" {
+					continue
+				}
+				out, d, err := execute(v.run(bins[v.ID], srcs[v.ID]), tmp)
 				if err != nil {
 					s.Status, s.Error = "run-failed", err.Error()
+					continue
+				}
+				if out != br.Output {
+					s.Status, s.Error = "wrong-output", "timed run produced different output"
 					continue
 				}
 				s.Samples = append(s.Samples, ms(d))
@@ -246,18 +244,18 @@ func run(runs, warmup int, only string, updateReadme bool) error {
 	}
 
 	resDir := filepath.Join(root, "benchmarks", "results")
+	if only != "" {
+		resDir = filepath.Join(resDir, "partial")
+		updateReadme = false
+	}
 	if err := os.MkdirAll(resDir, 0o755); err != nil {
 		return err
 	}
 	if err := writeResults(rep, resDir); err != nil {
 		return err
 	}
-	fmt.Println("\nwrote benchmarks/results/latest.json, latest.md and charts")
+	fmt.Printf("\nwrote %s/latest.json, latest.md and charts\n", resDir)
 	if updateReadme {
-		if only != "" {
-			fmt.Println("README.md not updated: -only was given")
-			return nil
-		}
 		if err := replaceSection(filepath.Join(root, "README.md"), summary(rep)); err != nil {
 			return err
 		}
@@ -499,23 +497,6 @@ func sourcePath(root, lang, name string) string {
 
 func ok(s *sample) bool { return s != nil && s.Status == "ok" && s.MedianMS > 0 }
 
-// geomean returns the geometric mean of the variant's time relative to the
-// fastest variant of each benchmark, over the benchmarks where both have results, and their count.
-func geomean(rep *report, id string) (float64, int) {
-	logSum, n := 0.0, 0
-	for _, br := range rep.Benchmarks {
-		s, best := br.Results[id], fastest(br)
-		if ok(s) && best > 0 {
-			logSum += math.Log(s.MedianMS / best)
-			n++
-		}
-	}
-	if n == 0 {
-		return 0, 0
-	}
-	return math.Exp(logSum / float64(n)), n
-}
-
 func cell(br *benchResult, id string) string {
 	s := br.Results[id]
 	switch {
@@ -524,13 +505,10 @@ func cell(br *benchResult, id string) string {
 	case !ok(s):
 		return s.Status
 	}
-	return fmt.Sprintf("%s (%.2f×)", fmtMS(s.MedianMS), s.MedianMS/fastest(br))
+	return fmtMS(s.MedianMS) + " ms"
 }
 
 func fmtMS(v float64) string {
-	if v >= 100 {
-		return fmt.Sprintf("%.0f", v)
-	}
 	return fmt.Sprintf("%.1f", v)
 }
 
@@ -549,57 +527,12 @@ func header(rep *report) string {
 // summary is the README section.
 func summary(rep *report) string {
 	var b strings.Builder
-	b.WriteString(pictureHTML("summary", summaryAlt(rep)))
+	b.WriteString(pictureHTML(reportAsset, "NEX benchmark results: runtime and compilation time in milliseconds, executable size in KiB. Full accessible tables and measurements are linked below."))
 	b.WriteString("\n")
-	b.WriteString(pictureHTML("benchmarks", panelsAlt(rep)))
-	b.WriteString("\n")
-	b.WriteString(computeOnly(rep))
-	fmt.Fprintf(&b, "Measured on %s Times are wall-clock milliseconds, including process start-up; in parentheses, time relative to the fastest program for that benchmark (1.00× = fastest; lower is better). **Checked** builds trap on integer overflow, as NEX does by default; **unchecked** NEX is built with `--overflow wrap`, which makes `+`, `-` and `*` wrap like C, Go and Rust release builds (division by zero and invalid shifts are still checked).\n\n", header(rep))
-	b.WriteString("| Benchmark |")
-	for _, v := range rep.Variants {
-		fmt.Fprintf(&b, " %s |", v.Label)
-	}
-	b.WriteString("\n|---|")
-	for range rep.Variants {
-		b.WriteString("---:|")
-	}
-	b.WriteString("\n")
-	for _, br := range rep.Benchmarks {
-		fmt.Fprintf(&b, "| `%s` |", br.Name)
-		for _, v := range rep.Variants {
-			fmt.Fprintf(&b, " %s |", cell(br, v.ID))
-		}
-		b.WriteString("\n")
-	}
-	b.WriteString("| **Geometric mean vs fastest** |")
-	for _, v := range rep.Variants {
-		g, n := geomean(rep, v.ID)
-		switch {
-		case n == 0:
-			b.WriteString(" — |")
-		case n < len(rep.Benchmarks):
-			fmt.Fprintf(&b, " **%.2f×** (%d of %d) |", g, n, len(rep.Benchmarks))
-		default:
-			fmt.Fprintf(&b, " **%.2f×** |", g)
-		}
-	}
-	b.WriteString("\n\n")
-
-	b.WriteString("Build time and executable size (median over the benchmarks):\n\n| | Build time | Executable size |\n|---|---:|---:|\n")
-	for _, v := range rep.Variants {
-		bt, sz := buildStats(rep, v.ID)
-		if bt == 0 {
-			continue // interpreted
-		}
-		fmt.Fprintf(&b, "| %s | %s ms | %s |\n", v.Label, fmtMS(bt), fmtSize(sz))
-	}
-	b.WriteString("\nBenchmarks:\n\n")
-	for _, br := range rep.Benchmarks {
-		fmt.Fprintf(&b, "- `%s` — %s\n", br.Name, br.Description)
-	}
-	b.WriteString("\nToolchains: ")
-	b.WriteString(strings.Join(toolchainList(rep), "; "))
-	b.WriteString(".\n\nMethod, caveats and per-run data: [benchmarks/README.md](benchmarks/README.md) and [benchmarks/results/latest.md](benchmarks/results/latest.md). Reproduce with `go run ./benchmarks/runner`.\n")
+	fmt.Fprintf(&b, "**Test environment:** %s Each workload has an independent zero-based scale. Runtime includes process startup. Checked arithmetic traps on overflow; wrapping opts out of overflow checks for addition, subtraction, multiplication and negation (division and shift checks remain).\n\n", header(rep))
+	b.WriteString("These microbenchmarks cover scalar computation and integer output, not heap allocation, real-world applications or concurrency. Compiler and runtime performance on other hardware may differ.\n\n")
+	b.WriteString("[Full results and toolchains](benchmarks/results/latest.md) · [Raw measurements](benchmarks/results/latest.json) · [Methodology and caveats](benchmarks/README.md)\n\n")
+	b.WriteString("Reproduce with `go run ./benchmarks/runner`. Redraw from existing data with `go run ./benchmarks/runner -charts`.\n")
 	return b.String()
 }
 
@@ -607,7 +540,7 @@ func buildStats(rep *report, id string) (float64, int64) {
 	var times []float64
 	var sizes []int64
 	for _, br := range rep.Benchmarks {
-		if s := br.Results[id]; ok(s) {
+		if s := br.Results[id]; ok(s) && s.BuildMS > 0 && s.Size > 0 {
 			times = append(times, s.BuildMS)
 			sizes = append(sizes, s.Size)
 		}
@@ -617,6 +550,9 @@ func buildStats(rep *report, id string) (float64, int64) {
 	}
 	sort.Float64s(times)
 	sort.Slice(sizes, func(i, j int) bool { return sizes[i] < sizes[j] })
+	if n := len(times); n%2 == 0 {
+		return (times[n/2-1] + times[n/2]) / 2, (sizes[n/2-1] + sizes[n/2]) / 2
+	}
 	return times[len(times)/2], sizes[len(sizes)/2]
 }
 
@@ -655,7 +591,7 @@ func detailed(rep *report) string {
 		} else {
 			fmt.Fprintf(&b, "\n## %s\n\n%s\n\nOutput (identical for all variants):\n\n```\n%s```\n\n", br.Name, br.Description, br.Output)
 		}
-		b.WriteString("| Variant | Median ms | Min ms | Std dev | vs fastest | Build ms | Size |\n|---|---:|---:|---:|---:|---:|---:|\n")
+		b.WriteString("| Variant | Median ms | Min ms | P95 ms | Std dev ms | Build ms | Size |\n|---|---:|---:|---:|---:|---:|---:|\n")
 		for _, v := range rep.Variants {
 			s := br.Results[v.ID]
 			if s == nil || s.Status == "missing" {
@@ -666,14 +602,12 @@ func detailed(rep *report) string {
 				fmt.Fprintf(&b, "| %s | %s: %s | | | | | |\n", v.Label, s.Status, strings.ReplaceAll(s.Error, "|", "/"))
 				continue
 			}
-			rel := ""
-			rel = fmt.Sprintf("%.2f×", s.MedianMS/fastest(br))
 			size, build := "", ""
-			if v.build != nil {
+			if s.BuildMS > 0 {
 				size, build = fmtSize(s.Size), fmtMS(s.BuildMS)
 			}
-			fmt.Fprintf(&b, "| %s | %s | %s | ±%.1f%% | %s | %s | %s |\n",
-				v.Label, fmtMS(s.MedianMS), fmtMS(s.MinMS), 100*s.StdDevMS/s.MeanMS, rel, build, size)
+			fmt.Fprintf(&b, "| %s | %s | %s | %s | %s | %s | %s |\n",
+				v.Label, fmtMS(s.MedianMS), fmtMS(s.MinMS), percentile95(s.Samples), fmtMS(s.StdDevMS), build, size)
 		}
 	}
 	return b.String()
@@ -785,16 +719,6 @@ func ms(d time.Duration) float64 { return float64(d.Microseconds()) / 1000 }
 
 func round1(v float64) float64 { return math.Round(v*10) / 10 }
 
-func summaryAlt(rep *report) string {
-	var parts []string
-	for _, v := range rep.Variants {
-		if g, n := geomean(rep, v.ID); n > 0 {
-			parts = append(parts, fmt.Sprintf("%s %s", v.Label, fmtRatio(g)))
-		}
-	}
-	return "Bar chart of the geometric mean of time relative to the fastest program, lower is better: " + strings.Join(parts, ", ") + "."
-}
-
 // redraw regenerates the charts and the README section from latest.json.
 func redraw(updateReadme bool) error {
 	root, err := repoRoot()
@@ -861,27 +785,12 @@ func clip(s string) string {
 	return s
 }
 
-// outputBenchmarks measure I/O rather than generated code.
-var outputBenchmarks = map[string]bool{"printnum": true}
-
-// computeOnly states the geometric means without the output benchmarks,
-// because one fast or slow I/O library can move the overall mean a lot.
-func computeOnly(rep *report) string {
-	sub := &report{Variants: rep.Variants}
-	for _, br := range rep.Benchmarks {
-		if !outputBenchmarks[br.Name] {
-			sub.Benchmarks = append(sub.Benchmarks, br)
-		}
+// percentile95 uses the nearest-rank method, without modifying raw samples.
+func percentile95(samples []float64) string {
+	if len(samples) == 0 {
+		return "—"
 	}
-	if len(sub.Benchmarks) == len(rep.Benchmarks) || len(sub.Benchmarks) == 0 {
-		return ""
-	}
-	var parts []string
-	for _, v := range rep.Variants {
-		if g, n := geomean(sub, v.ID); n > 0 {
-			parts = append(parts, fmt.Sprintf("%s %s", v.Label, fmtRatio(g)))
-		}
-	}
-	return fmt.Sprintf("The overall means include `printnum`, where the speed of each language's output library dominates. Over the %d compute kernels alone, the geometric means relative to the fastest program are: %s.\n\n",
-		len(sub.Benchmarks), strings.Join(parts, ", "))
+	x := append([]float64(nil), samples...)
+	sort.Float64s(x)
+	return fmtMS(x[int(math.Ceil(.95*float64(len(x))))-1])
 }

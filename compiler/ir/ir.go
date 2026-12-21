@@ -29,13 +29,16 @@ const (
 	TFloat                 // IEEE 754 binary32 or binary64
 	TChar                  // a Unicode scalar value, 32 bits
 	TStr                   // an immutable UTF-8 string slice {pointer, length}
+	TArray                 // fixed-size scalar array
 )
 
 // Type is an IR type.
 type Type struct {
-	Kind   TypeKind
-	Bits   int
-	Signed bool
+	Kind     TypeKind
+	Bits     int
+	Signed   bool
+	ElemKind TypeKind // array element kind; Bits and Signed describe the element
+	Len      int      // array length
 }
 
 // Common types.
@@ -51,8 +54,17 @@ var (
 // Int returns an integer type.
 func Int(bits int, signed bool) Type { return Type{Kind: TInt, Bits: bits, Signed: signed} }
 
+// Array constructs a fixed-size array of scalar elements.
+func Array(elem Type, n int) Type {
+	return Type{Kind: TArray, ElemKind: elem.Kind, Bits: elem.Bits, Signed: elem.Signed, Len: n}
+}
+
+func (t Type) Element() Type { return Type{Kind: t.ElemKind, Bits: t.Bits, Signed: t.Signed} }
+
 func (t Type) String() string {
 	switch t.Kind {
+	case TArray:
+		return "[" + t.Element().String() + "; " + itoa(t.Len) + "]"
 	case TVoid:
 		return "void"
 	case TBool:
@@ -292,7 +304,32 @@ type Print struct {
 	Newline bool
 }
 
-func (*Phi) isInstr()    {}
+func (*Phi) isInstr() {}
+
+// ArrayMake constructs an array value in element order.
+type ArrayMake struct {
+	At
+	Dst   *Reg
+	Elems []Value
+}
+
+// IndexLoad and IndexStore access array storage with mandatory bounds checks.
+type IndexLoad struct {
+	At
+	Dst   *Reg
+	Local *Local
+	Index Value
+}
+type IndexStore struct {
+	At
+	Local      *Local
+	Index, Val Value
+}
+
+func (*ArrayMake) isInstr()  {}
+func (*IndexLoad) isInstr()  {}
+func (*IndexStore) isInstr() {}
+
 func (*Load) isInstr()   {}
 func (*Store) isInstr()  {}
 func (*Binary) isInstr() {}
@@ -398,6 +435,10 @@ func (f *Func) Renumber() {
 // Dst returns the register an instruction defines, or nil.
 func Dst(in Instr) *Reg {
 	switch in := in.(type) {
+	case *ArrayMake:
+		return in.Dst
+	case *IndexLoad:
+		return in.Dst
 	case *Phi:
 		return in.Dst
 	case *Load:
@@ -418,6 +459,15 @@ func Dst(in Instr) *Reg {
 // so that callers can read or replace operands in place.
 func Operands(in Instr, fn func(*Value)) {
 	switch in := in.(type) {
+	case *ArrayMake:
+		for i := range in.Elems {
+			fn(&in.Elems[i])
+		}
+	case *IndexLoad:
+		fn(&in.Index)
+	case *IndexStore:
+		fn(&in.Index)
+		fn(&in.Val)
 	case *Phi:
 		for i := range in.Edges {
 			fn(&in.Edges[i].Val)
@@ -461,6 +511,8 @@ func TermOperands(t Term, fn func(*Value)) {
 // instruction's proven Safety bits.
 func CanTrap(in Instr, wrap bool) bool {
 	switch in := in.(type) {
+	case *IndexLoad, *IndexStore:
+		return true // bounds checks remain observable in every overflow mode
 	case *Binary:
 		t := in.X.Type()
 		if t.Kind != TInt {
@@ -492,7 +544,7 @@ func CanTrap(in Instr, wrap bool) bool {
 // may be removed when their result is unused.
 func HasSideEffects(in Instr, wrap bool) bool {
 	switch in.(type) {
-	case *Store, *Print, *Call:
+	case *Store, *IndexStore, *Print, *Call:
 		return true
 	}
 	return CanTrap(in, wrap)
@@ -500,7 +552,11 @@ func HasSideEffects(in Instr, wrap bool) bool {
 
 // NewLocal allocates a local slot.
 func (f *Func) NewLocal(name string, t Type) *Local {
-	l := &Local{ID: len(f.Locals), Name: name, T: t}
+	id := 0
+	if n := len(f.Locals); n > 0 {
+		id = f.Locals[n-1].ID + 1
+	}
+	l := &Local{ID: id, Name: name, T: t}
 	f.Locals = append(f.Locals, l)
 	return l
 }

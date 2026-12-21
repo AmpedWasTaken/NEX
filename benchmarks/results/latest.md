@@ -38,17 +38,17 @@ Output (identical for all variants):
 559
 ```
 
-| Variant | Median ms | Min ms | Std dev | vs fastest | Build ms | Size |
+| Variant | Median ms | Min ms | P95 ms | Std dev ms | Build ms | Size |
 |---|---:|---:|---:|---:|---:|---:|
-| NEX | 596 | 594 | ±0.6% | 1.77× |  |  |
-| NEX (unchecked) | 384 | 383 | ±0.2% | 1.14× |  |  |
-| C (clang) | 383 | 382 | ±0.2% | 1.14× |  |  |
-| C (clang, checked) | 596 | 593 | ±0.2% | 1.77× |  |  |
-| C (gcc) | 337 | 336 | ±0.1% | 1.00× |  |  |
-| Rust | 385 | 384 | ±0.2% | 1.14× |  |  |
-| Rust (checked) | 592 | 590 | ±0.8% | 1.76× |  |  |
-| Go | 577 | 576 | ±0.2% | 1.71× |  |  |
-| JavaScript (Node.js) | 6982 | 6874 | ±0.6% | 20.74× |  |  |
+| NEX | 596.1 | 594.5 | 603.8 | 3.4 | 309.0 | 165 KiB |
+| NEX (unchecked) | 383.9 | 383.1 | 385.2 | 0.7 | 296.6 | 165 KiB |
+| C (clang) | 383.2 | 382.1 | 383.8 | 0.6 | 244.0 | 140 KiB |
+| C (clang, checked) | 595.9 | 593.3 | 598.0 | 1.4 | 244.1 | 140 KiB |
+| C (gcc) | 336.7 | 336.2 | 337.3 | 0.3 | 304.5 | 60 KiB |
+| Rust | 384.8 | 383.8 | 386.2 | 0.9 | 333.1 | 126 KiB |
+| Rust (checked) | 592.4 | 590.5 | 606.2 | 5.0 | 237.0 | 127 KiB |
+| Go | 576.8 | 575.5 | 580.0 | 1.2 | 785.0 | 2.3 MiB |
+| JavaScript (Node.js) | 6982.1 | 6874.3 | 7010.0 | 39.7 |  |  |
 
 ## fib
 
@@ -60,17 +60,17 @@ Output (identical for all variants):
 102334155
 ```
 
-| Variant | Median ms | Min ms | Std dev | vs fastest | Build ms | Size |
+| Variant | Median ms | Min ms | P95 ms | Std dev ms | Build ms | Size |
 |---|---:|---:|---:|---:|---:|---:|
-| NEX | 438 | 438 | ±0.2% | 2.63× |  |  |
-| NEX (unchecked) | 289 | 288 | ±0.2% | 1.73× |  |  |
-| C (clang) | 288 | 287 | ±0.2% | 1.73× |  |  |
-| C (clang, checked) | 486 | 485 | ±0.3% | 2.92× |  |  |
-| C (gcc) | 166 | 165 | ±0.6% | 1.00× |  |  |
-| Rust | 289 | 288 | ±0.2% | 1.73× |  |  |
-| Rust (checked) | 439 | 438 | ±0.1% | 2.64× |  |  |
-| Go | 518 | 513 | ±0.8% | 3.11× |  |  |
-| JavaScript (Node.js) | 1093 | 1091 | ±0.9% | 6.56× |  |  |
+| NEX | 438.1 | 437.5 | 439.7 | 0.7 | 297.5 | 165 KiB |
+| NEX (unchecked) | 288.8 | 287.5 | 289.7 | 0.7 | 292.9 | 165 KiB |
+| C (clang) | 287.9 | 286.9 | 289.3 | 0.6 | 239.1 | 140 KiB |
+| C (clang, checked) | 485.8 | 484.7 | 489.0 | 1.3 | 241.0 | 140 KiB |
+| C (gcc) | 166.5 | 165.1 | 168.7 | 1.0 | 331.6 | 61 KiB |
+| Rust | 288.8 | 287.7 | 290.0 | 0.6 | 253.3 | 126 KiB |
+| Rust (checked) | 438.8 | 438.1 | 440.1 | 0.6 | 228.4 | 127 KiB |
+| Go | 518.0 | 513.4 | 528.7 | 4.4 | 821.7 | 2.3 MiB |
+| JavaScript (Node.js) | 1092.6 | 1091.3 | 1123.6 | 9.9 |  |  |
 
 ## gcd
 
@@ -82,17 +82,17 @@ Output (identical for all variants):
 46033296
 ```
 
-| Variant | Median ms | Min ms | Std dev | vs fastest | Build ms | Size |
+| Variant | Median ms | Min ms | P95 ms | Std dev ms | Build ms | Size |
 |---|---:|---:|---:|---:|---:|---:|
-| NEX | 196 | 195 | ±0.6% | 1.02× |  |  |
-| NEX (unchecked) | 196 | 195 | ±0.5% | 1.02× |  |  |
-| C (clang) | 196 | 195 | ±0.6% | 1.02× |  |  |
-| C (clang, checked) | 196 | 196 | ±0.5% | 1.02× |  |  |
-| C (gcc) | 193 | 192 | ±0.3% | 1.00× |  |  |
-| Rust | 197 | 195 | ±0.5% | 1.02× |  |  |
-| Rust (checked) | 198 | 197 | ±0.6% | 1.03× |  |  |
-| Go | 200 | 198 | ±0.6% | 1.03× |  |  |
-| JavaScript (Node.js) | 283 | 281 | ±1.8% | 1.47× |  |  |
+| NEX | 196.0 | 194.8 | 198.6 | 1.2 | 299.7 | 165 KiB |
+| NEX (unchecked) | 195.9 | 194.8 | 198.0 | 0.9 | 300.9 | 165 KiB |
+| C (clang) | 196.2 | 194.9 | 198.5 | 1.1 | 243.4 | 140 KiB |
+| C (clang, checked) | 196.2 | 195.6 | 198.1 | 0.9 | 241.7 | 140 KiB |
+| C (gcc) | 192.8 | 191.7 | 193.7 | 0.6 | 292.1 | 60 KiB |
+| Rust | 196.6 | 195.1 | 198.8 | 1.0 | 408.7 | 126 KiB |
+| Rust (checked) | 197.7 | 196.6 | 200.7 | 1.2 | 241.4 | 127 KiB |
+| Go | 199.5 | 198.1 | 202.2 | 1.1 | 832.7 | 2.3 MiB |
+| JavaScript (Node.js) | 282.9 | 280.7 | 295.7 | 5.2 |  |  |
 
 ## leibniz
 
@@ -104,17 +104,17 @@ Output (identical for all variants):
 3141592651089
 ```
 
-| Variant | Median ms | Min ms | Std dev | vs fastest | Build ms | Size |
+| Variant | Median ms | Min ms | P95 ms | Std dev ms | Build ms | Size |
 |---|---:|---:|---:|---:|---:|---:|
-| NEX | 510 | 510 | ±0.2% | 1.00× |  |  |
-| NEX (unchecked) | 511 | 509 | ±0.1% | 1.00× |  |  |
-| C (clang) | 510 | 510 | ±0.1% | 1.00× |  |  |
-| C (clang, checked) | 510 | 510 | ±0.2% | 1.00× |  |  |
-| C (gcc) | 511 | 510 | ±0.2% | 1.00× |  |  |
-| Rust | 511 | 510 | ±0.2% | 1.00× |  |  |
-| Rust (checked) | 511 | 510 | ±0.1% | 1.00× |  |  |
-| Go | 515 | 514 | ±0.3% | 1.01× |  |  |
-| JavaScript (Node.js) | 621 | 618 | ±0.9% | 1.22× |  |  |
+| NEX | 510.2 | 509.5 | 512.8 | 1.0 | 305.8 | 165 KiB |
+| NEX (unchecked) | 510.8 | 509.2 | 511.6 | 0.7 | 293.2 | 165 KiB |
+| C (clang) | 510.4 | 509.5 | 510.8 | 0.4 | 240.4 | 140 KiB |
+| C (clang, checked) | 510.5 | 509.9 | 512.6 | 0.8 | 239.6 | 140 KiB |
+| C (gcc) | 511.3 | 510.4 | 513.2 | 1.0 | 300.8 | 60 KiB |
+| Rust | 511.2 | 510.2 | 513.5 | 1.0 | 470.6 | 127 KiB |
+| Rust (checked) | 510.9 | 510.1 | 512.0 | 0.6 | 229.3 | 127 KiB |
+| Go | 515.3 | 514.3 | 519.9 | 1.6 | 809.2 | 2.3 MiB |
+| JavaScript (Node.js) | 621.1 | 618.5 | 638.2 | 5.9 |  |  |
 
 ## mandelbrot
 
@@ -127,17 +127,17 @@ Output (identical for all variants):
 182502548
 ```
 
-| Variant | Median ms | Min ms | Std dev | vs fastest | Build ms | Size |
+| Variant | Median ms | Min ms | P95 ms | Std dev ms | Build ms | Size |
 |---|---:|---:|---:|---:|---:|---:|
-| NEX | 521 | 520 | ±9.7% | 1.01× |  |  |
-| NEX (unchecked) | 515 | 514 | ±5.7% | 1.00× |  |  |
-| C (clang) | 1012 | 1010 | ±4.7% | 1.97× |  |  |
-| C (clang, checked) | 1013 | 1010 | ±4.5% | 1.97× |  |  |
-| C (gcc) | 517 | 514 | ±0.6% | 1.00× |  |  |
-| Rust | 515 | 514 | ±0.7% | 1.00× |  |  |
-| Rust (checked) | 525 | 521 | ±1.3% | 1.02× |  |  |
-| Go | 520 | 519 | ±9.9% | 1.01× |  |  |
-| JavaScript (Node.js) | 574 | 571 | ±5.3% | 1.11× |  |  |
+| NEX | 520.6 | 520.1 | 686.4 | 52.1 | 312.2 | 166 KiB |
+| NEX (unchecked) | 515.2 | 514.0 | 609.4 | 29.7 | 307.0 | 165 KiB |
+| C (clang) | 1012.0 | 1009.6 | 1164.3 | 48.4 | 245.8 | 141 KiB |
+| C (clang, checked) | 1013.1 | 1009.9 | 1159.3 | 46.4 | 247.9 | 141 KiB |
+| C (gcc) | 516.6 | 514.5 | 524.8 | 3.2 | 308.8 | 60 KiB |
+| Rust | 515.0 | 513.7 | 526.3 | 3.7 | 361.4 | 128 KiB |
+| Rust (checked) | 525.0 | 520.9 | 544.3 | 7.1 | 238.8 | 128 KiB |
+| Go | 519.6 | 519.0 | 680.8 | 53.9 | 813.3 | 2.3 MiB |
+| JavaScript (Node.js) | 574.1 | 571.4 | 672.7 | 31.1 |  |  |
 
 ## modhash
 
@@ -149,17 +149,17 @@ Output (identical for all variants):
 293764491
 ```
 
-| Variant | Median ms | Min ms | Std dev | vs fastest | Build ms | Size |
+| Variant | Median ms | Min ms | P95 ms | Std dev ms | Build ms | Size |
 |---|---:|---:|---:|---:|---:|---:|
-| NEX | 1068 | 1067 | ±0.1% | 1.06× |  |  |
-| NEX (unchecked) | 1068 | 1066 | ±0.1% | 1.06× |  |  |
-| C (clang) | 1067 | 1067 | ±0.0% | 1.05× |  |  |
-| C (clang, checked) | 1068 | 1066 | ±0.2% | 1.06× |  |  |
-| C (gcc) | 1012 | 1011 | ±0.1% | 1.00× |  |  |
-| Rust | 1041 | 1040 | ±0.1% | 1.03× |  |  |
-| Rust (checked) | 1040 | 1040 | ±0.1% | 1.03× |  |  |
-| Go | 1184 | 1184 | ±0.1% | 1.17× |  |  |
-| JavaScript (Node.js) | 5005 | 4990 | ±0.2% | 4.95× |  |  |
+| NEX | 1067.6 | 1066.6 | 1068.3 | 0.6 | 315.5 | 165 KiB |
+| NEX (unchecked) | 1067.6 | 1066.5 | 1068.9 | 0.6 | 310.7 | 165 KiB |
+| C (clang) | 1067.3 | 1066.7 | 1068.3 | 0.5 | 259.6 | 140 KiB |
+| C (clang, checked) | 1067.5 | 1066.2 | 1072.5 | 1.8 | 256.9 | 140 KiB |
+| C (gcc) | 1011.8 | 1011.2 | 1013.3 | 0.6 | 301.3 | 60 KiB |
+| Rust | 1041.0 | 1039.9 | 1042.4 | 0.7 | 476.3 | 126 KiB |
+| Rust (checked) | 1040.4 | 1039.7 | 1042.8 | 1.1 | 247.4 | 126 KiB |
+| Go | 1184.5 | 1183.9 | 1186.0 | 0.7 | 834.8 | 2.3 MiB |
+| JavaScript (Node.js) | 5005.4 | 4989.6 | 5019.1 | 8.8 |  |  |
 
 ## primes
 
@@ -171,17 +171,17 @@ Output (identical for all variants):
 148933
 ```
 
-| Variant | Median ms | Min ms | Std dev | vs fastest | Build ms | Size |
+| Variant | Median ms | Min ms | P95 ms | Std dev ms | Build ms | Size |
 |---|---:|---:|---:|---:|---:|---:|
-| NEX | 163 | 161 | ±0.4% | 1.00× |  |  |
-| NEX (unchecked) | 163 | 162 | ±0.6% | 1.00× |  |  |
-| C (clang) | 164 | 162 | ±0.6% | 1.01× |  |  |
-| C (clang, checked) | 162 | 161 | ±0.5% | 1.00× |  |  |
-| C (gcc) | 162 | 162 | ±0.3% | 1.00× |  |  |
-| Rust | 163 | 162 | ±0.4% | 1.01× |  |  |
-| Rust (checked) | 163 | 162 | ±0.2% | 1.00× |  |  |
-| Go | 168 | 167 | ±0.5% | 1.04× |  |  |
-| JavaScript (Node.js) | 217 | 216 | ±26.0% | 1.34× |  |  |
+| NEX | 162.7 | 161.4 | 163.3 | 0.7 | 315.6 | 165 KiB |
+| NEX (unchecked) | 162.6 | 161.6 | 165.0 | 0.9 | 310.4 | 165 KiB |
+| C (clang) | 163.6 | 162.1 | 165.1 | 0.9 | 245.0 | 140 KiB |
+| C (clang, checked) | 162.4 | 160.7 | 164.1 | 0.8 | 241.8 | 140 KiB |
+| C (gcc) | 162.4 | 161.7 | 163.2 | 0.5 | 312.4 | 60 KiB |
+| Rust | 163.3 | 162.3 | 164.2 | 0.6 | 273.6 | 127 KiB |
+| Rust (checked) | 162.9 | 162.5 | 164.0 | 0.4 | 240.3 | 127 KiB |
+| Go | 168.2 | 166.9 | 170.0 | 0.8 | 826.9 | 2.3 MiB |
+| JavaScript (Node.js) | 217.1 | 216.0 | 411.8 | 61.5 |  |  |
 
 ## printnum
 
@@ -197,17 +197,17 @@ Output (identical for all variants; 29666972 bytes, SHA-256 `c5907ce87337bffb801
 372427640
 ```
 
-| Variant | Median ms | Min ms | Std dev | vs fastest | Build ms | Size |
+| Variant | Median ms | Min ms | P95 ms | Std dev ms | Build ms | Size |
 |---|---:|---:|---:|---:|---:|---:|
-| NEX | 50.7 | 49.2 | ±1.2% | 1.03× |  |  |
-| NEX (unchecked) | 49.1 | 47.6 | ±2.4% | 1.00× |  |  |
-| C (clang) | 425 | 422 | ±0.7% | 8.65× |  |  |
-| C (clang, checked) | 425 | 423 | ±0.4% | 8.65× |  |  |
-| C (gcc) | 409 | 405 | ±0.7% | 8.32× |  |  |
-| Rust | 153 | 151 | ±0.9% | 3.11× |  |  |
-| Rust (checked) | 159 | 157 | ±0.7% | 3.24× |  |  |
-| Go | 152 | 151 | ±1.6% | 3.11× |  |  |
-| JavaScript (Node.js) | 381 | 380 | ±0.2% | 7.76× |  |  |
+| NEX | 50.7 | 49.2 | 51.1 | 0.6 | 304.6 | 165 KiB |
+| NEX (unchecked) | 49.1 | 47.6 | 51.2 | 1.2 | 304.2 | 165 KiB |
+| C (clang) | 424.6 | 422.5 | 432.5 | 2.9 | 245.3 | 140 KiB |
+| C (clang, checked) | 424.8 | 422.9 | 429.3 | 1.9 | 241.8 | 140 KiB |
+| C (gcc) | 408.7 | 405.2 | 414.5 | 3.0 | 309.9 | 60 KiB |
+| Rust | 152.6 | 150.8 | 154.9 | 1.3 | 326.1 | 132 KiB |
+| Rust (checked) | 158.9 | 157.2 | 160.6 | 1.1 | 323.7 | 132 KiB |
+| Go | 152.5 | 151.0 | 156.9 | 2.4 | 958.9 | 2.1 MiB |
+| JavaScript (Node.js) | 380.8 | 379.9 | 382.5 | 0.9 |  |  |
 
 ## xorshift
 
@@ -220,14 +220,14 @@ Output (identical for all variants):
 8897156119345334
 ```
 
-| Variant | Median ms | Min ms | Std dev | vs fastest | Build ms | Size |
+| Variant | Median ms | Min ms | P95 ms | Std dev ms | Build ms | Size |
 |---|---:|---:|---:|---:|---:|---:|
-| NEX | 914 | 913 | ±0.1% | 1.00× |  |  |
-| NEX (unchecked) | 914 | 913 | ±0.1% | 1.00× |  |  |
-| C (clang) | 914 | 914 | ±0.0% | 1.00× |  |  |
-| C (clang, checked) | 914 | 913 | ±0.1% | 1.00× |  |  |
-| C (gcc) | 915 | 914 | ±0.0% | 1.00× |  |  |
-| Rust | 915 | 914 | ±0.1% | 1.00× |  |  |
-| Rust (checked) | 915 | 914 | ±0.0% | 1.00× |  |  |
-| Go | 943 | 942 | ±0.1% | 1.03× |  |  |
+| NEX | 914.0 | 913.3 | 915.9 | 0.8 | 303.5 | 165 KiB |
+| NEX (unchecked) | 914.3 | 913.4 | 915.9 | 0.7 | 291.5 | 165 KiB |
+| C (clang) | 914.2 | 913.6 | 914.8 | 0.4 | 241.1 | 140 KiB |
+| C (clang, checked) | 913.8 | 913.0 | 915.0 | 0.6 | 241.5 | 140 KiB |
+| C (gcc) | 914.6 | 914.0 | 914.9 | 0.3 | 289.7 | 60 KiB |
+| Rust | 914.7 | 913.7 | 917.2 | 1.1 | 234.6 | 126 KiB |
+| Rust (checked) | 914.7 | 914.2 | 915.5 | 0.4 | 234.4 | 126 KiB |
+| Go | 942.6 | 942.1 | 944.2 | 0.7 | 810.8 | 2.3 MiB |
 | JavaScript (Node.js) | — | | | | | |

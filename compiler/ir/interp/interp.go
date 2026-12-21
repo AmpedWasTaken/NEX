@@ -209,6 +209,34 @@ func (mc *machine) violation(f *ir.Func, in ir.Instr, check string) error {
 
 func (mc *machine) exec(f *ir.Func, fr *frame, in ir.Instr) (*panicked, error) {
 	switch in := in.(type) {
+	case *ir.ArrayMake:
+		elems := make([]value, len(in.Elems))
+		for i, x := range in.Elems {
+			elems[i] = fr.get(x)
+		}
+		fr.regs[in.Dst] = value{Array: &elems}
+	case *ir.IndexLoad:
+		i := fr.get(in.Index).I
+		if i >= uint64(in.Local.T.Len) {
+			return &panicked{msg: "index out of bounds", at: in.At}, nil
+		}
+		a := fr.locals[in.Local].Array
+		if a == nil {
+			return nil, fmt.Errorf("interp: uninitialized array %s", in.Local.Name)
+		}
+		fr.regs[in.Dst] = (*a)[i]
+	case *ir.IndexStore:
+		i := fr.get(in.Index).I
+		if i >= uint64(in.Local.T.Len) {
+			return &panicked{msg: "index out of bounds", at: in.At}, nil
+		}
+		a := fr.locals[in.Local].Array
+		if a == nil {
+			return nil, fmt.Errorf("interp: uninitialized array %s", in.Local.Name)
+		}
+		elems := append([]value(nil), (*a)...)
+		elems[i] = fr.get(in.Val)
+		fr.locals[in.Local] = value{Array: &elems}
 	case *ir.Load:
 		fr.regs[in.Dst] = fr.locals[in.Local] // never-stored slots read as zero
 	case *ir.Store:

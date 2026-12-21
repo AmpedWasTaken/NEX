@@ -1,0 +1,14 @@
+fn invalid(n: usize) {
+    let a: [i32; n] = [1] //~ NEX-E-CONST-001
+    let b: [i32; 2] = [1] //~ NEX-E-TYPE-001
+    let c = [1i32, 2u32] //~ NEX-E-TYPE-001
+    let d = [] //~ NEX-E-TYPE-001
+    let values = [1, 2]
+    values[0] = 9 //~ NEX-E-MUT-001
+    let _ = values[1i32] //~ NEX-E-TYPE-001
+    let _ = 5[0] //~ NEX-E-TYPE-004
+    let _ = a
+    let _ = b
+    let _ = c
+    let _ = d
+}

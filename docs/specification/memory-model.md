@@ -1,6 +1,6 @@
 # NEX memory model and ownership
 
-Language version: 0.1. Status: **design — not implemented.** v0.1 has only copyable scalar types and `str` literals, so no ownership checking happens yet. This document fixes the rules that the ownership checker (roadmap milestone M4) will implement, so that earlier features are designed to fit them. Examples here are marked `planned` and are not compiled by the test suite.
+Language version: 0.1. Status: **design — not implemented.** v0.1 has copyable scalar types, `str` literals and fixed-size scalar arrays, so no ownership checking happens yet. This document fixes the rules that the ownership checker (roadmap milestone M4) will implement, so that earlier features are designed to fit them. Examples here are marked `planned` and are not compiled by the test suite.
 
 Decisions and their rationale are recorded in [ADR 0006](../decisions/0006-ownership-model.md).
 
@@ -32,7 +32,7 @@ fn main() {
 
 ### 2.1 Copy types
 
-A type is **Copy** if duplicating its bytes is a valid copy and it has no `Drop`. Copy values are copied instead of moved, and the source stays usable. Copy types are: all integer and float types, `bool`, `char`, `()`, `str` (a borrowed slice of immutable static or borrowed data), shared references `&T`, and structs, enums, tuples and arrays whose components are all Copy **and** that are declared `copy` (planned syntax: `copy type Point = { x: i32, y: i32 }`). Copy is opt-in for user types so that adding a non-Copy field later is a visible API change.
+A type is **Copy** if duplicating its bytes is a valid copy and it has no `Drop`. Copy values are copied instead of moved, and the source stays usable. Copy types are: all integer and float types, `bool`, `char`, `()`, `str` (a borrowed slice of immutable static or borrowed data), shared references `&T`, fixed-size arrays of Copy components, and structs, enums and tuples whose components are all Copy **and** that are declared `copy` (planned syntax: `copy type Point = { x: i32, y: i32 }`). Copy is opt-in for user types so that adding a non-Copy field later is a visible API change.
 
 ### 2.2 Moves and control flow
 

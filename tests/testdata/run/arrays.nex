@@ -1,0 +1,37 @@
+const WIDTH: usize = 3
+
+fn sum(values: [i32; WIDTH]) -> i32 {
+    let mut total = 0
+    for i in 0usize..WIDTH {
+        total += values[i]
+    }
+    total
+}
+
+fn changed(mut values: [i32; WIDTH]) -> [i32; WIDTH] {
+    values[1] += 10
+    values[2] = 7
+    values
+}
+
+fn main() {
+    let a: [i32; WIDTH] = [1, 2, 3]
+    let b = changed(a)
+    println(sum(a))
+    println(sum(b))
+    println(changed(b)[1])
+    let empty: [u8; 0] = []
+    let flag = if true { [true, false] } else { [false, true] }
+    println(flag[0])
+    let words = ["hello", "world"]
+    println(words[1])
+    let mut bytes = [1u8, 2u8]
+    let i: usize = 0
+    bytes[i] = 7
+    println(bytes[i])
+    let mut j: usize = 0
+    bytes[{ j += 1; j }] += 3
+    println(j)
+    println(bytes[1])
+    let _ = empty
+}
