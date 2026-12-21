@@ -160,7 +160,14 @@ func drawPanel(d *svgDoc, t theme, p chartPanel, x, y, w, h float64) {
 		if r.v.ID == "nex" || r.v.ID == "nex-unchecked" {
 			weight = "700"
 		}
-		d.text(x+16, ry+12, 12, t.ink, "start", weight, r.v.Label, false)
+		label := r.v.Label
+		if r.v.ID == "nex" {
+			label = "NEX (checked)"
+		}
+		if r.v.ID == "nex-unchecked" {
+			label = "NEX (wrapping)"
+		}
+		d.text(x+16, ry+12, 12, t.ink, "start", weight, label, false)
 		d.rect(x0, ry, plotW, 14, 4, t.track, "none")
 		if r.status != "" {
 			d.text(x1+8, ry+12, 10, t.muted, "start", "400", r.status, false)
@@ -196,7 +203,11 @@ func dashboard(rep *report, t theme, title, subtitle string, panels []chartPanel
 	d.text(d.w-pad-4, 36, 12, t.muted, "end", "500", rep.Date, true)
 	w := (d.w - 2*pad - gap) / 2
 	for i, p := range panels {
-		drawPanel(d, t, p, pad+float64(i%2)*(w+gap), top+float64(i/2)*(panelH+gap), w, panelH)
+		panelWidth := w
+		if i == len(panels)-1 && i%2 == 0 {
+			panelWidth = d.w - 2*pad
+		}
+		drawPanel(d, t, p, pad+float64(i%2)*(w+gap), top+float64(i/2)*(panelH+gap), panelWidth, panelH)
 	}
 	d.text(pad+4, d.h-32, 12, t.muted, "start", "400", rep.Host.CPU, false)
 	d.text(pad+4, d.h-14, 11, t.muted, "start", "400", fmt.Sprintf("%s · %s · %d logical CPUs · %d timed runs per workload", shortOS(rep.Host.OS), rep.Host.Arch, rep.Host.LogicalCPUs, rep.Runs), false)
@@ -220,9 +231,14 @@ func panelsChart(rep *report, t theme) string {
 	}
 	return dashboard(rep, t, "Runtime by workload", "Independent zero-based scales · milliseconds · lower is better", p)
 }
+
+// Distinct asset names prevent stale relative-ratio SVGs from being reused by GitHub image caches.
+const runtimeAsset = "runtime-absolute-ms"
+const buildAsset = "build-time-and-binary-size"
+
 func writeCharts(rep *report, dir string) error {
 	for _, t := range themes {
-		files := map[string]string{"summary-" + t.name + ".svg": summaryChart(rep, t), "benchmarks-" + t.name + ".svg": panelsChart(rep, t)}
+		files := map[string]string{buildAsset + "-" + t.name + ".svg": summaryChart(rep, t), runtimeAsset + "-" + t.name + ".svg": panelsChart(rep, t)}
 		for name, body := range files {
 			if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0644); err != nil {
 				return err

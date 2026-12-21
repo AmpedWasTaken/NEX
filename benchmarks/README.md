@@ -13,7 +13,7 @@ go run ./benchmarks/runner -only fib,gcd -readme=false
 go run ./benchmarks/runner -charts      # redraw charts and README from results/latest.json
 ```
 
-The runner builds `nex` from the repository, finds the other toolchains on `PATH` (clang via `NEX_CLANG` or the usual LLVM locations), and skips any that are missing. It writes `results/latest.json`, `results/latest.md` and the charts (`results/summary-{light,dark}.svg`, `results/benchmarks-{light,dark}.svg`, generated from the same data) and replaces the benchmark section of the main README unless `-readme=false` or `-only` is given. A filtered run writes to `results/partial/` instead, preserving the complete published results. It exits with an error if any program fails to build, crashes, or prints a different result.
+The runner builds `nex` from the repository, finds the other toolchains on `PATH` (clang via `NEX_CLANG` or the usual LLVM locations), and skips any that are missing. It writes `results/latest.json`, `results/latest.md` and the charts (`results/build-time-and-binary-size-{light,dark}.svg`, `results/runtime-absolute-ms-{light,dark}.svg`, generated from the same data) and replaces the benchmark section of the main README unless `-readme=false` or `-only` is given. A filtered run writes to `results/partial/` instead, preserving the complete published results. It exits with an error if any program fails to build, crashes, or prints a different result.
 
 ## SVG dashboards
 

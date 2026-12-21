@@ -77,17 +77,26 @@ Other commands: `nex check`, `nex fix`, `nex fmt`, `nex build`, `nex explain`, `
 The same nine programs written in NEX, C, Rust, Go and JavaScript: eight compute kernels and one output benchmark. Every program must print exactly the same output as the others before its time counts. NEX 0.1 has no arrays, heap or strings yet, so these kernels exercise scalar arithmetic, branches, loops and calls only; memory-heavy benchmarks will be added with those features.
 
 <!-- BENCHMARKS:START -->
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="benchmarks/results/benchmarks-dark.svg">
-  <img alt="Runtime in milliseconds, lower is better. collatz; NEX: 596.1 ms; NEX (unchecked): 383.9 ms; C (clang): 383.2 ms; C (clang, checked): 595.9 ms; C (gcc): 336.7 ms; Rust: 384.8 ms; Rust (checked): 592.4 ms; Go: 576.8 ms; JavaScript (Node.js): 6982.1 ms. fib; NEX: 438.1 ms; NEX (unchecked): 288.8 ms; C (clang): 287.9 ms; C (clang, checked): 485.8 ms; C (gcc): 166.5 ms; Rust: 288.8 ms; Rust (checked): 438.8 ms; Go: 518.0 ms; JavaScript (Node.js): 1092.6 ms. gcd; NEX: 196.0 ms; NEX (unchecked): 195.9 ms; C (clang): 196.2 ms; C (clang, checked): 196.2 ms; C (gcc): 192.8 ms; Rust: 196.6 ms; Rust (checked): 197.7 ms; Go: 199.5 ms; JavaScript (Node.js): 282.9 ms. leibniz; NEX: 510.2 ms; NEX (unchecked): 510.8 ms; C (clang): 510.4 ms; C (clang, checked): 510.5 ms; C (gcc): 511.3 ms; Rust: 511.2 ms; Rust (checked): 510.9 ms; Go: 515.3 ms; JavaScript (Node.js): 621.1 ms. mandelbrot; NEX: 520.6 ms; NEX (unchecked): 515.2 ms; C (clang): 1012.0 ms; C (clang, checked): 1013.1 ms; C (gcc): 516.6 ms; Rust: 515.0 ms; Rust (checked): 525.0 ms; Go: 519.6 ms; JavaScript (Node.js): 574.1 ms. modhash; NEX: 1067.6 ms; NEX (unchecked): 1067.6 ms; C (clang): 1067.3 ms; C (clang, checked): 1067.5 ms; C (gcc): 1011.8 ms; Rust: 1041.0 ms; Rust (checked): 1040.4 ms; Go: 1184.5 ms; JavaScript (Node.js): 5005.4 ms. primes; NEX: 162.7 ms; NEX (unchecked): 162.6 ms; C (clang): 163.6 ms; C (clang, checked): 162.4 ms; C (gcc): 162.4 ms; Rust: 163.3 ms; Rust (checked): 162.9 ms; Go: 168.2 ms; JavaScript (Node.js): 217.1 ms. printnum; NEX: 50.7 ms; NEX (unchecked): 49.1 ms; C (clang): 424.6 ms; C (clang, checked): 424.8 ms; C (gcc): 408.7 ms; Rust: 152.6 ms; Rust (checked): 158.9 ms; Go: 152.5 ms; JavaScript (Node.js): 380.8 ms. xorshift; NEX: 914.0 ms; NEX (unchecked): 914.3 ms; C (clang): 914.2 ms; C (clang, checked): 913.8 ms; C (gcc): 914.6 ms; Rust: 914.7 ms; Rust (checked): 914.7 ms; Go: 942.6 ms; JavaScript (Node.js): not measured." src="benchmarks/results/benchmarks-light.svg" width="100%">
-</picture>
+### Runtime performance (ms)
+
+Absolute wall-clock time per workload, including process startup. Lower is better. Each graph starts at zero and uses an independent scale.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="benchmarks/results/summary-dark.svg">
-  <img alt="Compilation time; NEX: 305.8 ms; NEX (unchecked): 300.9 ms; C (clang): 244.0 ms; C (clang, checked): 241.8 ms; C (gcc): 304.5 ms; Rust: 333.1 ms; Rust (checked): 238.8 ms; Go: 821.7 ms. Executable size; NEX: 165.0 KiB; NEX (unchecked): 165.0 KiB; C (clang): 140.5 KiB; C (clang, checked): 140.5 KiB; C (gcc): 59.9 KiB; Rust: 126.5 KiB; Rust (checked): 127.0 KiB; Go: 2405.5 KiB." src="benchmarks/results/summary-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="benchmarks/results/runtime-absolute-ms-dark.svg">
+  <img alt="Runtime in milliseconds, lower is better. collatz; NEX: 596.1 ms; NEX (unchecked): 383.9 ms; C (clang): 383.2 ms; C (clang, checked): 595.9 ms; C (gcc): 336.7 ms; Rust: 384.8 ms; Rust (checked): 592.4 ms; Go: 576.8 ms; JavaScript (Node.js): 6982.1 ms. fib; NEX: 438.1 ms; NEX (unchecked): 288.8 ms; C (clang): 287.9 ms; C (clang, checked): 485.8 ms; C (gcc): 166.5 ms; Rust: 288.8 ms; Rust (checked): 438.8 ms; Go: 518.0 ms; JavaScript (Node.js): 1092.6 ms. gcd; NEX: 196.0 ms; NEX (unchecked): 195.9 ms; C (clang): 196.2 ms; C (clang, checked): 196.2 ms; C (gcc): 192.8 ms; Rust: 196.6 ms; Rust (checked): 197.7 ms; Go: 199.5 ms; JavaScript (Node.js): 282.9 ms. leibniz; NEX: 510.2 ms; NEX (unchecked): 510.8 ms; C (clang): 510.4 ms; C (clang, checked): 510.5 ms; C (gcc): 511.3 ms; Rust: 511.2 ms; Rust (checked): 510.9 ms; Go: 515.3 ms; JavaScript (Node.js): 621.1 ms. mandelbrot; NEX: 520.6 ms; NEX (unchecked): 515.2 ms; C (clang): 1012.0 ms; C (clang, checked): 1013.1 ms; C (gcc): 516.6 ms; Rust: 515.0 ms; Rust (checked): 525.0 ms; Go: 519.6 ms; JavaScript (Node.js): 574.1 ms. modhash; NEX: 1067.6 ms; NEX (unchecked): 1067.6 ms; C (clang): 1067.3 ms; C (clang, checked): 1067.5 ms; C (gcc): 1011.8 ms; Rust: 1041.0 ms; Rust (checked): 1040.4 ms; Go: 1184.5 ms; JavaScript (Node.js): 5005.4 ms. primes; NEX: 162.7 ms; NEX (unchecked): 162.6 ms; C (clang): 163.6 ms; C (clang, checked): 162.4 ms; C (gcc): 162.4 ms; Rust: 163.3 ms; Rust (checked): 162.9 ms; Go: 168.2 ms; JavaScript (Node.js): 217.1 ms. printnum; NEX: 50.7 ms; NEX (unchecked): 49.1 ms; C (clang): 424.6 ms; C (clang, checked): 424.8 ms; C (gcc): 408.7 ms; Rust: 152.6 ms; Rust (checked): 158.9 ms; Go: 152.5 ms; JavaScript (Node.js): 380.8 ms. xorshift; NEX: 914.0 ms; NEX (unchecked): 914.3 ms; C (clang): 914.2 ms; C (clang, checked): 913.8 ms; C (gcc): 914.6 ms; Rust: 914.7 ms; Rust (checked): 914.7 ms; Go: 942.6 ms; JavaScript (Node.js): not measured." src="benchmarks/results/runtime-absolute-ms-light.svg" width="100%">
+</picture>
+
+### Compilation time and executable size
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="benchmarks/results/build-time-and-binary-size-dark.svg">
+  <img alt="Compilation time; NEX: 305.8 ms; NEX (unchecked): 300.9 ms; C (clang): 244.0 ms; C (clang, checked): 241.8 ms; C (gcc): 304.5 ms; Rust: 333.1 ms; Rust (checked): 238.8 ms; Go: 821.7 ms. Executable size; NEX: 165.0 KiB; NEX (unchecked): 165.0 KiB; C (clang): 140.5 KiB; C (clang, checked): 140.5 KiB; C (gcc): 59.9 KiB; Rust: 126.5 KiB; Rust (checked): 127.0 KiB; Go: 2405.5 KiB." src="benchmarks/results/build-time-and-binary-size-light.svg" width="100%">
 </picture>
 
 Measured on AMD Ryzen 7 5700X 8-Core Processor, Microsoft Windows [Version 10.0.26300.9818] (amd64, 16 logical CPUs), 2026-12-20. Median of 10 runs. Times are wall-clock milliseconds, including process start-up; lower is better. Each workload is reported separately; no aggregate runtime ranking is computed. **Checked** builds trap on integer overflow, as NEX does by default; **unchecked** NEX is built with `--overflow wrap`, which makes `+`, `-` and `*` wrap like C, Go and Rust release builds (division by zero and invalid shifts are still checked).
+
+<details>
+<summary>Full benchmark tables, toolchains and workload descriptions</summary>
 
 | Benchmark | NEX | NEX (unchecked) | C (clang) | C (clang, checked) | C (gcc) | Rust | Rust (checked) | Go | JavaScript (Node.js) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -128,6 +137,8 @@ Benchmarks:
 - `xorshift` — 500 million steps of a xorshift64 generator: shifts and xor.
 
 Toolchains: clang version 23.1.7 (https://github.com/llvm/llvm-project 6532c21545b74e8dbc62183785d397da73e2442e); gcc.exe (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r3) 16.2.0; go version go1.26.3 windows/amd64; nex 0.1.0 (language 0.1, edition 2026); Node.js v22.21.1; rustc 1.93.0 (254b59607 2026-01-19).
+
+</details>
 
 Method, caveats and per-run data: [benchmarks/README.md](benchmarks/README.md) and [benchmarks/results/latest.md](benchmarks/results/latest.md). Reproduce with `go run ./benchmarks/runner`.
 <!-- BENCHMARKS:END -->

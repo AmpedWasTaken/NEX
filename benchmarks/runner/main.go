@@ -527,11 +527,15 @@ func header(rep *report) string {
 // summary is the README section.
 func summary(rep *report) string {
 	var b strings.Builder
-	b.WriteString(pictureHTML("benchmarks", panelsAlt(rep)))
+	b.WriteString("### Runtime performance (ms)\n\n")
+	b.WriteString("Absolute wall-clock time per workload, including process startup. Lower is better. Each graph starts at zero and uses an independent scale.\n\n")
+	b.WriteString(pictureHTML(runtimeAsset, panelsAlt(rep)))
 	b.WriteString("\n")
-	b.WriteString(pictureHTML("summary", summaryAlt(rep)))
+	b.WriteString("### Compilation time and executable size\n\n")
+	b.WriteString(pictureHTML(buildAsset, summaryAlt(rep)))
 	b.WriteString("\n")
 	fmt.Fprintf(&b, "Measured on %s Times are wall-clock milliseconds, including process start-up; lower is better. Each workload is reported separately; no aggregate runtime ranking is computed. **Checked** builds trap on integer overflow, as NEX does by default; **unchecked** NEX is built with `--overflow wrap`, which makes `+`, `-` and `*` wrap like C, Go and Rust release builds (division by zero and invalid shifts are still checked).\n\n", header(rep))
+	b.WriteString("<details>\n<summary>Full benchmark tables, toolchains and workload descriptions</summary>\n\n")
 	b.WriteString("| Benchmark |")
 	for _, v := range rep.Variants {
 		fmt.Fprintf(&b, " %s |", v.Label)
@@ -564,7 +568,7 @@ func summary(rep *report) string {
 	}
 	b.WriteString("\nToolchains: ")
 	b.WriteString(strings.Join(toolchainList(rep), "; "))
-	b.WriteString(".\n\nMethod, caveats and per-run data: [benchmarks/README.md](benchmarks/README.md) and [benchmarks/results/latest.md](benchmarks/results/latest.md). Reproduce with `go run ./benchmarks/runner`.\n")
+	b.WriteString(".\n\n</details>\n\nMethod, caveats and per-run data: [benchmarks/README.md](benchmarks/README.md) and [benchmarks/results/latest.md](benchmarks/results/latest.md). Reproduce with `go run ./benchmarks/runner`.\n")
 	return b.String()
 }
 
