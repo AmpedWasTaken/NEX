@@ -13,3 +13,6 @@
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local partial benchmark reports
+/benchmarks/results/partial/
