@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-func TestAbsoluteDashboard(t *testing.T) {
+func TestAbsoluteMatrix(t *testing.T) {
 	rep := &report{Date: "2026-01-01", Runs: 3, Host: host{CPU: "CPU & test"}, Variants: []*variant{{ID: "nex", Label: "NEX", Lang: "nex"}, {ID: "go", Label: "Go", Lang: "go"}, {ID: "node", Label: "JavaScript (Node.js)", Lang: "js"}}, Benchmarks: []*benchResult{{Name: "work", Results: map[string]*sample{"nex": {Status: "ok", MedianMS: 12.3, BuildMS: 40, Size: 4096, Samples: []float64{10, 12.3, 15}}, "go": {Status: "ok", MedianMS: 1024.5, BuildMS: 50, Size: 8192}, "node": {Status: "missing"}}}}}
 	for _, theme := range themes {
 		for _, svg := range []string{reportChart(rep, theme)} {
@@ -30,7 +30,7 @@ func TestAbsoluteDashboard(t *testing.T) {
 			}
 		}
 		svg := reportChart(rep, theme)
-		for _, want := range []string{"12.3 ms", "1024.5 ms", "not measured", "JavaScript (Node.js)", "Compilation time", "Executable size"} {
+		for _, want := range []string{"12.3 ms", "1024.5 ms", "not measured", "JavaScript (Node.js)", "Compilation time", "Executable size", "Green: lowest measured value in row", "NEX performance matrix"} {
 			if !strings.Contains(svg, want) {
 				t.Errorf("missing %q", want)
 			}

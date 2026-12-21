@@ -7,28 +7,27 @@ import (
 	"math"
 	"os"
 	"path/filepath"
-	"sort"
 	"strings"
 )
 
 type theme struct {
-	name, surface, panel, border, ink, muted, track string
-	colors                                          map[string]string
+	name, surface, stripe, border, ink, muted, track, neutral, nex, wrap, highlight, best string
 }
 
 var themes = []theme{
-	{"light", "#f5f8fc", "#ffffff", "#dce4ef", "#17243a", "#52647b", "#e7edf5", map[string]string{"nex": "#257de0", "nex-unchecked": "#d65b22", "c": "#6962b8", "rust": "#ab563f", "go": "#087d9a", "js": "#9b7915"}},
-	{"dark", "#0a1020", "#111c30", "#26354c", "#e8effb", "#a0b1c9", "#203047", map[string]string{"nex": "#66b4ff", "nex-unchecked": "#fa9258", "c": "#a6a0f4", "rust": "#e7a18e", "go": "#57d2e8", "js": "#e5c565"}},
+	{"light", "#ffffff", "#f7f9fc", "#dce3ec", "#152235", "#506178", "#e7edf4", "#8796a9", "#1766ca", "#b95320", "#edf5ff", "#087347"},
+	{"dark", "#0c1220", "#101827", "#283548", "#e6edf7", "#a3b2c7", "#253247", "#667a94", "#7bbaff", "#f3a46f", "#14253b", "#79e4b7"},
 }
 
 func (t theme) color(v *variant) string {
-	if c := t.colors[v.ID]; c != "" {
-		return c
+	switch v.ID {
+	case "nex":
+		return t.nex
+	case "nex-unchecked":
+		return t.wrap
+	default:
+		return t.neutral
 	}
-	if c := t.colors[v.Lang]; c != "" {
-		return c
-	}
-	return t.muted
 }
 
 type svgDoc struct {
@@ -107,72 +106,89 @@ func panelAlt(p chartPanel) string {
 	}
 	return strings.Join(parts, "; ") + "."
 }
-func niceScale(max float64) float64 {
-	if max <= 0 {
-		return 1
+
+// Fixed columns keep each compiler in the same position throughout the report.
+// Bars within one row share a linear scale from zero to the largest observation.
+func columnLabel(v *variant) (string, string) {
+	switch v.ID {
+	case "nex":
+		return "NEX", "checked"
+	case "nex-unchecked":
+		return "NEX", "wrapping"
+	case "c-clang":
+		return "C", "Clang"
+	case "c-clang-checked":
+		return "C / Clang", "checked"
+	case "c-gcc":
+		return "C", "GCC"
+	case "rust":
+		return "Rust", "release"
+	case "rust-checked":
+		return "Rust", "checked"
+	case "go":
+		return "Go", ""
+	case "node":
+		return "JavaScript", "Node.js"
+	default:
+		return v.Label, ""
 	}
-	step := math.Pow(10, math.Floor(math.Log10(max)))
-	for _, m := range []float64{1, 2, 2.5, 5, 10} {
-		if step*m >= max {
-			return step * m
-		}
-	}
-	return max
-}
-func drawPanel(d *svgDoc, t theme, p chartPanel, x, y, w, h float64) {
-	d.rect(x, y, w, h, 12, t.panel, t.border)
-	d.text(x+16, y+27, 17, t.ink, "start", "700", p.title, false)
-	d.text(x+16, y+47, 12, t.muted, "start", "400", p.sub, false)
-	rows := append([]chartRow(nil), p.rows...)
-	sort.SliceStable(rows, func(i, j int) bool {
-		a, b := rows[i], rows[j]
-		if a.status != "" || b.status != "" {
-			return a.status == "" && b.status != ""
-		}
-		return a.value < b.value
-	})
-	max := 0.0
-	for _, r := range rows {
-		if r.status == "" {
-			max = math.Max(max, r.value)
-		}
-	}
-	scale := niceScale(max)
-	x0, x1 := x+166, x+w-104
-	plotW := x1 - x0
-	for i, r := range rows {
-		ry := y + 66 + 25*float64(i)
-		weight := "400"
-		if r.v.ID == "nex" || r.v.ID == "nex-unchecked" {
-			weight = "700"
-		}
-		label := r.v.Label
-		if r.v.ID == "nex" {
-			label = "NEX (checked)"
-		}
-		if r.v.ID == "nex-unchecked" {
-			label = "NEX (wrapping)"
-		}
-		d.text(x+16, ry+12, 12, t.ink, "start", weight, label, false)
-		d.rect(x0, ry, plotW, 14, 4, t.track, "none")
-		if r.status != "" {
-			d.text(x1+8, ry+12, 10, t.muted, "start", "400", r.status, false)
-			continue
-		}
-		d.rect(x0, ry, plotW*r.value/scale, 14, 4, t.color(r.v), "none")
-		d.text(x+w-16, ry+12, 12, t.ink, "end", weight, p.format(r.value)+" "+p.unit, true)
-	}
-	axisY := y + 66 + 25*float64(len(rows)) + 7
-	d.text(x0, axisY, 10, t.muted, "start", "400", "0", true)
-	d.text(x1, axisY, 10, t.muted, "end", "400", p.format(scale)+" "+p.unit, true)
 }
 
-// One report combines runtime, compilation and executable-size panels.
+func drawMatrixRow(d *svgDoc, t theme, p chartPanel, variants []*variant, y, left, colW, rowH float64, alternate bool) {
+	if alternate {
+		d.rect(16, y, d.w-32, rowH, 0, t.stripe, "none")
+	}
+	d.rect(16, y+rowH-0.5, d.w-32, 0.5, 0, t.border, "none")
+	d.text(26, y+25, 14, t.ink, "start", "600", p.title, false)
+	byID := map[string]chartRow{}
+	max, min := 0.0, math.Inf(1)
+	for _, r := range p.rows {
+		byID[r.v.ID] = r
+		if r.status == "" {
+			max = math.Max(max, r.value)
+			min = math.Min(min, r.value)
+		}
+	}
+	for i, v := range variants {
+		x := left + float64(i)*colW
+		if v.ID == "nex" || v.ID == "nex-unchecked" {
+			d.rect(x, y, colW, rowH, 0, t.highlight, "none")
+		}
+		r, exists := byID[v.ID]
+		cx := x + colW/2
+		if !exists || r.status != "" {
+			label := "—"
+			if exists && r.status != "not measured" {
+				label = r.status
+			}
+			d.text(cx, y+25, 12, t.muted, "middle", "400", label, false)
+			continue
+		}
+		color := t.ink
+		weight := "400"
+		if v.ID == "nex" || v.ID == "nex-unchecked" {
+			weight = "700"
+		}
+		if r.value == min {
+			color = t.best
+			weight = "700"
+		}
+		d.text(cx, y+22, 13.5, color, "middle", weight, p.format(r.value)+" "+p.unit, true)
+		bw := colW - 20
+		d.rect(x+10, y+31, bw, 4, 2, t.track, "none")
+		if max > 0 {
+			d.rect(x+10, y+31, bw*r.value/max, 4, 2, t.color(v), "none")
+		}
+	}
+}
+
 func reportChart(rep *report, t theme) string {
-	const pad = 20.0
-	const gap = 16.0
-	const runtimeTop = 136.0
-	d := &svgDoc{w: 1000}
+	const left = 162.0
+	const colW = 101.0
+	const rowH = 43.0
+	const headY = 108.0
+	const runtimeY = 174.0
+	d := &svgDoc{w: left + float64(len(rep.Variants))*colW + 16}
 	var runtime []chartPanel
 	for _, br := range rep.Benchmarks {
 		runtime = append(runtime, runtimePanel(rep, br))
@@ -182,43 +198,42 @@ func reportChart(rep *report, t theme) string {
 	for _, p := range append(append([]chartPanel(nil), runtime...), builds...) {
 		desc = append(desc, panelAlt(p))
 	}
-	height := func(p []chartPanel) float64 {
-		max := 0
-		for _, v := range p {
-			if len(v.rows) > max {
-				max = len(v.rows)
-			}
+	buildY := runtimeY + float64(len(runtime))*rowH + 42
+	d.h = buildY + float64(len(builds))*rowH + 72
+	d.begin(t, "NEX performance matrix", strings.Join(desc, " "))
+	d.text(26, 38, 28, t.ink, "start", "700", "NEX", false)
+	d.text(91, 38, 23, t.muted, "start", "400", "/ Benchmarks", false)
+	d.text(d.w-26, 32, 12, t.muted, "end", "400", rep.Date, true)
+	d.text(26, 64, 13, t.muted, "start", "400", fmt.Sprintf("%d workloads · median of %d runs · absolute measurements", len(runtime), rep.Runs), false)
+	d.rect(26, 78, d.w-52, 1, 0, t.border, "none")
+	d.text(26, headY+8, 12, t.muted, "start", "600", "WORKLOAD", false)
+	for i, v := range rep.Variants {
+		x := left + float64(i)*colW
+		cx := x + colW/2
+		label, sub := columnLabel(v)
+		accent := t.ink
+		if v.ID == "nex" || v.ID == "nex-unchecked" {
+			accent = t.color(v)
+			d.rect(x, headY-16, colW, 44, 0, t.highlight, "none")
+			d.rect(x, headY-16, colW, 2, 0, accent, "none")
 		}
-		return 98 + 25*float64(max)
+		d.text(cx, headY+2, 14, accent, "middle", "700", label, false)
+		d.text(cx, headY+19, 11, t.muted, "middle", "400", sub, false)
 	}
-	runtimeH := height(runtime)
-	runtimeRows := (len(runtime) + 1) / 2
-	buildHeading := runtimeTop + float64(runtimeRows)*(runtimeH+gap) + 14
-	buildTop := buildHeading + 38
-	buildH := height(builds)
-	d.h = buildTop + buildH + 64
-	d.begin(t, "NEX benchmark report", strings.Join(desc, " "))
-	d.text(24, 33, 13, t.colors["nex"], "start", "700", "NEX / PERFORMANCE", true)
-	d.text(24, 63, 26, t.ink, "start", "700", "Benchmark report", false)
-	d.text(24, 85, 13, t.muted, "start", "400", fmt.Sprintf("%d workloads · %d timed runs · lower is better", len(runtime), rep.Runs), false)
-	d.text(d.w-24, 33, 12, t.muted, "end", "500", rep.Date, true)
-	d.text(24, 118, 16, t.ink, "start", "700", "Runtime · milliseconds", false)
-	d.text(d.w-24, 118, 12, t.muted, "end", "400", "Median wall-clock time · independent scales", false)
-	w := (d.w - 2*pad - gap) / 2
+	d.text(26, runtimeY-12, 13, t.ink, "start", "700", "Runtime", false)
+	d.text(d.w-26, runtimeY-12, 11, t.muted, "end", "400", "Milliseconds · lower is better", false)
 	for i, p := range runtime {
-		panelW := w
-		if i == len(runtime)-1 && i%2 == 0 {
-			panelW = d.w - 2*pad
-		}
-		drawPanel(d, t, p, pad+float64(i%2)*(w+gap), runtimeTop+float64(i/2)*(runtimeH+gap), panelW, runtimeH)
+		drawMatrixRow(d, t, p, rep.Variants, runtimeY+float64(i)*rowH, left, colW, rowH, i%2 == 0)
 	}
-	d.text(24, buildHeading, 16, t.ink, "start", "700", "Compilation & executable size", false)
-	d.text(d.w-24, buildHeading, 12, t.muted, "end", "400", "Median across measured native workloads", false)
+	d.text(26, buildY-12, 13, t.ink, "start", "700", "Build & size", false)
+	d.text(d.w-26, buildY-12, 11, t.muted, "end", "400", "Median across measured native workloads", false)
 	for i, p := range builds {
-		drawPanel(d, t, p, pad+float64(i)*(w+gap), buildTop, w, buildH)
+		drawMatrixRow(d, t, p, rep.Variants, buildY+float64(i)*rowH, left, colW, rowH, i%2 == 0)
 	}
-	d.text(24, d.h-32, 12, t.muted, "start", "400", rep.Host.CPU, false)
-	d.text(24, d.h-14, 11, t.muted, "start", "400", fmt.Sprintf("%s · %s · %d logical CPUs · runtime includes process startup", shortOS(rep.Host.OS), rep.Host.Arch, rep.Host.LogicalCPUs), false)
+	d.text(26, d.h-45, 11, t.best, "start", "600", "Green: lowest measured value in row", false)
+	d.text(d.w-26, d.h-45, 11, t.muted, "end", "400", "Bars: linear scale within each row · — not measured / not applicable", false)
+	d.text(26, d.h-23, 11, t.muted, "start", "400", rep.Host.CPU, false)
+	d.text(d.w-26, d.h-23, 11, t.muted, "end", "400", fmt.Sprintf("%s · %s · process startup included", shortOS(rep.Host.OS), rep.Host.Arch), false)
 	return d.end()
 }
 func shortOS(s string) string {
@@ -232,7 +247,7 @@ func shortOS(s string) string {
 
 // Both theme variants are the same unified report, with distinct filenames
 // from the previous assets to avoid GitHub serving cached older artwork.
-const reportAsset = "nex-benchmark-report"
+const reportAsset = "nex-performance-matrix"
 
 func writeCharts(rep *report, dir string) error {
 	for _, t := range themes {

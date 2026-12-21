@@ -175,8 +175,8 @@ NEX is compared against C (Clang and GCC), Rust, Go and JavaScript with equivale
 
 <!-- BENCHMARKS:START -->
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="benchmarks/results/nex-benchmark-report-dark.svg">
-  <img alt="NEX benchmark results: runtime and compilation time in milliseconds, executable size in KiB. Full accessible tables and measurements are linked below." src="benchmarks/results/nex-benchmark-report-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="benchmarks/results/nex-performance-matrix-dark.svg">
+  <img alt="NEX benchmark results: runtime and compilation time in milliseconds, executable size in KiB. Full accessible tables and measurements are linked below." src="benchmarks/results/nex-performance-matrix-light.svg" width="100%">
 </picture>
 
 **Test environment:** AMD Ryzen 7 5700X 8-Core Processor, Microsoft Windows [Version 10.0.26300.9818] (amd64, 16 logical CPUs), 2026-12-20. Median of 10 runs. Each workload has an independent zero-based scale. Runtime includes process startup. Checked arithmetic traps on overflow; wrapping opts out of overflow checks for addition, subtraction, multiplication and negation (division and shift checks remain).
