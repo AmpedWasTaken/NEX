@@ -13,7 +13,11 @@ go run ./benchmarks/runner -only fib,gcd -readme=false
 go run ./benchmarks/runner -charts      # redraw charts and README from results/latest.json
 ```
 
-The runner builds `nex` from the repository, finds the other toolchains on `PATH` (clang via `NEX_CLANG` or the usual LLVM locations), and skips any that are missing. It writes `results/latest.json`, `results/latest.md` and the charts (`results/summary-{light,dark}.svg`, `results/benchmarks-{light,dark}.svg`, generated from the same data) and replaces the benchmark section of the main README unless `-readme=false` or `-only` is given. It exits with an error if any program fails to build, crashes, or prints a different result.
+The runner builds `nex` from the repository, finds the other toolchains on `PATH` (clang via `NEX_CLANG` or the usual LLVM locations), and skips any that are missing. It writes `results/latest.json`, `results/latest.md` and the charts (`results/summary-{light,dark}.svg`, `results/benchmarks-{light,dark}.svg`, generated from the same data) and replaces the benchmark section of the main README unless `-readme=false` or `-only` is given. A filtered run writes to `results/partial/` instead, preserving the complete published results. It exits with an error if any program fails to build, crashes, or prints a different result.
+
+## SVG dashboards
+
+The runtime dashboard has one card per workload, with independently scaled, zero-based bars, exact times and explicit missing results. The build dashboard shows median compilation time and binary size across measured workloads. The blue NEX and orange NEX wrapping variants match the project branding; language colors are consistent across themes. All charts are generated deterministically from the JSON report and require no external fonts or assets.
 
 ## The benchmarks
 
@@ -47,7 +51,7 @@ In `printnum` every program buffers its output as a performance-aware programmer
 - Then `-runs` rounds; each round runs every program once, starting at a different program each round so that none always runs first.
 - Reported: median wall-clock time of the process, including start-up (about 1–2 ms for native programs, ~30–40 ms for Node.js). Each benchmark runs for at least ~100 milliseconds, so start-up is a small part of it.
 - Output goes to a pipe read by the runner, as when a program's output is redirected.
-- Ratios are relative to the **fastest** program on that benchmark. The summary row is the geometric mean of those ratios.
+- All execution times are reported in absolute milliseconds. The detailed table includes the median, minimum, P95 (nearest rank) and standard deviation in milliseconds. Each workload uses its own zero-based chart scale; there is no cross-workload speed ranking.
 - Build time is the wall-clock time of one build command, including the compiler's own start-up and linking; the Go build cache is pre-filled with the standard library so that only the benchmark is compiled. NEX compiles its C runtime once and caches the object file, like a standard library.
 
 ## Caveats
@@ -56,4 +60,4 @@ In `printnum` every program buffers its output as a performance-aware programmer
 - NEX and C (clang) share the LLVM backend, so differences between them come from the shape of the IR each front end produces and from NEX's checks. That shape can matter in either direction: on `mandelbrot` clang's SLP vectorizer packs two C variables into one SIMD register, which makes the C program about twice as slow (`-fno-slp-vectorize` removes the difference); NEX's IR does not trigger this. That is luck, not a NEX optimization.
 - gcc sometimes wins by large margins on specific patterns (for example, it partially unrolls the recursion in `fib`).
 - `printnum` measures each language's standard way of formatting and writing integers. NEX's runtime has a specialized integer formatter and writes its buffer straight to the file descriptor; Rust's `writeln!` and Go's `bufio` are general-purpose. C's result here reflects the Windows C runtime (UCRT), whose `printf` is slow; with glibc on Linux, expect C to be much closer.
-- Results come from one machine. Expect different ratios on other CPUs and operating systems; run the suite yourself.
+- Results come from one machine. Expect different execution times on other CPUs and operating systems; run the suite yourself.

@@ -1,252 +1,379 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="980" height="880" viewBox="0 0 980 880" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
-<title id="t">Benchmarks: time of each program relative to the fastest, per benchmark</title>
-<desc id="d">Small multiples of horizontal bar charts, lower is better. collatz (fastest 337 ms): NEX 1.77×, NEX (unchecked) 1.14×, C (clang) 1.14×, C (clang, checked) 1.77×, C (gcc) 1.00×, Rust 1.14×, Rust (checked) 1.76×, Go 1.71×, JavaScript (Node.js) 21×. fib (fastest 166 ms): NEX 2.63×, NEX (unchecked) 1.73×, C (clang) 1.73×, C (clang, checked) 2.92×, C (gcc) 1.00×, Rust 1.73×, Rust (checked) 2.64×, Go 3.11×, JavaScript (Node.js) 6.56×. gcd (fastest 193 ms): NEX 1.02×, NEX (unchecked) 1.02×, C (clang) 1.02×, C (clang, checked) 1.02×, C (gcc) 1.00×, Rust 1.02×, Rust (checked) 1.03×, Go 1.03×, JavaScript (Node.js) 1.47×. leibniz (fastest 510 ms): NEX 1.00×, NEX (unchecked) 1.00×, C (clang) 1.00×, C (clang, checked) 1.00×, C (gcc) 1.00×, Rust 1.00×, Rust (checked) 1.00×, Go 1.01×, JavaScript (Node.js) 1.22×. mandelbrot (fastest 515 ms): NEX 1.01×, NEX (unchecked) 1.00×, C (clang) 1.97×, C (clang, checked) 1.97×, C (gcc) 1.00×, Rust 1.00×, Rust (checked) 1.02×, Go 1.01×, JavaScript (Node.js) 1.11×. modhash (fastest 1012 ms): NEX 1.06×, NEX (unchecked) 1.06×, C (clang) 1.05×, C (clang, checked) 1.06×, C (gcc) 1.00×, Rust 1.03×, Rust (checked) 1.03×, Go 1.17×, JavaScript (Node.js) 4.95×. primes (fastest 162 ms): NEX 1.00×, NEX (unchecked) 1.00×, C (clang) 1.01×, C (clang, checked) 1.00×, C (gcc) 1.00×, Rust 1.01×, Rust (checked) 1.00×, Go 1.04×, JavaScript (Node.js) 1.34×. printnum (fastest 49.1 ms): NEX 1.03×, NEX (unchecked) 1.00×, C (clang) 8.65×, C (clang, checked) 8.65×, C (gcc) 8.32×, Rust 3.11×, Rust (checked) 3.24×, Go 3.11×, JavaScript (Node.js) 7.76×. xorshift (fastest 914 ms): NEX 1.00×, NEX (unchecked) 1.00×, C (clang) 1.00×, C (clang, checked) 1.00×, C (gcc) 1.00×, Rust 1.00×, Rust (checked) 1.00×, Go 1.03×.</desc>
-<rect x="0.5" y="0.5" width="979" height="879" rx="10" fill="#ffffff" stroke="#d1d9e0"/>
-<text x="24.0" y="38.0" font-size="17.0" fill="#1f2328" text-anchor="start" font-weight="600">Per benchmark: time relative to the fastest program</text>
-<text x="24.0" y="60.0" font-size="13.0" fill="#59636e" text-anchor="start" font-weight="400">1× = the fastest program on that benchmark · lower is better · bars past 3× are cut and labeled</text>
-<rect x="24.0" y="76.0" width="12" height="12" rx="3" fill="#257de0"/>
-<text x="42.0" y="86.0" font-size="12.5" fill="#59636e" text-anchor="start" font-weight="400">NEX (default: overflow-checked)</text>
-<rect x="263.1" y="76.0" width="12" height="12" rx="3" fill="#f47230"/>
-<text x="281.1" y="86.0" font-size="12.5" fill="#59636e" text-anchor="start" font-weight="400">NEX (unchecked: --overflow wrap)</text>
-<rect x="512.9" y="76.0" width="12" height="12" rx="3" fill="#b4bcc6"/>
-<text x="530.9" y="86.0" font-size="12.5" fill="#59636e" text-anchor="start" font-weight="400">Other languages</text>
-<text x="174.0" y="118.0" font-size="14.0" fill="#1f2328" text-anchor="start" font-weight="600">collatz</text>
-<text x="174.0" y="135.0" font-size="11.5" fill="#59636e" text-anchor="start" font-weight="400">fastest: C (gcc), 337 ms</text>
-<line x1="174.0" y1="140.0" x2="174.0" y2="303.0" stroke="#c8d1da" stroke-width="1.0"/>
-<text x="174.0" y="317.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">0×</text>
-<line x1="241.1" y1="140.0" x2="241.1" y2="303.0" stroke="#eaeef2" stroke-width="1.0"/>
-<text x="241.1" y="317.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">1×</text>
-<line x1="308.2" y1="140.0" x2="308.2" y2="303.0" stroke="#eaeef2" stroke-width="1.0"/>
-<text x="308.2" y="317.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">2×</text>
-<line x1="375.3" y1="140.0" x2="375.3" y2="303.0" stroke="#eaeef2" stroke-width="1.0"/>
-<text x="375.3" y="317.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">3×</text>
-<text x="160.0" y="153.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="600">NEX</text>
-<path d="M174.0 144.0h114.8a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-114.8z" fill="#257de0"/>
-<text x="297.8" y="153.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.77×</text>
-<text x="160.0" y="171.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="600">NEX (unchecked)</text>
-<path d="M174.0 162.0h72.5a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-72.5z" fill="#f47230"/>
-<text x="255.5" y="171.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.14×</text>
-<text x="160.0" y="189.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">C (clang)</text>
-<path d="M174.0 180.0h72.4a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-72.4z" fill="#b4bcc6"/>
-<text x="160.0" y="207.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">C (clang, checked)</text>
-<path d="M174.0 198.0h114.8a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-114.8z" fill="#b4bcc6"/>
-<text x="160.0" y="225.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">C (gcc)</text>
-<path d="M174.0 216.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#b4bcc6"/>
-<text x="160.0" y="243.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">Rust</text>
-<path d="M174.0 234.0h72.7a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-72.7z" fill="#b4bcc6"/>
-<text x="160.0" y="261.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">Rust (checked)</text>
-<path d="M174.0 252.0h114.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-114.1z" fill="#b4bcc6"/>
-<text x="160.0" y="279.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">Go</text>
-<path d="M174.0 270.0h111.0a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-111.0z" fill="#b4bcc6"/>
-<text x="160.0" y="297.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">JavaScript (Node.js)</text>
-<path d="M174.0 288.0h197.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-197.3z" fill="#b4bcc6"/>
-<path d="M361.3 287.0l4 13.0M366.3 287.0l4 13.0" stroke="#ffffff" stroke-width="2"/>
-<text x="380.3" y="297.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="400">21×</text>
-<text x="443.3" y="118.0" font-size="14.0" fill="#1f2328" text-anchor="start" font-weight="600">fib</text>
-<text x="443.3" y="135.0" font-size="11.5" fill="#59636e" text-anchor="start" font-weight="400">fastest: C (gcc), 166 ms</text>
-<line x1="443.3" y1="140.0" x2="443.3" y2="303.0" stroke="#c8d1da" stroke-width="1.0"/>
-<text x="443.3" y="317.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">0×</text>
-<line x1="510.4" y1="140.0" x2="510.4" y2="303.0" stroke="#eaeef2" stroke-width="1.0"/>
-<text x="510.4" y="317.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">1×</text>
-<line x1="577.6" y1="140.0" x2="577.6" y2="303.0" stroke="#eaeef2" stroke-width="1.0"/>
-<text x="577.6" y="317.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">2×</text>
-<line x1="644.7" y1="140.0" x2="644.7" y2="303.0" stroke="#eaeef2" stroke-width="1.0"/>
-<text x="644.7" y="317.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">3×</text>
-<path d="M443.3 144.0h172.6a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-172.6z" fill="#257de0"/>
-<text x="624.9" y="153.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">2.63×</text>
-<path d="M443.3 162.0h112.4a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-112.4z" fill="#f47230"/>
-<text x="564.7" y="171.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.73×</text>
-<path d="M443.3 180.0h112.0a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-112.0z" fill="#b4bcc6"/>
-<path d="M443.3 198.0h191.8a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-191.8z" fill="#b4bcc6"/>
-<path d="M443.3 216.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#b4bcc6"/>
-<path d="M443.3 234.0h112.4a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-112.4z" fill="#b4bcc6"/>
-<path d="M443.3 252.0h172.9a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-172.9z" fill="#b4bcc6"/>
-<path d="M443.3 270.0h197.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-197.3z" fill="#b4bcc6"/>
-<path d="M630.7 269.0l4 13.0M635.7 269.0l4 13.0" stroke="#ffffff" stroke-width="2"/>
-<text x="649.7" y="279.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="400">3.11×</text>
-<path d="M443.3 288.0h197.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-197.3z" fill="#b4bcc6"/>
-<path d="M630.7 287.0l4 13.0M635.7 287.0l4 13.0" stroke="#ffffff" stroke-width="2"/>
-<text x="649.7" y="297.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="400">6.56×</text>
-<text x="712.7" y="118.0" font-size="14.0" fill="#1f2328" text-anchor="start" font-weight="600">gcd</text>
-<text x="712.7" y="135.0" font-size="11.5" fill="#59636e" text-anchor="start" font-weight="400">fastest: C (gcc), 193 ms</text>
-<line x1="712.7" y1="140.0" x2="712.7" y2="303.0" stroke="#c8d1da" stroke-width="1.0"/>
-<text x="712.7" y="317.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">0×</text>
-<line x1="779.8" y1="140.0" x2="779.8" y2="303.0" stroke="#eaeef2" stroke-width="1.0"/>
-<text x="779.8" y="317.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">1×</text>
-<line x1="846.9" y1="140.0" x2="846.9" y2="303.0" stroke="#eaeef2" stroke-width="1.0"/>
-<text x="846.9" y="317.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">2×</text>
-<line x1="914.0" y1="140.0" x2="914.0" y2="303.0" stroke="#eaeef2" stroke-width="1.0"/>
-<text x="914.0" y="317.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">3×</text>
-<path d="M712.7 144.0h64.2a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-64.2z" fill="#257de0"/>
-<text x="785.9" y="153.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.02×</text>
-<path d="M712.7 162.0h64.2a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-64.2z" fill="#f47230"/>
-<text x="785.9" y="171.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.02×</text>
-<path d="M712.7 180.0h64.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-64.3z" fill="#b4bcc6"/>
-<path d="M712.7 198.0h64.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-64.3z" fill="#b4bcc6"/>
-<path d="M712.7 216.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#b4bcc6"/>
-<path d="M712.7 234.0h64.4a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-64.4z" fill="#b4bcc6"/>
-<path d="M712.7 252.0h64.8a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-64.8z" fill="#b4bcc6"/>
-<path d="M712.7 270.0h65.4a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-65.4z" fill="#b4bcc6"/>
-<path d="M712.7 288.0h94.5a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-94.5z" fill="#b4bcc6"/>
-<text x="174.0" y="368.0" font-size="14.0" fill="#1f2328" text-anchor="start" font-weight="600">leibniz</text>
-<text x="174.0" y="385.0" font-size="11.5" fill="#59636e" text-anchor="start" font-weight="400">fastest: NEX, 510 ms</text>
-<line x1="174.0" y1="390.0" x2="174.0" y2="553.0" stroke="#c8d1da" stroke-width="1.0"/>
-<text x="174.0" y="567.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">0×</text>
-<line x1="241.1" y1="390.0" x2="241.1" y2="553.0" stroke="#eaeef2" stroke-width="1.0"/>
-<text x="241.1" y="567.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">1×</text>
-<line x1="308.2" y1="390.0" x2="308.2" y2="553.0" stroke="#eaeef2" stroke-width="1.0"/>
-<text x="308.2" y="567.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">2×</text>
-<line x1="375.3" y1="390.0" x2="375.3" y2="553.0" stroke="#eaeef2" stroke-width="1.0"/>
-<text x="375.3" y="567.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">3×</text>
-<text x="160.0" y="403.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="600">NEX</text>
-<path d="M174.0 394.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#257de0"/>
-<text x="246.1" y="403.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.00×</text>
-<text x="160.0" y="421.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="600">NEX (unchecked)</text>
-<path d="M174.0 412.0h63.2a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.2z" fill="#f47230"/>
-<text x="246.2" y="421.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.00×</text>
-<text x="160.0" y="439.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">C (clang)</text>
-<path d="M174.0 430.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#b4bcc6"/>
-<text x="160.0" y="457.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">C (clang, checked)</text>
-<path d="M174.0 448.0h63.2a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.2z" fill="#b4bcc6"/>
-<text x="160.0" y="475.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">C (gcc)</text>
-<path d="M174.0 466.0h63.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.3z" fill="#b4bcc6"/>
-<text x="160.0" y="493.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">Rust</text>
-<path d="M174.0 484.0h63.2a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.2z" fill="#b4bcc6"/>
-<text x="160.0" y="511.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">Rust (checked)</text>
-<path d="M174.0 502.0h63.2a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.2z" fill="#b4bcc6"/>
-<text x="160.0" y="529.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">Go</text>
-<path d="M174.0 520.0h63.8a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.8z" fill="#b4bcc6"/>
-<text x="160.0" y="547.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">JavaScript (Node.js)</text>
-<path d="M174.0 538.0h77.7a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-77.7z" fill="#b4bcc6"/>
-<text x="443.3" y="368.0" font-size="14.0" fill="#1f2328" text-anchor="start" font-weight="600">mandelbrot</text>
-<text x="443.3" y="385.0" font-size="11.5" fill="#59636e" text-anchor="start" font-weight="400">fastest: Rust, 515 ms</text>
-<line x1="443.3" y1="390.0" x2="443.3" y2="553.0" stroke="#c8d1da" stroke-width="1.0"/>
-<text x="443.3" y="567.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">0×</text>
-<line x1="510.4" y1="390.0" x2="510.4" y2="553.0" stroke="#eaeef2" stroke-width="1.0"/>
-<text x="510.4" y="567.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">1×</text>
-<line x1="577.6" y1="390.0" x2="577.6" y2="553.0" stroke="#eaeef2" stroke-width="1.0"/>
-<text x="577.6" y="567.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">2×</text>
-<line x1="644.7" y1="390.0" x2="644.7" y2="553.0" stroke="#eaeef2" stroke-width="1.0"/>
-<text x="644.7" y="567.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">3×</text>
-<path d="M443.3 394.0h63.8a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.8z" fill="#257de0"/>
-<text x="516.2" y="403.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.01×</text>
-<path d="M443.3 412.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#f47230"/>
-<text x="515.5" y="421.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.00×</text>
-<path d="M443.3 430.0h127.9a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-127.9z" fill="#b4bcc6"/>
-<path d="M443.3 448.0h128.0a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-128.0z" fill="#b4bcc6"/>
-<path d="M443.3 466.0h63.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.3z" fill="#b4bcc6"/>
-<path d="M443.3 484.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#b4bcc6"/>
-<path d="M443.3 502.0h64.4a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-64.4z" fill="#b4bcc6"/>
-<path d="M443.3 520.0h63.7a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.7z" fill="#b4bcc6"/>
-<path d="M443.3 538.0h70.8a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-70.8z" fill="#b4bcc6"/>
-<text x="712.7" y="368.0" font-size="14.0" fill="#1f2328" text-anchor="start" font-weight="600">modhash</text>
-<text x="712.7" y="385.0" font-size="11.5" fill="#59636e" text-anchor="start" font-weight="400">fastest: C (gcc), 1012 ms</text>
-<line x1="712.7" y1="390.0" x2="712.7" y2="553.0" stroke="#c8d1da" stroke-width="1.0"/>
-<text x="712.7" y="567.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">0×</text>
-<line x1="779.8" y1="390.0" x2="779.8" y2="553.0" stroke="#eaeef2" stroke-width="1.0"/>
-<text x="779.8" y="567.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">1×</text>
-<line x1="846.9" y1="390.0" x2="846.9" y2="553.0" stroke="#eaeef2" stroke-width="1.0"/>
-<text x="846.9" y="567.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">2×</text>
-<line x1="914.0" y1="390.0" x2="914.0" y2="553.0" stroke="#eaeef2" stroke-width="1.0"/>
-<text x="914.0" y="567.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">3×</text>
-<path d="M712.7 394.0h66.8a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-66.8z" fill="#257de0"/>
-<text x="788.5" y="403.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.06×</text>
-<path d="M712.7 412.0h66.8a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-66.8z" fill="#f47230"/>
-<text x="788.5" y="421.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.06×</text>
-<path d="M712.7 430.0h66.8a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-66.8z" fill="#b4bcc6"/>
-<path d="M712.7 448.0h66.8a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-66.8z" fill="#b4bcc6"/>
-<path d="M712.7 466.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#b4bcc6"/>
-<path d="M712.7 484.0h65.0a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-65.0z" fill="#b4bcc6"/>
-<path d="M712.7 502.0h65.0a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-65.0z" fill="#b4bcc6"/>
-<path d="M712.7 520.0h74.6a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-74.6z" fill="#b4bcc6"/>
-<path d="M712.7 538.0h197.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-197.3z" fill="#b4bcc6"/>
-<path d="M900.0 537.0l4 13.0M905.0 537.0l4 13.0" stroke="#ffffff" stroke-width="2"/>
-<text x="919.0" y="547.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="400">4.95×</text>
-<text x="174.0" y="618.0" font-size="14.0" fill="#1f2328" text-anchor="start" font-weight="600">primes</text>
-<text x="174.0" y="635.0" font-size="11.5" fill="#59636e" text-anchor="start" font-weight="400">fastest: C (clang, checked), 162 ms</text>
-<line x1="174.0" y1="640.0" x2="174.0" y2="803.0" stroke="#c8d1da" stroke-width="1.0"/>
-<text x="174.0" y="817.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">0×</text>
-<line x1="241.1" y1="640.0" x2="241.1" y2="803.0" stroke="#eaeef2" stroke-width="1.0"/>
-<text x="241.1" y="817.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">1×</text>
-<line x1="308.2" y1="640.0" x2="308.2" y2="803.0" stroke="#eaeef2" stroke-width="1.0"/>
-<text x="308.2" y="817.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">2×</text>
-<line x1="375.3" y1="640.0" x2="375.3" y2="803.0" stroke="#eaeef2" stroke-width="1.0"/>
-<text x="375.3" y="817.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">3×</text>
-<text x="160.0" y="653.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="600">NEX</text>
-<path d="M174.0 644.0h63.2a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.2z" fill="#257de0"/>
-<text x="246.2" y="653.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.00×</text>
-<text x="160.0" y="671.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="600">NEX (unchecked)</text>
-<path d="M174.0 662.0h63.2a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.2z" fill="#f47230"/>
-<text x="246.2" y="671.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.00×</text>
-<text x="160.0" y="689.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">C (clang)</text>
-<path d="M174.0 680.0h63.6a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.6z" fill="#b4bcc6"/>
-<text x="160.0" y="707.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">C (clang, checked)</text>
-<path d="M174.0 698.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#b4bcc6"/>
-<text x="160.0" y="725.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">C (gcc)</text>
-<path d="M174.0 716.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#b4bcc6"/>
-<text x="160.0" y="743.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">Rust</text>
-<path d="M174.0 734.0h63.5a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.5z" fill="#b4bcc6"/>
-<text x="160.0" y="761.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">Rust (checked)</text>
-<path d="M174.0 752.0h63.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.3z" fill="#b4bcc6"/>
-<text x="160.0" y="779.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">Go</text>
-<path d="M174.0 770.0h65.5a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-65.5z" fill="#b4bcc6"/>
-<text x="160.0" y="797.5" font-size="12.0" fill="#1f2328" text-anchor="end" font-weight="400">JavaScript (Node.js)</text>
-<path d="M174.0 788.0h85.7a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-85.7z" fill="#b4bcc6"/>
-<text x="443.3" y="618.0" font-size="14.0" fill="#1f2328" text-anchor="start" font-weight="600">printnum</text>
-<text x="443.3" y="635.0" font-size="11.5" fill="#59636e" text-anchor="start" font-weight="400">fastest: NEX (unchecked), 49.1 ms</text>
-<line x1="443.3" y1="640.0" x2="443.3" y2="803.0" stroke="#c8d1da" stroke-width="1.0"/>
-<text x="443.3" y="817.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">0×</text>
-<line x1="510.4" y1="640.0" x2="510.4" y2="803.0" stroke="#eaeef2" stroke-width="1.0"/>
-<text x="510.4" y="817.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">1×</text>
-<line x1="577.6" y1="640.0" x2="577.6" y2="803.0" stroke="#eaeef2" stroke-width="1.0"/>
-<text x="577.6" y="817.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">2×</text>
-<line x1="644.7" y1="640.0" x2="644.7" y2="803.0" stroke="#eaeef2" stroke-width="1.0"/>
-<text x="644.7" y="817.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">3×</text>
-<path d="M443.3 644.0h65.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-65.3z" fill="#257de0"/>
-<text x="517.6" y="653.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.03×</text>
-<path d="M443.3 662.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#f47230"/>
-<text x="515.4" y="671.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.00×</text>
-<path d="M443.3 680.0h197.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-197.3z" fill="#b4bcc6"/>
-<path d="M630.7 679.0l4 13.0M635.7 679.0l4 13.0" stroke="#ffffff" stroke-width="2"/>
-<text x="649.7" y="689.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="400">8.65×</text>
-<path d="M443.3 698.0h197.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-197.3z" fill="#b4bcc6"/>
-<path d="M630.7 697.0l4 13.0M635.7 697.0l4 13.0" stroke="#ffffff" stroke-width="2"/>
-<text x="649.7" y="707.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="400">8.65×</text>
-<path d="M443.3 716.0h197.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-197.3z" fill="#b4bcc6"/>
-<path d="M630.7 715.0l4 13.0M635.7 715.0l4 13.0" stroke="#ffffff" stroke-width="2"/>
-<text x="649.7" y="725.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="400">8.32×</text>
-<path d="M443.3 734.0h197.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-197.3z" fill="#b4bcc6"/>
-<path d="M630.7 733.0l4 13.0M635.7 733.0l4 13.0" stroke="#ffffff" stroke-width="2"/>
-<text x="649.7" y="743.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="400">3.11×</text>
-<path d="M443.3 752.0h197.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-197.3z" fill="#b4bcc6"/>
-<path d="M630.7 751.0l4 13.0M635.7 751.0l4 13.0" stroke="#ffffff" stroke-width="2"/>
-<text x="649.7" y="761.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="400">3.24×</text>
-<path d="M443.3 770.0h197.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-197.3z" fill="#b4bcc6"/>
-<path d="M630.7 769.0l4 13.0M635.7 769.0l4 13.0" stroke="#ffffff" stroke-width="2"/>
-<text x="649.7" y="779.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="400">3.11×</text>
-<path d="M443.3 788.0h197.3a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-197.3z" fill="#b4bcc6"/>
-<path d="M630.7 787.0l4 13.0M635.7 787.0l4 13.0" stroke="#ffffff" stroke-width="2"/>
-<text x="649.7" y="797.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="400">7.76×</text>
-<text x="712.7" y="618.0" font-size="14.0" fill="#1f2328" text-anchor="start" font-weight="600">xorshift</text>
-<text x="712.7" y="635.0" font-size="11.5" fill="#59636e" text-anchor="start" font-weight="400">fastest: C (clang, checked), 914 ms</text>
-<line x1="712.7" y1="640.0" x2="712.7" y2="803.0" stroke="#c8d1da" stroke-width="1.0"/>
-<text x="712.7" y="817.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">0×</text>
-<line x1="779.8" y1="640.0" x2="779.8" y2="803.0" stroke="#eaeef2" stroke-width="1.0"/>
-<text x="779.8" y="817.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">1×</text>
-<line x1="846.9" y1="640.0" x2="846.9" y2="803.0" stroke="#eaeef2" stroke-width="1.0"/>
-<text x="846.9" y="817.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">2×</text>
-<line x1="914.0" y1="640.0" x2="914.0" y2="803.0" stroke="#eaeef2" stroke-width="1.0"/>
-<text x="914.0" y="817.0" font-size="11.0" fill="#59636e" text-anchor="middle" font-weight="400">3×</text>
-<path d="M712.7 644.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#257de0"/>
-<text x="784.8" y="653.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.00×</text>
-<path d="M712.7 662.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#f47230"/>
-<text x="784.8" y="671.5" font-size="11.0" fill="#1f2328" text-anchor="start" font-weight="600">1.00×</text>
-<path d="M712.7 680.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#b4bcc6"/>
-<path d="M712.7 698.0h63.1a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z" fill="#b4bcc6"/>
-<path d="M712.7 716.0h63.2a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.2z" fill="#b4bcc6"/>
-<path d="M712.7 734.0h63.2a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.2z" fill="#b4bcc6"/>
-<path d="M712.7 752.0h63.2a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-63.2z" fill="#b4bcc6"/>
-<path d="M712.7 770.0h65.2a4.0 4.0 0 0 1 4.0 4.0v3.0a4.0 4.0 0 0 1 -4.0 4.0h-65.2z" fill="#b4bcc6"/>
-<text x="718.7" y="797.5" font-size="11.0" fill="#59636e" text-anchor="start" font-weight="400">—</text>
-<text x="24.0" y="862.0" font-size="11.5" fill="#59636e" text-anchor="start" font-weight="400">AMD Ryzen 7 5700X 8-Core Processor, Windows 10.0.26300.9818, 2026-12-20. Median of 10 runs. All numbers: the table below and benchmarks/results/latest.md.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1847" viewBox="0 0 1000 1847" role="img" aria-labelledby="title desc">
+<title id="title">Runtime by workload</title>
+<desc id="desc">collatz; NEX: 596.1 ms; NEX (unchecked): 383.9 ms; C (clang): 383.2 ms; C (clang, checked): 595.9 ms; C (gcc): 336.7 ms; Rust: 384.8 ms; Rust (checked): 592.4 ms; Go: 576.8 ms; JavaScript (Node.js): 6982.1 ms. fib; NEX: 438.1 ms; NEX (unchecked): 288.8 ms; C (clang): 287.9 ms; C (clang, checked): 485.8 ms; C (gcc): 166.5 ms; Rust: 288.8 ms; Rust (checked): 438.8 ms; Go: 518.0 ms; JavaScript (Node.js): 1092.6 ms. gcd; NEX: 196.0 ms; NEX (unchecked): 195.9 ms; C (clang): 196.2 ms; C (clang, checked): 196.2 ms; C (gcc): 192.8 ms; Rust: 196.6 ms; Rust (checked): 197.7 ms; Go: 199.5 ms; JavaScript (Node.js): 282.9 ms. leibniz; NEX: 510.2 ms; NEX (unchecked): 510.8 ms; C (clang): 510.4 ms; C (clang, checked): 510.5 ms; C (gcc): 511.3 ms; Rust: 511.2 ms; Rust (checked): 510.9 ms; Go: 515.3 ms; JavaScript (Node.js): 621.1 ms. mandelbrot; NEX: 520.6 ms; NEX (unchecked): 515.2 ms; C (clang): 1012.0 ms; C (clang, checked): 1013.1 ms; C (gcc): 516.6 ms; Rust: 515.0 ms; Rust (checked): 525.0 ms; Go: 519.6 ms; JavaScript (Node.js): 574.1 ms. modhash; NEX: 1067.6 ms; NEX (unchecked): 1067.6 ms; C (clang): 1067.3 ms; C (clang, checked): 1067.5 ms; C (gcc): 1011.8 ms; Rust: 1041.0 ms; Rust (checked): 1040.4 ms; Go: 1184.5 ms; JavaScript (Node.js): 5005.4 ms. primes; NEX: 162.7 ms; NEX (unchecked): 162.6 ms; C (clang): 163.6 ms; C (clang, checked): 162.4 ms; C (gcc): 162.4 ms; Rust: 163.3 ms; Rust (checked): 162.9 ms; Go: 168.2 ms; JavaScript (Node.js): 217.1 ms. printnum; NEX: 50.7 ms; NEX (unchecked): 49.1 ms; C (clang): 424.6 ms; C (clang, checked): 424.8 ms; C (gcc): 408.7 ms; Rust: 152.6 ms; Rust (checked): 158.9 ms; Go: 152.5 ms; JavaScript (Node.js): 380.8 ms. xorshift; NEX: 914.0 ms; NEX (unchecked): 914.3 ms; C (clang): 914.2 ms; C (clang, checked): 913.8 ms; C (gcc): 914.6 ms; Rust: 914.7 ms; Rust (checked): 914.7 ms; Go: 942.6 ms; JavaScript (Node.js): not measured.</desc>
+<rect x="0.5" y="0.5" width="999.0" height="1846.0" rx="15.0" fill="#f5f8fc" stroke="#dce4ef"/>
+<text x="24.0" y="35.0" font-size="13.0" fill="#257de0" text-anchor="start" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">NEX / PERFORMANCE</text>
+<text x="24.0" y="63.0" font-size="24.0" fill="#17243a" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Runtime by workload</text>
+<text x="24.0" y="85.0" font-size="13.0" fill="#52647b" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Independent zero-based scales · milliseconds · lower is better</text>
+<text x="976.0" y="36.0" font-size="12.0" fill="#52647b" text-anchor="end" font-weight="500" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">2026-12-20</text>
+<rect x="20.0" y="104.0" width="472.0" height="323.0" rx="12.0" fill="#ffffff" stroke="#dce4ef"/>
+<text x="36.0" y="131.0" font-size="17.0" fill="#17243a" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">collatz</text>
+<text x="36.0" y="151.0" font-size="12.0" fill="#52647b" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Median wall-clock time</text>
+<text x="36.0" y="182.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C (gcc)</text>
+<rect x="186.0" y="170.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="170.0" width="6.8" height="14.0" rx="4.0" fill="#6962b8" stroke="none"/>
+<text x="476.0" y="182.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">336.7 ms</text>
+<text x="36.0" y="207.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C (clang)</text>
+<rect x="186.0" y="195.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="195.0" width="7.7" height="14.0" rx="4.0" fill="#6962b8" stroke="none"/>
+<text x="476.0" y="207.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">383.2 ms</text>
+<text x="36.0" y="232.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">NEX (unchecked)</text>
+<rect x="186.0" y="220.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="220.0" width="7.8" height="14.0" rx="4.0" fill="#d65b22" stroke="none"/>
+<text x="476.0" y="232.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">383.9 ms</text>
+<text x="36.0" y="257.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Rust</text>
+<rect x="186.0" y="245.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="245.0" width="7.8" height="14.0" rx="4.0" fill="#ab563f" stroke="none"/>
+<text x="476.0" y="257.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">384.8 ms</text>
+<text x="36.0" y="282.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Go</text>
+<rect x="186.0" y="270.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="270.0" width="11.7" height="14.0" rx="4.0" fill="#087d9a" stroke="none"/>
+<text x="476.0" y="282.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">576.8 ms</text>
+<text x="36.0" y="307.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Rust (checked)</text>
+<rect x="186.0" y="295.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="295.0" width="12.0" height="14.0" rx="4.0" fill="#ab563f" stroke="none"/>
+<text x="476.0" y="307.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">592.4 ms</text>
+<text x="36.0" y="332.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C (clang, checked)</text>
+<rect x="186.0" y="320.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="320.0" width="12.0" height="14.0" rx="4.0" fill="#6962b8" stroke="none"/>
+<text x="476.0" y="332.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">595.9 ms</text>
+<text x="36.0" y="357.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">NEX</text>
+<rect x="186.0" y="345.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="345.0" width="12.0" height="14.0" rx="4.0" fill="#257de0" stroke="none"/>
+<text x="476.0" y="357.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">596.1 ms</text>
+<text x="36.0" y="382.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">JavaScript (Node.js)</text>
+<rect x="186.0" y="370.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="370.0" width="141.0" height="14.0" rx="4.0" fill="#9b7915" stroke="none"/>
+<text x="476.0" y="382.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">6982.1 ms</text>
+<text x="186.0" y="402.0" font-size="10.0" fill="#52647b" text-anchor="start" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">0</text>
+<text x="388.0" y="402.0" font-size="10.0" fill="#52647b" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">10000.0 ms</text>
+<rect x="508.0" y="104.0" width="472.0" height="323.0" rx="12.0" fill="#ffffff" stroke="#dce4ef"/>
+<text x="524.0" y="131.0" font-size="17.0" fill="#17243a" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">fib</text>
+<text x="524.0" y="151.0" font-size="12.0" fill="#52647b" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Median wall-clock time</text>
+<text x="524.0" y="182.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C (gcc)</text>
+<rect x="674.0" y="170.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="170.0" width="16.8" height="14.0" rx="4.0" fill="#6962b8" stroke="none"/>
+<text x="964.0" y="182.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">166.5 ms</text>
+<text x="524.0" y="207.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C (clang)</text>
+<rect x="674.0" y="195.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="195.0" width="29.1" height="14.0" rx="4.0" fill="#6962b8" stroke="none"/>
+<text x="964.0" y="207.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">287.9 ms</text>
+<text x="524.0" y="232.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">NEX (unchecked)</text>
+<rect x="674.0" y="220.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="220.0" width="29.2" height="14.0" rx="4.0" fill="#d65b22" stroke="none"/>
+<text x="964.0" y="232.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">288.8 ms</text>
+<text x="524.0" y="257.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Rust</text>
+<rect x="674.0" y="245.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="245.0" width="29.2" height="14.0" rx="4.0" fill="#ab563f" stroke="none"/>
+<text x="964.0" y="257.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">288.8 ms</text>
+<text x="524.0" y="282.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">NEX</text>
+<rect x="674.0" y="270.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="270.0" width="44.2" height="14.0" rx="4.0" fill="#257de0" stroke="none"/>
+<text x="964.0" y="282.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">438.1 ms</text>
+<text x="524.0" y="307.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Rust (checked)</text>
+<rect x="674.0" y="295.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="295.0" width="44.3" height="14.0" rx="4.0" fill="#ab563f" stroke="none"/>
+<text x="964.0" y="307.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">438.8 ms</text>
+<text x="524.0" y="332.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C (clang, checked)</text>
+<rect x="674.0" y="320.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="320.0" width="49.1" height="14.0" rx="4.0" fill="#6962b8" stroke="none"/>
+<text x="964.0" y="332.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">485.8 ms</text>
+<text x="524.0" y="357.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Go</text>
+<rect x="674.0" y="345.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="345.0" width="52.3" height="14.0" rx="4.0" fill="#087d9a" stroke="none"/>
+<text x="964.0" y="357.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">518.0 ms</text>
+<text x="524.0" y="382.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">JavaScript (Node.js)</text>
+<rect x="674.0" y="370.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="370.0" width="110.4" height="14.0" rx="4.0" fill="#9b7915" stroke="none"/>
+<text x="964.0" y="382.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">1092.6 ms</text>
+<text x="674.0" y="402.0" font-size="10.0" fill="#52647b" text-anchor="start" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">0</text>
+<text x="876.0" y="402.0" font-size="10.0" fill="#52647b" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">2000.0 ms</text>
+<rect x="20.0" y="443.0" width="472.0" height="323.0" rx="12.0" fill="#ffffff" stroke="#dce4ef"/>
+<text x="36.0" y="470.0" font-size="17.0" fill="#17243a" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">gcd</text>
+<text x="36.0" y="490.0" font-size="12.0" fill="#52647b" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Median wall-clock time</text>
+<text x="36.0" y="521.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C (gcc)</text>
+<rect x="186.0" y="509.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="509.0" width="77.9" height="14.0" rx="4.0" fill="#6962b8" stroke="none"/>
+<text x="476.0" y="521.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">192.8 ms</text>
+<text x="36.0" y="546.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">NEX (unchecked)</text>
+<rect x="186.0" y="534.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="534.0" width="79.1" height="14.0" rx="4.0" fill="#d65b22" stroke="none"/>
+<text x="476.0" y="546.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">195.9 ms</text>
+<text x="36.0" y="571.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">NEX</text>
+<rect x="186.0" y="559.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="559.0" width="79.2" height="14.0" rx="4.0" fill="#257de0" stroke="none"/>
+<text x="476.0" y="571.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">196.0 ms</text>
+<text x="36.0" y="596.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C (clang)</text>
+<rect x="186.0" y="584.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="584.0" width="79.3" height="14.0" rx="4.0" fill="#6962b8" stroke="none"/>
+<text x="476.0" y="596.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">196.2 ms</text>
+<text x="36.0" y="621.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C (clang, checked)</text>
+<rect x="186.0" y="609.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="609.0" width="79.3" height="14.0" rx="4.0" fill="#6962b8" stroke="none"/>
+<text x="476.0" y="621.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">196.2 ms</text>
+<text x="36.0" y="646.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Rust</text>
+<rect x="186.0" y="634.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="634.0" width="79.4" height="14.0" rx="4.0" fill="#ab563f" stroke="none"/>
+<text x="476.0" y="646.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">196.6 ms</text>
+<text x="36.0" y="671.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Rust (checked)</text>
+<rect x="186.0" y="659.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="659.0" width="79.9" height="14.0" rx="4.0" fill="#ab563f" stroke="none"/>
+<text x="476.0" y="671.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">197.7 ms</text>
+<text x="36.0" y="696.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Go</text>
+<rect x="186.0" y="684.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="684.0" width="80.6" height="14.0" rx="4.0" fill="#087d9a" stroke="none"/>
+<text x="476.0" y="696.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">199.5 ms</text>
+<text x="36.0" y="721.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">JavaScript (Node.js)</text>
+<rect x="186.0" y="709.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="709.0" width="114.3" height="14.0" rx="4.0" fill="#9b7915" stroke="none"/>
+<text x="476.0" y="721.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">282.9 ms</text>
+<text x="186.0" y="741.0" font-size="10.0" fill="#52647b" text-anchor="start" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">0</text>
+<text x="388.0" y="741.0" font-size="10.0" fill="#52647b" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">500.0 ms</text>
+<rect x="508.0" y="443.0" width="472.0" height="323.0" rx="12.0" fill="#ffffff" stroke="#dce4ef"/>
+<text x="524.0" y="470.0" font-size="17.0" fill="#17243a" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">leibniz</text>
+<text x="524.0" y="490.0" font-size="12.0" fill="#52647b" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Median wall-clock time</text>
+<text x="524.0" y="521.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">NEX</text>
+<rect x="674.0" y="509.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="509.0" width="103.1" height="14.0" rx="4.0" fill="#257de0" stroke="none"/>
+<text x="964.0" y="521.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">510.2 ms</text>
+<text x="524.0" y="546.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C (clang)</text>
+<rect x="674.0" y="534.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="534.0" width="103.1" height="14.0" rx="4.0" fill="#6962b8" stroke="none"/>
+<text x="964.0" y="546.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">510.4 ms</text>
+<text x="524.0" y="571.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C (clang, checked)</text>
+<rect x="674.0" y="559.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="559.0" width="103.1" height="14.0" rx="4.0" fill="#6962b8" stroke="none"/>
+<text x="964.0" y="571.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">510.5 ms</text>
+<text x="524.0" y="596.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">NEX (unchecked)</text>
+<rect x="674.0" y="584.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="584.0" width="103.2" height="14.0" rx="4.0" fill="#d65b22" stroke="none"/>
+<text x="964.0" y="596.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">510.8 ms</text>
+<text x="524.0" y="621.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Rust (checked)</text>
+<rect x="674.0" y="609.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="609.0" width="103.2" height="14.0" rx="4.0" fill="#ab563f" stroke="none"/>
+<text x="964.0" y="621.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">510.9 ms</text>
+<text x="524.0" y="646.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Rust</text>
+<rect x="674.0" y="634.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="634.0" width="103.3" height="14.0" rx="4.0" fill="#ab563f" stroke="none"/>
+<text x="964.0" y="646.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">511.2 ms</text>
+<text x="524.0" y="671.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C (gcc)</text>
+<rect x="674.0" y="659.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="659.0" width="103.3" height="14.0" rx="4.0" fill="#6962b8" stroke="none"/>
+<text x="964.0" y="671.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">511.3 ms</text>
+<text x="524.0" y="696.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Go</text>
+<rect x="674.0" y="684.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="684.0" width="104.1" height="14.0" rx="4.0" fill="#087d9a" stroke="none"/>
+<text x="964.0" y="696.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">515.3 ms</text>
+<text x="524.0" y="721.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">JavaScript (Node.js)</text>
+<rect x="674.0" y="709.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="709.0" width="125.5" height="14.0" rx="4.0" fill="#9b7915" stroke="none"/>
+<text x="964.0" y="721.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">621.1 ms</text>
+<text x="674.0" y="741.0" font-size="10.0" fill="#52647b" text-anchor="start" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">0</text>
+<text x="876.0" y="741.0" font-size="10.0" fill="#52647b" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">1000.0 ms</text>
+<rect x="20.0" y="782.0" width="472.0" height="323.0" rx="12.0" fill="#ffffff" stroke="#dce4ef"/>
+<text x="36.0" y="809.0" font-size="17.0" fill="#17243a" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">mandelbrot</text>
+<text x="36.0" y="829.0" font-size="12.0" fill="#52647b" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Median wall-clock time</text>
+<text x="36.0" y="860.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Rust</text>
+<rect x="186.0" y="848.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="848.0" width="52.0" height="14.0" rx="4.0" fill="#ab563f" stroke="none"/>
+<text x="476.0" y="860.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">515.0 ms</text>
+<text x="36.0" y="885.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">NEX (unchecked)</text>
+<rect x="186.0" y="873.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="873.0" width="52.0" height="14.0" rx="4.0" fill="#d65b22" stroke="none"/>
+<text x="476.0" y="885.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">515.2 ms</text>
+<text x="36.0" y="910.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C (gcc)</text>
+<rect x="186.0" y="898.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="898.0" width="52.2" height="14.0" rx="4.0" fill="#6962b8" stroke="none"/>
+<text x="476.0" y="910.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">516.6 ms</text>
+<text x="36.0" y="935.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Go</text>
+<rect x="186.0" y="923.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="923.0" width="52.5" height="14.0" rx="4.0" fill="#087d9a" stroke="none"/>
+<text x="476.0" y="935.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">519.6 ms</text>
+<text x="36.0" y="960.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">NEX</text>
+<rect x="186.0" y="948.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="948.0" width="52.6" height="14.0" rx="4.0" fill="#257de0" stroke="none"/>
+<text x="476.0" y="960.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">520.6 ms</text>
+<text x="36.0" y="985.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Rust (checked)</text>
+<rect x="186.0" y="973.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="973.0" width="53.0" height="14.0" rx="4.0" fill="#ab563f" stroke="none"/>
+<text x="476.0" y="985.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">525.0 ms</text>
+<text x="36.0" y="1010.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">JavaScript (Node.js)</text>
+<rect x="186.0" y="998.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="998.0" width="58.0" height="14.0" rx="4.0" fill="#9b7915" stroke="none"/>
+<text x="476.0" y="1010.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">574.1 ms</text>
+<text x="36.0" y="1035.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C (clang)</text>
+<rect x="186.0" y="1023.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="1023.0" width="102.2" height="14.0" rx="4.0" fill="#6962b8" stroke="none"/>
+<text x="476.0" y="1035.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">1012.0 ms</text>
+<text x="36.0" y="1060.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C (clang, checked)</text>
+<rect x="186.0" y="1048.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="1048.0" width="102.3" height="14.0" rx="4.0" fill="#6962b8" stroke="none"/>
+<text x="476.0" y="1060.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">1013.1 ms</text>
+<text x="186.0" y="1080.0" font-size="10.0" fill="#52647b" text-anchor="start" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">0</text>
+<text x="388.0" y="1080.0" font-size="10.0" fill="#52647b" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">2000.0 ms</text>
+<rect x="508.0" y="782.0" width="472.0" height="323.0" rx="12.0" fill="#ffffff" stroke="#dce4ef"/>
+<text x="524.0" y="809.0" font-size="17.0" fill="#17243a" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">modhash</text>
+<text x="524.0" y="829.0" font-size="12.0" fill="#52647b" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Median wall-clock time</text>
+<text x="524.0" y="860.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C (gcc)</text>
+<rect x="674.0" y="848.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="848.0" width="20.4" height="14.0" rx="4.0" fill="#6962b8" stroke="none"/>
+<text x="964.0" y="860.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">1011.8 ms</text>
+<text x="524.0" y="885.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Rust (checked)</text>
+<rect x="674.0" y="873.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="873.0" width="21.0" height="14.0" rx="4.0" fill="#ab563f" stroke="none"/>
+<text x="964.0" y="885.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">1040.4 ms</text>
+<text x="524.0" y="910.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Rust</text>
+<rect x="674.0" y="898.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="898.0" width="21.0" height="14.0" rx="4.0" fill="#ab563f" stroke="none"/>
+<text x="964.0" y="910.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">1041.0 ms</text>
+<text x="524.0" y="935.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C (clang)</text>
+<rect x="674.0" y="923.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="923.0" width="21.6" height="14.0" rx="4.0" fill="#6962b8" stroke="none"/>
+<text x="964.0" y="935.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">1067.3 ms</text>
+<text x="524.0" y="960.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C (clang, checked)</text>
+<rect x="674.0" y="948.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="948.0" width="21.6" height="14.0" rx="4.0" fill="#6962b8" stroke="none"/>
+<text x="964.0" y="960.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">1067.5 ms</text>
+<text x="524.0" y="985.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">NEX</text>
+<rect x="674.0" y="973.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="973.0" width="21.6" height="14.0" rx="4.0" fill="#257de0" stroke="none"/>
+<text x="964.0" y="985.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">1067.6 ms</text>
+<text x="524.0" y="1010.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">NEX (unchecked)</text>
+<rect x="674.0" y="998.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="998.0" width="21.6" height="14.0" rx="4.0" fill="#d65b22" stroke="none"/>
+<text x="964.0" y="1010.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">1067.6 ms</text>
+<text x="524.0" y="1035.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Go</text>
+<rect x="674.0" y="1023.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="1023.0" width="23.9" height="14.0" rx="4.0" fill="#087d9a" stroke="none"/>
+<text x="964.0" y="1035.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">1184.5 ms</text>
+<text x="524.0" y="1060.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">JavaScript (Node.js)</text>
+<rect x="674.0" y="1048.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="1048.0" width="101.1" height="14.0" rx="4.0" fill="#9b7915" stroke="none"/>
+<text x="964.0" y="1060.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">5005.4 ms</text>
+<text x="674.0" y="1080.0" font-size="10.0" fill="#52647b" text-anchor="start" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">0</text>
+<text x="876.0" y="1080.0" font-size="10.0" fill="#52647b" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">10000.0 ms</text>
+<rect x="20.0" y="1121.0" width="472.0" height="323.0" rx="12.0" fill="#ffffff" stroke="#dce4ef"/>
+<text x="36.0" y="1148.0" font-size="17.0" fill="#17243a" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">primes</text>
+<text x="36.0" y="1168.0" font-size="12.0" fill="#52647b" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Median wall-clock time</text>
+<text x="36.0" y="1199.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C (clang, checked)</text>
+<rect x="186.0" y="1187.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="1187.0" width="131.2" height="14.0" rx="4.0" fill="#6962b8" stroke="none"/>
+<text x="476.0" y="1199.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">162.4 ms</text>
+<text x="36.0" y="1224.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C (gcc)</text>
+<rect x="186.0" y="1212.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="1212.0" width="131.2" height="14.0" rx="4.0" fill="#6962b8" stroke="none"/>
+<text x="476.0" y="1224.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">162.4 ms</text>
+<text x="36.0" y="1249.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">NEX (unchecked)</text>
+<rect x="186.0" y="1237.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="1237.0" width="131.4" height="14.0" rx="4.0" fill="#d65b22" stroke="none"/>
+<text x="476.0" y="1249.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">162.6 ms</text>
+<text x="36.0" y="1274.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">NEX</text>
+<rect x="186.0" y="1262.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="1262.0" width="131.5" height="14.0" rx="4.0" fill="#257de0" stroke="none"/>
+<text x="476.0" y="1274.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">162.7 ms</text>
+<text x="36.0" y="1299.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Rust (checked)</text>
+<rect x="186.0" y="1287.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="1287.0" width="131.6" height="14.0" rx="4.0" fill="#ab563f" stroke="none"/>
+<text x="476.0" y="1299.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">162.9 ms</text>
+<text x="36.0" y="1324.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Rust</text>
+<rect x="186.0" y="1312.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="1312.0" width="131.9" height="14.0" rx="4.0" fill="#ab563f" stroke="none"/>
+<text x="476.0" y="1324.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">163.3 ms</text>
+<text x="36.0" y="1349.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C (clang)</text>
+<rect x="186.0" y="1337.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="1337.0" width="132.2" height="14.0" rx="4.0" fill="#6962b8" stroke="none"/>
+<text x="476.0" y="1349.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">163.6 ms</text>
+<text x="36.0" y="1374.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Go</text>
+<rect x="186.0" y="1362.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="1362.0" width="135.9" height="14.0" rx="4.0" fill="#087d9a" stroke="none"/>
+<text x="476.0" y="1374.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">168.2 ms</text>
+<text x="36.0" y="1399.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">JavaScript (Node.js)</text>
+<rect x="186.0" y="1387.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="1387.0" width="175.4" height="14.0" rx="4.0" fill="#9b7915" stroke="none"/>
+<text x="476.0" y="1399.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">217.1 ms</text>
+<text x="186.0" y="1419.0" font-size="10.0" fill="#52647b" text-anchor="start" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">0</text>
+<text x="388.0" y="1419.0" font-size="10.0" fill="#52647b" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">250.0 ms</text>
+<rect x="508.0" y="1121.0" width="472.0" height="323.0" rx="12.0" fill="#ffffff" stroke="#dce4ef"/>
+<text x="524.0" y="1148.0" font-size="17.0" fill="#17243a" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">printnum</text>
+<text x="524.0" y="1168.0" font-size="12.0" fill="#52647b" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Median wall-clock time</text>
+<text x="524.0" y="1199.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">NEX (unchecked)</text>
+<rect x="674.0" y="1187.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="1187.0" width="19.8" height="14.0" rx="4.0" fill="#d65b22" stroke="none"/>
+<text x="964.0" y="1199.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">49.1 ms</text>
+<text x="524.0" y="1224.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">NEX</text>
+<rect x="674.0" y="1212.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="1212.0" width="20.5" height="14.0" rx="4.0" fill="#257de0" stroke="none"/>
+<text x="964.0" y="1224.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">50.7 ms</text>
+<text x="524.0" y="1249.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Go</text>
+<rect x="674.0" y="1237.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="1237.0" width="61.6" height="14.0" rx="4.0" fill="#087d9a" stroke="none"/>
+<text x="964.0" y="1249.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">152.5 ms</text>
+<text x="524.0" y="1274.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Rust</text>
+<rect x="674.0" y="1262.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="1262.0" width="61.7" height="14.0" rx="4.0" fill="#ab563f" stroke="none"/>
+<text x="964.0" y="1274.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">152.6 ms</text>
+<text x="524.0" y="1299.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Rust (checked)</text>
+<rect x="674.0" y="1287.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="1287.0" width="64.2" height="14.0" rx="4.0" fill="#ab563f" stroke="none"/>
+<text x="964.0" y="1299.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">158.9 ms</text>
+<text x="524.0" y="1324.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">JavaScript (Node.js)</text>
+<rect x="674.0" y="1312.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="1312.0" width="153.8" height="14.0" rx="4.0" fill="#9b7915" stroke="none"/>
+<text x="964.0" y="1324.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">380.8 ms</text>
+<text x="524.0" y="1349.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C (gcc)</text>
+<rect x="674.0" y="1337.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="1337.0" width="165.1" height="14.0" rx="4.0" fill="#6962b8" stroke="none"/>
+<text x="964.0" y="1349.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">408.7 ms</text>
+<text x="524.0" y="1374.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C (clang)</text>
+<rect x="674.0" y="1362.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="1362.0" width="171.5" height="14.0" rx="4.0" fill="#6962b8" stroke="none"/>
+<text x="964.0" y="1374.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">424.6 ms</text>
+<text x="524.0" y="1399.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C (clang, checked)</text>
+<rect x="674.0" y="1387.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="674.0" y="1387.0" width="171.6" height="14.0" rx="4.0" fill="#6962b8" stroke="none"/>
+<text x="964.0" y="1399.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">424.8 ms</text>
+<text x="674.0" y="1419.0" font-size="10.0" fill="#52647b" text-anchor="start" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">0</text>
+<text x="876.0" y="1419.0" font-size="10.0" fill="#52647b" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">500.0 ms</text>
+<rect x="20.0" y="1460.0" width="472.0" height="323.0" rx="12.0" fill="#ffffff" stroke="#dce4ef"/>
+<text x="36.0" y="1487.0" font-size="17.0" fill="#17243a" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">xorshift</text>
+<text x="36.0" y="1507.0" font-size="12.0" fill="#52647b" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Median wall-clock time</text>
+<text x="36.0" y="1538.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C (clang, checked)</text>
+<rect x="186.0" y="1526.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="1526.0" width="184.6" height="14.0" rx="4.0" fill="#6962b8" stroke="none"/>
+<text x="476.0" y="1538.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">913.8 ms</text>
+<text x="36.0" y="1563.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">NEX</text>
+<rect x="186.0" y="1551.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="1551.0" width="184.6" height="14.0" rx="4.0" fill="#257de0" stroke="none"/>
+<text x="476.0" y="1563.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">914.0 ms</text>
+<text x="36.0" y="1588.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C (clang)</text>
+<rect x="186.0" y="1576.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="1576.0" width="184.7" height="14.0" rx="4.0" fill="#6962b8" stroke="none"/>
+<text x="476.0" y="1588.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">914.2 ms</text>
+<text x="36.0" y="1613.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">NEX (unchecked)</text>
+<rect x="186.0" y="1601.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="1601.0" width="184.7" height="14.0" rx="4.0" fill="#d65b22" stroke="none"/>
+<text x="476.0" y="1613.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="700" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">914.3 ms</text>
+<text x="36.0" y="1638.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">C (gcc)</text>
+<rect x="186.0" y="1626.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="1626.0" width="184.7" height="14.0" rx="4.0" fill="#6962b8" stroke="none"/>
+<text x="476.0" y="1638.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">914.6 ms</text>
+<text x="36.0" y="1663.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Rust</text>
+<rect x="186.0" y="1651.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="1651.0" width="184.8" height="14.0" rx="4.0" fill="#ab563f" stroke="none"/>
+<text x="476.0" y="1663.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">914.7 ms</text>
+<text x="36.0" y="1688.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Rust (checked)</text>
+<rect x="186.0" y="1676.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="1676.0" width="184.8" height="14.0" rx="4.0" fill="#ab563f" stroke="none"/>
+<text x="476.0" y="1688.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">914.7 ms</text>
+<text x="36.0" y="1713.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Go</text>
+<rect x="186.0" y="1701.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<rect x="186.0" y="1701.0" width="190.4" height="14.0" rx="4.0" fill="#087d9a" stroke="none"/>
+<text x="476.0" y="1713.0" font-size="12.0" fill="#17243a" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">942.6 ms</text>
+<text x="36.0" y="1738.0" font-size="12.0" fill="#17243a" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">JavaScript (Node.js)</text>
+<rect x="186.0" y="1726.0" width="202.0" height="14.0" rx="4.0" fill="#e7edf5" stroke="none"/>
+<text x="396.0" y="1738.0" font-size="10.0" fill="#52647b" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">not measured</text>
+<text x="186.0" y="1758.0" font-size="10.0" fill="#52647b" text-anchor="start" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">0</text>
+<text x="388.0" y="1758.0" font-size="10.0" fill="#52647b" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">1000.0 ms</text>
+<text x="24.0" y="1815.0" font-size="12.0" fill="#52647b" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">AMD Ryzen 7 5700X 8-Core Processor</text>
+<text x="24.0" y="1833.0" font-size="11.0" fill="#52647b" text-anchor="start" font-weight="400" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Windows 10.0.26300.9818 · amd64 · 16 logical CPUs · 10 timed runs per workload</text>
 </svg>
