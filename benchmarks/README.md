@@ -13,11 +13,11 @@ go run ./benchmarks/runner -only fib,gcd -readme=false
 go run ./benchmarks/runner -charts      # redraw charts and README from results/latest.json
 ```
 
-The runner builds `nex` from the repository, finds the other toolchains on `PATH` (clang via `NEX_CLANG` or the usual LLVM locations), and skips any that are missing. It writes `results/latest.json`, `results/latest.md` and the charts (`results/build-time-and-binary-size-{light,dark}.svg`, `results/runtime-absolute-ms-{light,dark}.svg`, generated from the same data) and replaces the benchmark section of the main README unless `-readme=false` or `-only` is given. A filtered run writes to `results/partial/` instead, preserving the complete published results. It exits with an error if any program fails to build, crashes, or prints a different result.
+The runner builds `nex` from the repository, finds the other toolchains on `PATH` (clang via `NEX_CLANG` or the usual LLVM locations), and skips any that are missing. It writes `results/latest.json`, `results/latest.md` and the charts (`results/nex-benchmark-report-{light,dark}.svg`, generated from the same data) and replaces the benchmark section of the main README unless `-readme=false` or `-only` is given. A filtered run writes to `results/partial/` instead, preserving the complete published results. It exits with an error if any program fails to build, crashes, or prints a different result.
 
 ## SVG dashboards
 
-The runtime dashboard has one card per workload, with independently scaled, zero-based bars, exact times and explicit missing results. The build dashboard shows median compilation time and binary size across measured workloads. The blue NEX and orange NEX wrapping variants match the project branding; language colors are consistent across themes. All charts are generated deterministically from the JSON report and require no external fonts or assets.
+The unified benchmark report has one card per workload, with independently scaled, zero-based bars, exact times and explicit missing results. Its build section shows median compilation time and binary size across measured workloads. GitHub selects the matching light or dark version of the same graphic. The blue NEX and orange NEX wrapping variants match the project branding; language colors are consistent across themes. All charts are generated deterministically from the JSON report and require no external fonts or assets.
 
 ## The benchmarks
 

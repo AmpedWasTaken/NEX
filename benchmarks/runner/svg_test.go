@@ -11,7 +11,7 @@ import (
 func TestAbsoluteDashboard(t *testing.T) {
 	rep := &report{Date: "2026-01-01", Runs: 3, Host: host{CPU: "CPU & test"}, Variants: []*variant{{ID: "nex", Label: "NEX", Lang: "nex"}, {ID: "go", Label: "Go", Lang: "go"}, {ID: "node", Label: "JavaScript (Node.js)", Lang: "js"}}, Benchmarks: []*benchResult{{Name: "work", Results: map[string]*sample{"nex": {Status: "ok", MedianMS: 12.3, BuildMS: 40, Size: 4096, Samples: []float64{10, 12.3, 15}}, "go": {Status: "ok", MedianMS: 1024.5, BuildMS: 50, Size: 8192}, "node": {Status: "missing"}}}}}
 	for _, theme := range themes {
-		for _, svg := range []string{panelsChart(rep, theme), summaryChart(rep, theme)} {
+		for _, svg := range []string{reportChart(rep, theme)} {
 			dec := xml.NewDecoder(strings.NewReader(svg))
 			for {
 				_, err := dec.Token()
@@ -29,13 +29,13 @@ func TestAbsoluteDashboard(t *testing.T) {
 				t.Fatal("host metadata not escaped")
 			}
 		}
-		svg := panelsChart(rep, theme)
-		for _, want := range []string{"12.3 ms", "1024.5 ms", "not measured", "JavaScript (Node.js)"} {
+		svg := reportChart(rep, theme)
+		for _, want := range []string{"12.3 ms", "1024.5 ms", "not measured", "JavaScript (Node.js)", "Compilation time", "Executable size"} {
 			if !strings.Contains(svg, want) {
 				t.Errorf("missing %q", want)
 			}
 		}
-		if svg != panelsChart(rep, theme) {
+		if svg != reportChart(rep, theme) {
 			t.Fatal("nondeterministic output")
 		}
 	}
@@ -50,8 +50,8 @@ func TestAbsoluteDashboard(t *testing.T) {
 		t.Fatal(err)
 	}
 	files, err := os.ReadDir(dir)
-	if err != nil || len(files) != 4 {
-		t.Fatalf("expected 4 charts, got %v (%v)", files, err)
+	if err != nil || len(files) != 2 {
+		t.Fatalf("expected 2 theme variants, got %v (%v)", files, err)
 	}
 }
 

@@ -107,20 +107,6 @@ func panelAlt(p chartPanel) string {
 	}
 	return strings.Join(parts, "; ") + "."
 }
-func panelsAlt(rep *report) string {
-	var parts []string
-	for _, br := range rep.Benchmarks {
-		parts = append(parts, panelAlt(runtimePanel(rep, br)))
-	}
-	return "Runtime in milliseconds, lower is better. " + strings.Join(parts, " ")
-}
-func summaryAlt(rep *report) string {
-	var parts []string
-	for _, p := range buildPanels(rep) {
-		parts = append(parts, panelAlt(p))
-	}
-	return strings.Join(parts, " ")
-}
 func niceScale(max float64) float64 {
 	if max <= 0 {
 		return 1
@@ -180,37 +166,59 @@ func drawPanel(d *svgDoc, t theme, p chartPanel, x, y, w, h float64) {
 	d.text(x0, axisY, 10, t.muted, "start", "400", "0", true)
 	d.text(x1, axisY, 10, t.muted, "end", "400", p.format(scale)+" "+p.unit, true)
 }
-func dashboard(rep *report, t theme, title, subtitle string, panels []chartPanel) string {
+
+// One report combines runtime, compilation and executable-size panels.
+func reportChart(rep *report, t theme) string {
 	const pad = 20.0
 	const gap = 16.0
-	const top = 104.0
+	const runtimeTop = 136.0
 	d := &svgDoc{w: 1000}
-	maxRows := 0
-	var alt []string
-	for _, p := range panels {
-		if len(p.rows) > maxRows {
-			maxRows = len(p.rows)
-		}
-		alt = append(alt, panelAlt(p))
+	var runtime []chartPanel
+	for _, br := range rep.Benchmarks {
+		runtime = append(runtime, runtimePanel(rep, br))
 	}
-	panelH := 98 + 25*float64(maxRows)
-	rowCount := (len(panels) + 1) / 2
-	d.h = top + float64(rowCount)*panelH + float64(rowCount-1)*gap + 64
-	d.begin(t, title, strings.Join(alt, " "))
-	d.text(pad+4, 35, 13, t.colors["nex"], "start", "700", "NEX / PERFORMANCE", true)
-	d.text(pad+4, 63, 24, t.ink, "start", "700", title, false)
-	d.text(pad+4, 85, 13, t.muted, "start", "400", subtitle, false)
-	d.text(d.w-pad-4, 36, 12, t.muted, "end", "500", rep.Date, true)
+	builds := buildPanels(rep)
+	var desc []string
+	for _, p := range append(append([]chartPanel(nil), runtime...), builds...) {
+		desc = append(desc, panelAlt(p))
+	}
+	height := func(p []chartPanel) float64 {
+		max := 0
+		for _, v := range p {
+			if len(v.rows) > max {
+				max = len(v.rows)
+			}
+		}
+		return 98 + 25*float64(max)
+	}
+	runtimeH := height(runtime)
+	runtimeRows := (len(runtime) + 1) / 2
+	buildHeading := runtimeTop + float64(runtimeRows)*(runtimeH+gap) + 14
+	buildTop := buildHeading + 38
+	buildH := height(builds)
+	d.h = buildTop + buildH + 64
+	d.begin(t, "NEX benchmark report", strings.Join(desc, " "))
+	d.text(24, 33, 13, t.colors["nex"], "start", "700", "NEX / PERFORMANCE", true)
+	d.text(24, 63, 26, t.ink, "start", "700", "Benchmark report", false)
+	d.text(24, 85, 13, t.muted, "start", "400", fmt.Sprintf("%d workloads · %d timed runs · lower is better", len(runtime), rep.Runs), false)
+	d.text(d.w-24, 33, 12, t.muted, "end", "500", rep.Date, true)
+	d.text(24, 118, 16, t.ink, "start", "700", "Runtime · milliseconds", false)
+	d.text(d.w-24, 118, 12, t.muted, "end", "400", "Median wall-clock time · independent scales", false)
 	w := (d.w - 2*pad - gap) / 2
-	for i, p := range panels {
-		panelWidth := w
-		if i == len(panels)-1 && i%2 == 0 {
-			panelWidth = d.w - 2*pad
+	for i, p := range runtime {
+		panelW := w
+		if i == len(runtime)-1 && i%2 == 0 {
+			panelW = d.w - 2*pad
 		}
-		drawPanel(d, t, p, pad+float64(i%2)*(w+gap), top+float64(i/2)*(panelH+gap), panelWidth, panelH)
+		drawPanel(d, t, p, pad+float64(i%2)*(w+gap), runtimeTop+float64(i/2)*(runtimeH+gap), panelW, runtimeH)
 	}
-	d.text(pad+4, d.h-32, 12, t.muted, "start", "400", rep.Host.CPU, false)
-	d.text(pad+4, d.h-14, 11, t.muted, "start", "400", fmt.Sprintf("%s · %s · %d logical CPUs · %d timed runs per workload", shortOS(rep.Host.OS), rep.Host.Arch, rep.Host.LogicalCPUs, rep.Runs), false)
+	d.text(24, buildHeading, 16, t.ink, "start", "700", "Compilation & executable size", false)
+	d.text(d.w-24, buildHeading, 12, t.muted, "end", "400", "Median across measured native workloads", false)
+	for i, p := range builds {
+		drawPanel(d, t, p, pad+float64(i)*(w+gap), buildTop, w, buildH)
+	}
+	d.text(24, d.h-32, 12, t.muted, "start", "400", rep.Host.CPU, false)
+	d.text(24, d.h-14, 11, t.muted, "start", "400", fmt.Sprintf("%s · %s · %d logical CPUs · runtime includes process startup", shortOS(rep.Host.OS), rep.Host.Arch, rep.Host.LogicalCPUs), false)
 	return d.end()
 }
 func shortOS(s string) string {
@@ -221,28 +229,15 @@ func shortOS(s string) string {
 	}
 	return s
 }
-func summaryChart(rep *report, t theme) string {
-	return dashboard(rep, t, "Build & binary size", "Absolute measurements · native executables only · lower is better", buildPanels(rep))
-}
-func panelsChart(rep *report, t theme) string {
-	var p []chartPanel
-	for _, br := range rep.Benchmarks {
-		p = append(p, runtimePanel(rep, br))
-	}
-	return dashboard(rep, t, "Runtime by workload", "Independent zero-based scales · milliseconds · lower is better", p)
-}
 
-// Distinct asset names prevent stale relative-ratio SVGs from being reused by GitHub image caches.
-const runtimeAsset = "runtime-absolute-ms"
-const buildAsset = "build-time-and-binary-size"
+// Both theme variants are the same unified report, with distinct filenames
+// from the previous assets to avoid GitHub serving cached older artwork.
+const reportAsset = "nex-benchmark-report"
 
 func writeCharts(rep *report, dir string) error {
 	for _, t := range themes {
-		files := map[string]string{buildAsset + "-" + t.name + ".svg": summaryChart(rep, t), runtimeAsset + "-" + t.name + ".svg": panelsChart(rep, t)}
-		for name, body := range files {
-			if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0644); err != nil {
-				return err
-			}
+		if err := os.WriteFile(filepath.Join(dir, reportAsset+"-"+t.name+".svg"), []byte(reportChart(rep, t)), 0644); err != nil {
+			return err
 		}
 	}
 	return nil

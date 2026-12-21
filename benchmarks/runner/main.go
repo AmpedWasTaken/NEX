@@ -527,48 +527,12 @@ func header(rep *report) string {
 // summary is the README section.
 func summary(rep *report) string {
 	var b strings.Builder
-	b.WriteString("### Runtime performance (ms)\n\n")
-	b.WriteString("Absolute wall-clock time per workload, including process startup. Lower is better. Each graph starts at zero and uses an independent scale.\n\n")
-	b.WriteString(pictureHTML(runtimeAsset, panelsAlt(rep)))
+	b.WriteString(pictureHTML(reportAsset, "NEX benchmark results: runtime and compilation time in milliseconds, executable size in KiB. Full accessible tables and measurements are linked below."))
 	b.WriteString("\n")
-	b.WriteString("### Compilation time and executable size\n\n")
-	b.WriteString(pictureHTML(buildAsset, summaryAlt(rep)))
-	b.WriteString("\n")
-	fmt.Fprintf(&b, "Measured on %s Times are wall-clock milliseconds, including process start-up; lower is better. Each workload is reported separately; no aggregate runtime ranking is computed. **Checked** builds trap on integer overflow, as NEX does by default; **unchecked** NEX is built with `--overflow wrap`, which makes `+`, `-` and `*` wrap like C, Go and Rust release builds (division by zero and invalid shifts are still checked).\n\n", header(rep))
-	b.WriteString("<details>\n<summary>Full benchmark tables, toolchains and workload descriptions</summary>\n\n")
-	b.WriteString("| Benchmark |")
-	for _, v := range rep.Variants {
-		fmt.Fprintf(&b, " %s |", v.Label)
-	}
-	b.WriteString("\n|---|")
-	for range rep.Variants {
-		b.WriteString("---:|")
-	}
-	b.WriteString("\n")
-	for _, br := range rep.Benchmarks {
-		fmt.Fprintf(&b, "| `%s` |", br.Name)
-		for _, v := range rep.Variants {
-			fmt.Fprintf(&b, " %s |", cell(br, v.ID))
-		}
-		b.WriteString("\n")
-	}
-	b.WriteString("\n\n")
-
-	b.WriteString("Build time and executable size (median over the benchmarks):\n\n| | Build time | Executable size |\n|---|---:|---:|\n")
-	for _, v := range rep.Variants {
-		bt, sz := buildStats(rep, v.ID)
-		if bt == 0 {
-			continue // interpreted
-		}
-		fmt.Fprintf(&b, "| %s | %s ms | %s |\n", v.Label, fmtMS(bt), fmtSize(sz))
-	}
-	b.WriteString("\nBenchmarks:\n\n")
-	for _, br := range rep.Benchmarks {
-		fmt.Fprintf(&b, "- `%s` — %s\n", br.Name, br.Description)
-	}
-	b.WriteString("\nToolchains: ")
-	b.WriteString(strings.Join(toolchainList(rep), "; "))
-	b.WriteString(".\n\n</details>\n\nMethod, caveats and per-run data: [benchmarks/README.md](benchmarks/README.md) and [benchmarks/results/latest.md](benchmarks/results/latest.md). Reproduce with `go run ./benchmarks/runner`.\n")
+	fmt.Fprintf(&b, "**Test environment:** %s Each workload has an independent zero-based scale. Runtime includes process startup. Checked arithmetic traps on overflow; wrapping opts out of overflow checks for addition, subtraction, multiplication and negation (division and shift checks remain).\n\n", header(rep))
+	b.WriteString("These microbenchmarks cover scalar computation and integer output, not heap allocation, real-world applications or concurrency. Compiler and runtime performance on other hardware may differ.\n\n")
+	b.WriteString("[Full results and toolchains](benchmarks/results/latest.md) · [Raw measurements](benchmarks/results/latest.json) · [Methodology and caveats](benchmarks/README.md)\n\n")
+	b.WriteString("Reproduce with `go run ./benchmarks/runner`. Redraw from existing data with `go run ./benchmarks/runner -charts`.\n")
 	return b.String()
 }
 

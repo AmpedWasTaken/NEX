@@ -39,4 +39,4 @@ claude mcp add nex -- C:/path/to/nex.exe mcp
 | `nex_type_at` | the type and constant value at a line and column |
 | `nex_inspect` | tokens, syntax tree, NEX IR or LLVM IR |
 
-Every tool accepts either `source` (program text, written to a temporary `main.nex`) or `path`. Results are the same JSON as the matching `nex ... --json` command. Details: [docs/ai/mcp-server.md](../docs/ai/mcp-server.md).
+Source-based tools accept either `source` (program text, written to a temporary `main.nex`) or `path`. `nex_reference` takes no arguments; `nex_explain` takes a diagnostic code. For fixes and formatting, file writes require `write: true`; leave it unset to preview changes. `nex_run` executes native code locally, not in a sandbox. Review the source and use the host client’s permissions before allowing execution. Details: [docs/ai/mcp-server.md](../docs/ai/mcp-server.md).
