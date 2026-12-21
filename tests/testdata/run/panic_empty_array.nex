@@ -1,0 +1,7 @@
+// exit: 101
+// stderr: panic: index out of bounds
+
+fn main() {
+    let a: [i32; 0] = []
+    println(a[0])
+}

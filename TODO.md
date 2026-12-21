@@ -4,7 +4,7 @@ Technical debt and small tasks not covered by a roadmap milestone.
 
 ## Compiler
 
-- [ ] IR verifier: check that definitions dominate uses.
+- [x] IR verifier: check definition order and dominance on entry-reachable paths.
 - [x] `if` without expected type: an unsuffixed literal branch takes the other branch's type.
 - [ ] Represent `-0.0` in constant evaluation.
 - [x] Suppress type errors in a function body after a syntax error in it (unknown names, missing result).

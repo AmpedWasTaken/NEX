@@ -96,6 +96,12 @@ func (m *Module) jsonInstr(kind, text string, off int) JSONInstr {
 
 func kindOf(x any) string {
 	switch x.(type) {
+	case *ArrayMake:
+		return "array"
+	case *IndexLoad:
+		return "index.load"
+	case *IndexStore:
+		return "index.store"
 	case *Load:
 		return "load"
 	case *Store:

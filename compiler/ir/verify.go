@@ -10,7 +10,8 @@ import (
 //
 // Checked invariants:
 //   - every block ends in a terminator, and branch targets belong to the function;
-//   - every register is defined exactly once and every used register is defined;
+//   - every register is defined exactly once; definitions precede uses in a
+//     block and dominate uses in reachable blocks;
 //   - operand types match each instruction's rules;
 //   - return values match the function's result type;
 //   - call arguments match the callee's parameters.
@@ -35,50 +36,124 @@ func verifyFunc(f *Func) []error {
 	for _, b := range f.Blocks {
 		blocks[b] = true
 	}
-	defined := map[*Reg]bool{}
-	define := func(r *Reg) {
+	type location struct {
+		block *Block // nil for parameters
+		index int
+	}
+	defined := map[*Reg]location{}
+	ids := map[int]*Reg{}
+	define := func(r *Reg, loc location) {
 		if r == nil {
 			return
 		}
-		if defined[r] {
+		if _, exists := defined[r]; exists {
 			fail("register %s defined more than once", RegString(r))
 		}
-		defined[r] = true
+		if prior, exists := ids[r.ID]; exists && prior != r {
+			fail("duplicate register id %s", RegString(r))
+		}
+		ids[r.ID] = r
+		defined[r] = loc
 	}
 	for _, p := range f.Params {
-		define(p.Reg)
+		define(p.Reg, location{})
 	}
 	for _, b := range f.Blocks {
-		for _, in := range b.Instrs {
+		for i, in := range b.Instrs {
+			loc := location{block: b, index: i}
 			switch in := in.(type) {
+			case *ArrayMake:
+				define(in.Dst, loc)
+			case *IndexLoad:
+				define(in.Dst, loc)
 			case *Load:
-				define(in.Dst)
+				define(in.Dst, loc)
 			case *Binary:
-				define(in.Dst)
+				define(in.Dst, loc)
 			case *Unary:
-				define(in.Dst)
+				define(in.Dst, loc)
 			case *Conv:
-				define(in.Dst)
+				define(in.Dst, loc)
 			case *Call:
-				define(in.Dst)
+				define(in.Dst, loc)
 			}
 		}
 	}
+	dom := dominators(f, blocks)
+	locals := map[*Local]bool{}
+	for _, l := range f.Locals {
+		locals[l] = true
+	}
+	var current *Block
+	var position int
 	use := func(where string, v Value) {
-		if r, ok := v.(*Reg); ok && !defined[r] {
+		r, ok := v.(*Reg)
+		if !ok {
+			return
+		}
+		loc, exists := defined[r]
+		if !exists {
 			fail("%s uses undefined register %s", where, RegString(r))
+			return
+		}
+		if loc.block == nil {
+			return
+		}
+		if loc.block == current {
+			if loc.index >= position {
+				fail("%s uses register %s before its definition", where, RegString(r))
+			}
+			return
+		}
+		if ds, reachable := dom[current]; reachable && !ds[loc.block] {
+			fail("%s: definition of register %s does not dominate use", where, RegString(r))
 		}
 	}
 	for _, b := range f.Blocks {
+		current = b
 		where := BlockString(b)
-		for _, in := range b.Instrs {
+		for i, in := range b.Instrs {
+			position = i
 			s := where + ": " + InstrString(in)
 			switch in := in.(type) {
+			case *ArrayMake:
+				if in.Dst.T.Kind != TArray || len(in.Elems) != in.Dst.T.Len {
+					fail("%s: invalid array construction", s)
+				}
+				for _, v := range in.Elems {
+					use(s, v)
+					if v.Type() != in.Dst.T.Element() {
+						fail("%s: array element type mismatch", s)
+					}
+				}
+			case *IndexLoad:
+				if !locals[in.Local] {
+					fail("%s: foreign local", s)
+				}
+				use(s, in.Index)
+				if in.Local.T.Kind != TArray || in.Index.Type() != Int(64, false) || in.Dst.T != in.Local.T.Element() {
+					fail("%s: invalid array load", s)
+				}
+			case *IndexStore:
+				if !locals[in.Local] {
+					fail("%s: foreign local", s)
+				}
+				use(s, in.Index)
+				use(s, in.Val)
+				if in.Local.T.Kind != TArray || in.Index.Type() != Int(64, false) || in.Val.Type() != in.Local.T.Element() {
+					fail("%s: invalid array store", s)
+				}
 			case *Load:
+				if !locals[in.Local] {
+					fail("%s: foreign local", s)
+				}
 				if in.Dst.T != in.Local.T {
 					fail("%s: register type %s != local type %s", s, in.Dst.T, in.Local.T)
 				}
 			case *Store:
+				if !locals[in.Local] {
+					fail("%s: foreign local", s)
+				}
 				use(s, in.Val)
 				if in.Val.Type() != in.Local.T {
 					fail("%s: value type %s != local type %s", s, in.Val.Type(), in.Local.T)
@@ -140,6 +215,7 @@ func verifyFunc(f *Func) []error {
 				}
 			}
 		}
+		position = len(b.Instrs)
 		switch t := b.Term.(type) {
 		case nil:
 			fail("%s: missing terminator", where)
@@ -185,4 +261,61 @@ func Successors(t Term) []*Block {
 		return []*Block{t.Then, t.Else}
 	}
 	return nil
+}
+
+// dominators computes dominator sets for entry-reachable blocks by fixed-point
+// intersection of reachable predecessor sets. Dead predecessors do not change
+// dominance on a reachable path.
+func dominators(f *Func, blocks map[*Block]bool) map[*Block]map[*Block]bool {
+	entry := f.Blocks[0]
+	reachable := map[*Block]bool{entry: true}
+	preds := map[*Block][]*Block{}
+	queue := []*Block{entry}
+	for i := 0; i < len(queue); i++ {
+		b := queue[i]
+		for _, next := range Successors(b.Term) {
+			if !blocks[next] {
+				continue
+			}
+			preds[next] = append(preds[next], b)
+			if !reachable[next] {
+				reachable[next] = true
+				queue = append(queue, next)
+			}
+		}
+	}
+	dom := map[*Block]map[*Block]bool{entry: {entry: true}}
+	for _, b := range queue[1:] {
+		set := map[*Block]bool{}
+		for r := range reachable {
+			set[r] = true
+		}
+		dom[b] = set
+	}
+	for changed := true; changed; {
+		changed = false
+		for _, b := range queue[1:] {
+			next := map[*Block]bool{b: true}
+			for d := range dom[b] {
+				if d == b {
+					continue
+				}
+				all := true
+				for _, p := range preds[b] {
+					if !dom[p][d] {
+						all = false
+						break
+					}
+				}
+				if all {
+					next[d] = true
+				}
+			}
+			if len(next) != len(dom[b]) {
+				dom[b] = next
+				changed = true
+			}
+		}
+	}
+	return dom
 }

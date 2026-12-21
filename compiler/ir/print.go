@@ -113,6 +113,16 @@ func signExtend(v uint64, bits int) int64 {
 // InstrString formats an instruction.
 func InstrString(in Instr) string {
 	switch in := in.(type) {
+	case *ArrayMake:
+		var elems []string
+		for _, v := range in.Elems {
+			elems = append(elems, ValueString(v))
+		}
+		return fmt.Sprintf("%s = array %s [%s]", RegString(in.Dst), in.Dst.T, strings.Join(elems, ", "))
+	case *IndexLoad:
+		return fmt.Sprintf("%s = index.load %s, %s", RegString(in.Dst), LocalString(in.Local), ValueString(in.Index))
+	case *IndexStore:
+		return fmt.Sprintf("index.store %s, %s, %s", LocalString(in.Local), ValueString(in.Index), ValueString(in.Val))
 	case *Load:
 		return fmt.Sprintf("%s = load %s", RegString(in.Dst), LocalString(in.Local))
 	case *Store:

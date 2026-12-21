@@ -22,7 +22,7 @@ The grammar describes the full planned syntax. Productions marked `[unsupported]
 
 - Source files are UTF-8. A newline ends a statement when the line could end there ([ADR 0003](docs/decisions/0003-newline-statement-termination.md)).
 - Declarations: `module`, `fn`, `const`, with `pub` and `///` docs.
-- Types: `bool`, `i8`–`i64`, `isize`, `u8`–`u64`, `usize`, `f32`, `f64`, `char`, `str`, `()`, `!`.
-- Expressions: literals, names, calls, unary and binary operators, `as` casts, blocks, `if`/`else`, `while`, `loop`, `for` over integer ranges, `break`, `continue`, `return`.
+- Types: fixed-size scalar arrays `[T; N]`, `bool`, `i8`–`i64`, `isize`, `u8`–`u64`, `usize`, `f32`, `f64`, `char`, `str`, `()`, `!`.
+- Expressions: array literals and checked indexing, literals, names, calls, unary and binary operators, `as` casts, blocks, `if`/`else`, `while`, `loop`, `for` over integer ranges, `break`, `continue`, `return`.
 - Integer arithmetic is checked; overflow, division by zero and out-of-range shifts panic (exit status 101). Constants are evaluated at compile time with the same rules ([ADR 0004](docs/decisions/0004-integer-overflow-traps.md)). Wrapping is opt-in: the operators `+%`, `-%`, `*%`, or `--overflow wrap` for a whole program ([ADR 0012](docs/decisions/0012-opt-in-wrapping-arithmetic.md)).
 - Built-ins: `print`, `println`, `panic`, `assert` ([ADR 0009](docs/decisions/0009-builtins-before-stdlib.md)).

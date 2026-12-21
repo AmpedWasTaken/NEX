@@ -1,10 +1,10 @@
 // Package types defines the semantic types of NEX.
 //
-// Types are compared with ==: every basic type is a singleton, and composite
-// types are interned by the functions that create them.
+// Basic types are singletons; use Identical to compare composite types.
 package types
 
 import (
+	"fmt"
 	"math"
 	"math/big"
 	"strings"
@@ -170,6 +170,20 @@ func IsPrintable(t Type) bool {
 	return b.Kind == KBool || b.Kind == KChar || b.Kind == KStr || IsNumeric(t)
 }
 
+// MaxArrayLen bounds fixed-size stack arrays in the initial implementation.
+const MaxArrayLen = 65536
+
+// Array is a fixed-size, by-value array of scalar elements.
+type Array struct {
+	Elem Type
+	Len  int
+}
+
+func (a *Array) String() string { return fmt.Sprintf("[%s; %d]", a.Elem, a.Len) }
+func (*Array) isType()          {}
+
+func IsArrayElement(t Type) bool { return IsNumeric(t) || t == Bool || t == Char || t == Str }
+
 // Func is a function type.
 type Func struct {
 	Params []Type
@@ -198,6 +212,10 @@ func (*Func) isType() {}
 func Identical(a, b Type) bool {
 	if a == b {
 		return true
+	}
+	if aa, ok := a.(*Array); ok {
+		bb, ok := b.(*Array)
+		return ok && aa.Len == bb.Len && Identical(aa.Elem, bb.Elem)
 	}
 	fa, ok1 := a.(*Func)
 	fb, ok2 := b.(*Func)

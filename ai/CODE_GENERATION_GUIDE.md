@@ -16,7 +16,8 @@ Stop when `"success": true` and `diagnostics` is empty.
 |---|---|
 | a struct | separate variables or parameters |
 | `match` on an integer | `if`/`else if` chain |
-| an array or list | not possible yet; compute values in a loop |
+| a fixed-size scalar array | `let a: [i32; 3] = [1, 2, 3]`; use `usize` indexes |
+| a dynamically sized list | not possible yet; compute values in a loop |
 | returning an error | return a `bool` or sentinel, or `panic` for bugs |
 | string formatting | several `print` calls followed by `println` |
 | reading input | not possible yet |

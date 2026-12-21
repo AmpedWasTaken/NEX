@@ -4,7 +4,7 @@ Language version: 0.1.
 
 NEX is a compiled systems language for human developers and AI coding agents. It aims to combine Go's simplicity, Rust's memory safety, and C/Zig-level control, with a small grammar and machine-readable tooling.
 
-**What works today (v0.1):** functions, `let`/`let mut` bindings, the scalar types (`bool`, integers, floats, `char`, `str`), arithmetic with overflow checking, `if`/`while`/`loop`/`for` over integer ranges, constants with compile-time evaluation, and the built-ins `print`, `println`, `panic` and `assert`. Programs compile to native executables through LLVM.
+**What works today (v0.1):** functions, `let`/`let mut` bindings, the scalar types (`bool`, integers, floats, `char`, `str`), fixed-size scalar arrays, arithmetic with overflow checking, `if`/`while`/`loop`/`for` over integer ranges, constants with compile-time evaluation, and the built-ins `print`, `println`, `panic` and `assert`. Programs compile to native executables through LLVM.
 
 **Designed but not implemented:** structs, enums, `match`, generics, traits, `Result`/`Option`, references and the ownership checker, modules, the standard library, concurrency. The parser accepts their syntax; the compiler rejects them with NEX-E-UNSUP-001. See [STATUS.md](../../STATUS.md).
 
@@ -36,7 +36,7 @@ fn main() {
 |---|---|
 | [Syntax](syntax.md) | implemented |
 | [Variables](variables.md) | implemented |
-| [Types](types.md) | implemented (scalar types) |
+| [Types](types.md) | implemented (scalar types and fixed-size scalar arrays) |
 | [Functions](functions.md) | implemented |
 | [Control flow](control-flow.md) | implemented |
 | [Constants](constants.md) | implemented |

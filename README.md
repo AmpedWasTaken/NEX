@@ -16,7 +16,7 @@
   <a href="#documentation">Documentation</a>
 </p>
 
-> **Early prototype · NEX 0.1.0.** The compiler, scalar language core, native backend and MCP tools are implemented. The full systems language is still under development. See [STATUS.md](STATUS.md) for what works today.
+> **Early prototype · NEX 0.1.0.** The compiler, scalar language core, fixed-size scalar arrays, native backend and MCP tools are implemented. The full systems language is still under development. See [STATUS.md](STATUS.md) for what works today.
 
 ## Why NEX?
 
@@ -51,7 +51,7 @@ go build -o nex ./cmd/nex
 ./nex run examples/hello.nex
 ```
 
-Native execution has been verified on Windows x86-64; other platforms are portability targets, not yet certified by the project. Set `NEX_CLANG` to the full Clang executable path if it is not detected.
+Native execution has been verified on Linux x86-64 (including fixed arrays); the earlier scalar-only suite was verified on Windows x86-64. macOS remains a portability target. Set `NEX_CLANG` to the full Clang executable path if it is not detected.
 
 Add the directory containing the built executable to your PATH to use `nex` from any project, or use its absolute path.
 
@@ -160,7 +160,8 @@ fib(90) = 2880067194370816120
 
 | Available in 0.1 | Planned, not available |
 |---|---|
-| Functions, explicit scalar types and constants | Structs, enums, arrays and slices |
+| Functions, explicit scalar types and constants | Structs, enums, nested arrays and slices |
+| Fixed-size scalar arrays, checked indexes | Array borrowing and heap-backed collections |
 | Immutable and mutable bindings | Ownership, borrowing and heap types |
 | Loops, ranges and conditional expressions | Generics, traits and pattern matching |
 | Arithmetic checks and explicit wrapping | Multi-file modules and package management |
@@ -170,7 +171,7 @@ Unsupported syntax is rejected rather than silently accepted. [Full implementati
 
 ## Benchmarks
 
-NEX is compared against C (Clang and GCC), Rust, Go and JavaScript with equivalent workloads and verified output. All execution and build times are absolute milliseconds, with no relative multiplier ranking.
+NEX is compared against C (Clang and GCC), Rust, Go and JavaScript with equivalent workloads and verified output. All execution and build times are absolute milliseconds, with no relative multiplier ranking. The published results were collected before fixed-array support; they do not measure array performance.
 
 <!-- BENCHMARKS:START -->
 <picture>

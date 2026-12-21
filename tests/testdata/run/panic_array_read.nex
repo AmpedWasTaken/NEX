@@ -1,0 +1,12 @@
+// exit: 101
+// stderr: panic: index out of bounds
+
+fn read(i: usize) -> i32 {
+    let a = [4, 5]
+    a[i]
+}
+
+fn main() {
+    println(read(1))
+    println(read(2))
+}

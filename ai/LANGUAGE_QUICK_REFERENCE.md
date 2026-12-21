@@ -92,3 +92,5 @@ println(sign)
 ## Errors
 
 Diagnostics are `NEX-E-<AREA>-<NNN>` (errors) or `NEX-W-...` (warnings). `nex explain <code>` explains one. All codes: [COMPILER_ERRORS.md](COMPILER_ERRORS.md).
+
+Fixed arrays: `let mut a: [i32; 3] = [1, 2, 3]`; `a[0] = 4`. Indexes are `usize`; out-of-range accesses panic in all modes. Arrays copy by value; no nested arrays or slicing yet.

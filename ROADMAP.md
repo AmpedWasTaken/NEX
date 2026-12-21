@@ -23,7 +23,8 @@ Exit criteria:
 
 - Structs (`type X = {...}`), field access and struct literals.
 - Enums with payloads and exhaustive `match` (missing-variant error names the variant).
-- Tuples, fixed-size arrays with bounds-checked indexing.
+- [ ] Tuples and nested arrays.
+- [x] Fixed-size scalar arrays with bounds-checked indexing, copies and indexed assignment.
 - `Option` and `Result` in the prelude; `?` operator; unused `Result` is an error.
 - Methods (`impl` blocks without traits).
 - Exit: a 500-line test program using all of these passes at `-O0` and `-O2`; each feature has spec text, errors and tested documentation.

@@ -281,7 +281,7 @@ func (c *checker) resolveType(te ast.TypeExpr) types.Type {
 	case *ast.RefType:
 		c.unsupported(t, "references (`&T`)")
 	case *ast.ArrayType:
-		c.unsupported(t, "array types")
+		return c.resolveArray(t)
 	case *ast.SliceType:
 		c.unsupported(t, "slice types")
 	case *ast.FnType:
@@ -624,6 +624,10 @@ func (c *checker) checkLet(s *ast.LetStmt) types.Type {
 func (c *checker) checkAssign(s *ast.AssignStmt) {
 	id, ok := s.Target.(*ast.IdentExpr)
 	if !ok {
+		if ix, ok := s.Target.(*ast.IndexExpr); ok {
+			c.checkIndexAssign(s, ix)
+			return
+		}
 		switch t := s.Target.(type) {
 		case *ast.FieldExpr, *ast.IndexExpr, *ast.SelfExpr:
 			c.unsupported(s.Target, "assignments to fields, indexes or `self`")
@@ -807,13 +811,13 @@ func (c *checker) checkExpr0(e ast.Expr, want types.Type) types.Type {
 	case *ast.FieldExpr:
 		c.unsupported(e, "field access and qualified names")
 	case *ast.IndexExpr:
-		c.unsupported(e, "index expressions")
+		return c.checkIndex(e)
 	case *ast.TryExpr:
 		c.unsupported(e, "the `?` operator")
 	case *ast.StructLit:
 		c.unsupported(e, "struct literals")
 	case *ast.ArrayLit:
-		c.unsupported(e, "array literals")
+		return c.checkArray(e, want)
 	case *ast.TupleExpr:
 		c.unsupported(e, "tuples")
 	case *ast.ClosureExpr:

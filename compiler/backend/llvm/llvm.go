@@ -144,6 +144,8 @@ func (e *emitter) strGlobal(s string) string {
 
 func llType(t ir.Type) string {
 	switch t.Kind {
+	case ir.TArray:
+		return fmt.Sprintf("[%d x %s]", t.Len, llType(t.Element()))
 	case ir.TVoid:
 		return "void"
 	case ir.TBool:
@@ -304,6 +306,26 @@ func (e *emitter) check(cond, msg string, sp source.Span) {
 
 func (e *emitter) instr(in ir.Instr) {
 	switch in := in.(type) {
+	case *ir.ArrayMake:
+		if len(in.Elems) == 0 {
+			e.alias[in.Dst] = "zeroinitializer"
+			break
+		}
+		prev := "poison"
+		for i, v := range in.Elems {
+			dst := regName(in.Dst)
+			if i != len(in.Elems)-1 {
+				dst = e.newTmp()
+			}
+			e.line("%s = insertvalue %s %s, %s, %d", dst, llType(in.Dst.T), prev, e.typed(v), i)
+			prev = dst
+		}
+	case *ir.IndexLoad:
+		ptr := e.arrayPointer(in.Local, in.Index, in.Pos())
+		e.line("%s = load %s, ptr %s", regName(in.Dst), llType(in.Dst.T), ptr)
+	case *ir.IndexStore:
+		ptr := e.arrayPointer(in.Local, in.Index, in.Pos())
+		e.line("store %s, ptr %s", e.typed(in.Val), ptr)
 	case *ir.Load:
 		e.line("%s = load %s, ptr %s", regName(in.Dst), llType(in.Dst.T), localName(in.Local))
 	case *ir.Store:
@@ -332,6 +354,18 @@ func (e *emitter) instr(in ir.Instr) {
 			e.line("call void @nex_print_newline()")
 		}
 	}
+}
+
+// arrayPointer emits the mandatory unsigned bounds check before deriving a pointer.
+func (e *emitter) arrayPointer(l *ir.Local, i ir.Value, sp source.Span) string {
+	if c, ok := i.(*ir.Const); !ok || c.Int >= uint64(l.T.Len) {
+		bad := e.newTmp()
+		e.line("%s = icmp uge i64 %s, %d", bad, e.val(i), l.T.Len)
+		e.check(bad, "index out of bounds", sp)
+	}
+	ptr := e.newTmp()
+	e.line("%s = getelementptr %s, ptr %s, i64 0, i64 %s", ptr, llType(l.T), localName(l), e.val(i))
+	return ptr
 }
 
 func (e *emitter) print(v ir.Value) {

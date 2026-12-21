@@ -211,6 +211,15 @@ These are compiler intrinsics until the standard library and traits exist:
 
 Printable types are `str`, `bool`, `char`, integers and floats (NEX-E-TYPE-009). Floats print in the shortest form that reads back as the same value: `1.0` prints `1`, `0.1 + 0.2` prints `0.30000000000000004`, `1e20` prints `1e20`; NaN prints `NaN` and infinities print `inf` and `-inf`.
 
+## 10.1 Fixed-size arrays
+
+- A fixed array has type `[T; N]`, where `T` is a scalar (`bool`, numeric, `char`, or `str`) and `N` is a compile-time expression of type `usize` between 0 and 65536 inclusive. Arrays with different element types or lengths are different types.
+- Literals `[a, b, c]` take their element type from an expected array type, or the first element producing a value. Every element must have that type; no implicit conversions occur. An empty literal requires an expected array type. Literal expressions are evaluated left to right.
+- Arrays are values. Assignment, initialization, argument passing and return copy the entire array. There is no aliasing through array copies.
+- `array[index]` requires an index of type `usize`. The index is evaluated once. An out-of-range index panics with `index out of bounds` (exit 101), including in wrapping mode. An in-range constant index needs no runtime bounds check.
+- Element assignment and compound assignment require a mutable array variable (or mutable parameter). The index expression is evaluated before the right-hand side. On variable access the indexed location refers to the current storage of that variable. Index checks are performed before memory access.
+- Array comparison, array constants, nested arrays, slices, array iteration, generic elements and heap-backed arrays are not implemented. Arrays occupy local or parameter storage; large arrays may exhaust the stack.
+
 ## 11. Planned type-system features
 
 The following are designed but **not implemented**; using them is NEX-E-UNSUP-001.
@@ -221,5 +230,5 @@ The following are designed but **not implemented**; using them is NEX-E-UNSUP-00
 - **Generics** with trait bounds, compiled by monomorphization (static dispatch).
 - **Traits**: interfaces implemented explicitly with `impl Trait for Type`. Dynamic dispatch only through an explicit trait-object type.
 - **References** `&T` and `&mut T`, governed by the ownership rules in [memory-model.md](memory-model.md).
-- **Tuples, arrays `[T; N]` and slices `[T]`**, with bounds-checked indexing (a panic when the index is out of range, unless the compiler proves it in range).
+- **Tuples, nested arrays and slices `[T]`**, with bounds-checked indexing (a panic when the index is out of range, unless the compiler proves it in range).
 - **Modules and `use`**: one module per directory; `pub` controls visibility across modules.

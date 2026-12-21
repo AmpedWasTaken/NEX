@@ -37,7 +37,7 @@ fn main() {
     let p = Point { x: 1, y: 2 } //~ NEX-E-UNSUP-001
     let r = &p //~ NEX-E-UNSUP-001
     let s = String.from("x") //~ NEX-E-UNSUP-001
-    let a = [1, 2, 3] //~ NEX-E-UNSUP-001
+    let a = [1, 2, 3]
     let t = (1, 2) //~ NEX-E-UNSUP-001
     let c = |x| x + 1 //~ NEX-E-UNSUP-001
     let m = match 1 { //~ NEX-E-UNSUP-001
@@ -46,7 +46,7 @@ fn main() {
     unsafe { //~ NEX-E-UNSUP-001
     }
     let mut n = 0
-    n += a[0] //~ NEX-E-UNSUP-001
+    n += a[0]
     let range = 0..10 //~ NEX-E-UNSUP-001
     for x in a { //~ NEX-E-UNSUP-001
     }
