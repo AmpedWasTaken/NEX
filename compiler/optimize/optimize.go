@@ -50,6 +50,15 @@ type Options struct {
 	// NoVerify skips IR verification after each pass. Verification is on
 	// by default; it is linear in the size of the IR.
 	NoVerify bool
+	// VerifyEnds verifies only the input and the final output, not the IR
+	// after each pass: what builds use. Invalid IR still never reaches
+	// the backend, but the error does not name the pass that produced it.
+	// Per-pass verification is a large share of optimization time on big
+	// functions; tests and the inspection commands keep it.
+	VerifyEnds bool
+	// SkipSummaries leaves Report.Functions empty (builds do not use the
+	// per-function summaries, which need a CFG and loop analysis each).
+	SkipSummaries bool
 	// Snapshots records each changed function's IR before and after each
 	// pass in the report.
 	Snapshots bool
@@ -265,7 +274,7 @@ func Optimize(m *ir.Module, opts Options) (*Report, error) {
 		}
 		run.Micros = time.Since(t0).Microseconds()
 		run.Changes = c.changes
-		if !opts.NoVerify {
+		if !opts.NoVerify && !opts.VerifyEnds {
 			if errs := ir.Verify(m); len(errs) > 0 {
 				return nil, fmt.Errorf("optimize: internal error: pass %s produced invalid IR: %v", name, errs)
 			}
@@ -273,8 +282,15 @@ func Optimize(m *ir.Module, opts Options) (*Report, error) {
 		run.InstrsOut = countInstrs(m)
 		rep.Passes = append(rep.Passes, run)
 	}
+	if !opts.NoVerify && opts.VerifyEnds {
+		if errs := ir.Verify(m); len(errs) > 0 {
+			return nil, fmt.Errorf("optimize: internal error: the pipeline produced invalid IR (set NEX_VERIFY_EACH=1 to find the pass): %v", errs)
+		}
+	}
 	rep.After = Stats(m, opts.Wrap)
-	rep.Functions = Summaries(m, opts.Wrap)
+	if !opts.SkipSummaries {
+		rep.Functions = Summaries(m, opts.Wrap)
+	}
 	rep.Micros = time.Since(start).Microseconds()
 	return rep, nil
 }

@@ -17,6 +17,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/AmpedWasTaken/NEX/compiler/ast"
 	"github.com/AmpedWasTaken/NEX/compiler/backend/llvm"
@@ -271,6 +272,9 @@ type buildFlags struct {
 	debug     *bool
 	overflow  *string
 	asJSON    *bool
+	timings   *bool
+	stats     *bool
+	emitIR    *bool
 }
 
 func addBuildFlags(fs *flag.FlagSet) *buildFlags {
@@ -283,6 +287,9 @@ func addBuildFlags(fs *flag.FlagSet) *buildFlags {
 		debug:     fs.Bool("g", false, "include debug information (runtime only in this version)"),
 		overflow:  fs.String("overflow", "panic", "integer overflow in + - *: panic (default) or wrap"),
 		asJSON:    fs.Bool("json", false, "machine-readable output"),
+		timings:   fs.Bool("timings", false, "print the time spent in each stage of the build"),
+		stats:     fs.Bool("stats", false, "print IR, LLVM IR and executable sizes and check counts"),
+		emitIR:    fs.Bool("emit-optimized-ir", false, "write the optimized NEX IR next to the output (.nexir)"),
 	}
 }
 
@@ -297,7 +304,7 @@ func (b *buildFlags) valid(cmd string, stderr io.Writer) bool {
 
 func (b *buildFlags) options() driver.BuildOptions {
 	o := driver.BuildOptions{Output: *b.output, OptLevel: *b.opt, Triple: *b.target, KeepTemps: *b.keepTemps, Debug: *b.debug,
-		WrapOverflow: *b.overflow == "wrap"}
+		WrapOverflow: *b.overflow == "wrap", EmitOptimizedIR: *b.emitIR}
 	if *b.release && o.OptLevel == 0 {
 		o.OptLevel = 2
 	}
@@ -315,10 +322,16 @@ func (c *cli) build(args []string) int {
 	if !ok {
 		return 2
 	}
+	t0 := time.Now()
 	u := driver.Check(f)
+	frontMS := float64(time.Since(t0).Microseconds()) / 1000
 	var res *driver.BuildResult
 	if !u.Diags.HasErrors() {
 		res, err = driver.Build(u, bf.options())
+	}
+	if res != nil {
+		res.Timings.FrontEndMS = frontMS
+		res.Timings.TotalMS += frontMS
 	}
 	diags := u.Diags.All()
 	if *bf.asJSON {
@@ -333,6 +346,15 @@ func (c *cli) build(args []string) int {
 		c.printDiags(diags)
 		if res != nil {
 			fmt.Fprintf(c.stderr, "built %s (-O%d, overflow %s, %d ms)\n", res.Output, res.OptLevel, res.Overflow, res.Millis)
+			if res.OptimizedIR != "" {
+				fmt.Fprintf(c.stderr, "optimized NEX IR: %s\n", res.OptimizedIR)
+			}
+			if *bf.timings {
+				writeTimings(c.stderr, res.Timings)
+			}
+			if *bf.stats {
+				writeStats(c.stderr, res.Stats)
+			}
 		}
 	}
 	if res == nil {
@@ -345,6 +367,76 @@ func (c *cli) build(args []string) int {
 		return 2
 	}
 	return 0
+}
+
+func writeTimings(w io.Writer, t driver.Timings) {
+	fmt.Fprintf(w, "\ntimings (ms)\n")
+	row := func(name string, ms float64) {
+		pct := 0.0
+		if t.TotalMS > 0 {
+			pct = 100 * ms / t.TotalMS
+		}
+		fmt.Fprintf(w, "  %-24s %9.2f  %5.1f%%\n", name, ms, pct)
+	}
+	row("parse and check", t.FrontEndMS)
+	row("lower to NEX IR", t.LowerMS)
+	row("NEX optimizer", t.OptimizeMS)
+	// The passes, slowest first, with repeated runs of a pass added up.
+	type agg struct {
+		name    string
+		ms      float64
+		runs    int
+		changes int
+	}
+	var passes []*agg
+	byName := map[string]*agg{}
+	for _, p := range t.Passes {
+		a := byName[p.Pass]
+		if a == nil {
+			a = &agg{name: p.Pass}
+			byName[p.Pass] = a
+			passes = append(passes, a)
+		}
+		a.ms += p.MS
+		a.runs++
+		a.changes += p.Changes
+	}
+	sort.SliceStable(passes, func(i, j int) bool { return passes[i].ms > passes[j].ms })
+	for _, a := range passes {
+		fmt.Fprintf(w, "    %-22s %9.2f          %d run(s), %d change(s)\n", a.name, a.ms, a.runs, a.changes)
+	}
+	row("emit LLVM IR", t.EmitMS)
+	rt := "runtime object (cached)"
+	if !t.RuntimeCached {
+		rt = "runtime object (compiled)"
+	}
+	row(rt, t.RuntimeMS)
+	row("clang (opt, codegen, link)", t.ClangMS)
+	row("total", t.TotalMS)
+}
+
+func writeStats(w io.Writer, s driver.BuildStats) {
+	fmt.Fprintf(w, "\nstats              before optimization   after\n")
+	fmt.Fprintf(w, "  functions        %10d   %10d\n", s.Before.Functions, s.After.Functions)
+	fmt.Fprintf(w, "  blocks           %10d   %10d\n", s.Before.Blocks, s.After.Blocks)
+	fmt.Fprintf(w, "  instructions     %10d   %10d\n", s.Before.Instructions, s.After.Instructions)
+	kinds := map[string]bool{}
+	for k := range s.Before.Checks {
+		kinds[k] = true
+	}
+	for k := range s.After.Checks {
+		kinds[k] = true
+	}
+	var names []string
+	for k := range kinds {
+		names = append(names, k)
+	}
+	sort.Strings(names)
+	for _, k := range names {
+		fmt.Fprintf(w, "  %-16s %10d   %10d\n", k+" checks", s.Before.Checks[k], s.After.Checks[k])
+	}
+	fmt.Fprintf(w, "  LLVM IR          %10.1f KiB\n", float64(s.LLVMBytes)/1024)
+	fmt.Fprintf(w, "  executable       %10.1f KiB\n", float64(s.ExecutableBytes)/1024)
 }
 
 func (c *cli) runCmd(args []string) int {
@@ -548,7 +640,9 @@ func (o *optFlags) options(cmd string, stderr io.Writer) (driver.OptOptions, boo
 		fmt.Fprintf(stderr, "nex %s: -O must be 0..3\n", cmd)
 		return driver.OptOptions{}, false
 	}
-	return driver.OptOptions{Level: *o.level, Wrap: *o.overflow == "wrap", Passes: splitList(*o.passes), Disable: splitList(*o.disable)}, true
+	// The inspection commands verify the IR after every pass, so an
+	// internal error names the pass that caused it.
+	return driver.OptOptions{Level: *o.level, Wrap: *o.overflow == "wrap", Passes: splitList(*o.passes), Disable: splitList(*o.disable), VerifyEach: true}, true
 }
 
 func (c *cli) ir(args []string) int {

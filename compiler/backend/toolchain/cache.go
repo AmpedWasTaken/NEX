@@ -31,28 +31,35 @@ func CacheDir() (string, error) {
 // reuses a stale object. The runtime is always optimized (-O2); it does not
 // depend on the optimization level of the program.
 func (c *Clang) RuntimeObject(src, triple string, debug bool) (string, error) {
+	obj, _, err := c.CachedRuntimeObject(src, triple, debug)
+	return obj, err
+}
+
+// CachedRuntimeObject is RuntimeObject that also reports whether the object
+// was already in the cache.
+func (c *Clang) CachedRuntimeObject(src, triple string, debug bool) (obj string, cached bool, err error) {
 	dir, err := CacheDir()
 	if err != nil {
-		return "", err
+		return "", false, err
 	}
 	h := sha256.New()
 	fmt.Fprintf(h, "%s\x00%s\x00%s\x00%s\x00%v\x00%s/%s\x00", src, c.Path, c.Version, triple, debug, runtime.GOOS, runtime.GOARCH)
 	key := hex.EncodeToString(h.Sum(nil))[:20]
-	obj := filepath.Join(dir, "nexrt-"+key+".o")
+	obj = filepath.Join(dir, "nexrt-"+key+".o")
 	if _, err := os.Stat(obj); err == nil {
-		return obj, nil
+		return obj, true, nil
 	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return "", err
+		return "", false, err
 	}
 	tmp, err := os.MkdirTemp(dir, "build-")
 	if err != nil {
-		return "", err
+		return "", false, err
 	}
 	defer os.RemoveAll(tmp)
 	cfile := filepath.Join(tmp, "nexrt.c")
 	if err := os.WriteFile(cfile, []byte(src), 0o644); err != nil {
-		return "", err
+		return "", false, err
 	}
 	args := []string{"-c", "-O2"}
 	if triple != "" {
@@ -67,17 +74,17 @@ func (c *Clang) RuntimeObject(src, triple string, debug bool) (string, error) {
 	cmd := exec.Command(c.Path, args...)
 	cmd.Stdout, cmd.Stderr = &out, &out
 	if err := cmd.Run(); err != nil {
-		return "", fmt.Errorf("compiling the runtime: %v\n%s", err, out.String())
+		return "", false, fmt.Errorf("compiling the runtime: %v\n%s", err, out.String())
 	}
 	// Rename is atomic, so concurrent builds never see a partial object;
 	// if another build got there first, its identical object is kept.
 	if err := os.Rename(tobj, obj); err != nil {
 		if _, statErr := os.Stat(obj); statErr == nil {
-			return obj, nil
+			return obj, false, nil
 		}
-		return "", err
+		return "", false, err
 	}
-	return obj, nil
+	return obj, false, nil
 }
 
 // versionFile is where the output of `clang --version` is cached, keyed by

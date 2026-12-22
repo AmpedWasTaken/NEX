@@ -21,7 +21,7 @@
 | `nex fmt [--check] [--stdout] [--json] <path>...` | Rewrite files in the canonical layout: 4-space indentation, one space around binary operators, comments kept, at most one blank line. Files with syntax errors are left alone. The result is checked to parse to the same program. `--check` changes nothing and exits 1 if a file is not formatted. |
 | `nex context [--json] [--no-reference] <path>...` | A compact Markdown summary for a model's context window: every file's functions and constants as signatures with docs, the current diagnostics in `--brief` form, and the one-page language reference. |
 | `nex mcp` | Serve the compiler as Model Context Protocol tools over stdin/stdout ([mcp-server.md](../ai/mcp-server.md)). |
-| `nex build <file> [-o out] [-O 0-3] [--release] [--overflow panic\|wrap] [--target triple] [-g] [--keep-temps] [--json]` | Compile to a native executable. `--overflow wrap` makes integer `+`, `-`, `*` and negation wrap instead of panicking (division and shift checks stay; [ADR 0012](../decisions/0012-opt-in-wrapping-arithmetic.md)). Default output: the file name without `.nex` (plus `.exe` on Windows). `--release` is `-O 2`. `--keep-temps` writes the generated LLVM IR next to the output (`<output>.ll`). The C runtime is compiled once and cached (see `NEX_CACHE_DIR`). |
+| `nex build <file> [-o out] [-O 0-3] [--release] [--overflow panic\|wrap] [--target triple] [-g] [--keep-temps] [--timings] [--stats] [--emit-optimized-ir] [--json]` | Compile to a native executable. `--overflow wrap` makes integer `+`, `-`, `*` and negation wrap instead of panicking (division and shift checks stay; [ADR 0012](../decisions/0012-opt-in-wrapping-arithmetic.md)). Default output: the file name without `.nex` (plus `.exe` on Windows). `--release` is `-O 2`. `--keep-temps` writes the generated LLVM IR next to the output (`<output>.ll`). The C runtime is compiled once and cached (see `NEX_CACHE_DIR`). `--timings`, `--stats` and `--emit-optimized-ir` are described under [Build diagnostics](#build-diagnostics). |
 | `nex run <file> [build flags] [-- args...]` | Build to a temporary directory and run. Arguments after `--` are passed to the program (which cannot read them yet). |
 | `nex explain <code> [--json]` / `nex explain --list [--json]` | Explain a diagnostic code, with an example and a fix. |
 | `nex tokens <file> [--json]` | Print the token stream, including inserted statement terminators. |
@@ -33,6 +33,18 @@
 | `nex version [--json]` | Print compiler, language and edition versions. |
 
 Flags may appear before or after file arguments.
+
+## Build diagnostics
+
+`nex build` (and `nex run`) take three flags for looking inside a build:
+
+- `--timings` prints the time spent in each stage: parsing and checking, lowering to NEX IR, the NEX optimizer (and each of its passes, slowest first, with repeated runs added up), emitting LLVM IR, finding or compiling the cached runtime object, and clang (LLVM optimization, code generation and linking).
+- `--stats` prints functions, blocks, instructions and remaining safety checks (per kind) before and after the NEX optimizer, plus the size of the LLVM IR and of the executable.
+- `--emit-optimized-ir` writes the NEX IR after optimization next to the output, as `<output without extension>.nexir`.
+
+With `--json`, the `artifact` object always carries `timings` and `stats`, whichever flags are given.
+
+During a build the optimizer verifies the IR before the first pass and after the last one. `nex ir` and `nex llvm` verify it after every pass, so an internal error names the pass that produced invalid IR; set `NEX_VERIFY_EACH=1` to do the same in a build.
 
 ## JSON output
 

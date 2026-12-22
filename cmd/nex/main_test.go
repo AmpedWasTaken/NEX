@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/AmpedWasTaken/NEX/compiler/backend/toolchain"
 )
 
 func runCLI(args ...string) (int, string, string) {
@@ -181,5 +183,69 @@ func TestMCP(t *testing.T) {
 	}
 	if r[0]["error"].(map[string]any)["code"].(float64) != -32700 {
 		t.Errorf("parse error reply: %v", r[0])
+	}
+}
+
+func TestBuildTimingsStatsAndOptimizedIR(t *testing.T) {
+	if _, err := toolchain.Find(); err != nil {
+		t.Skip("clang not available")
+	}
+	src := writeTemp(t, "prog.nex", "fn add(a: i32, b: i32) -> i32 {\n    a + b\n}\n\nfn main() {\n    println(add(2, 3))\n}\n")
+	out := filepath.Join(filepath.Dir(src), "prog.exe")
+	code, _, stderr := runCLI("build", "-O", "2", "--timings", "--stats", "--emit-optimized-ir", "-o", out, src)
+	if code != 0 {
+		t.Fatalf("exit %d: %s", code, stderr)
+	}
+	for _, want := range []string{"timings (ms)", "parse and check", "NEX optimizer", "clang (opt, codegen, link)", "total",
+		"before optimization", "instructions", "overflow checks", "executable", "optimized NEX IR:"} {
+		if !strings.Contains(stderr, want) {
+			t.Errorf("stderr lacks %q:\n%s", want, stderr)
+		}
+	}
+	irText, err := os.ReadFile(filepath.Join(filepath.Dir(src), "prog.nexir"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(irText), "module main") {
+		t.Errorf("optimized IR file does not look like NEX IR:\n%s", irText)
+	}
+
+	// The JSON form carries the same data.
+	code, stdout, stderr := runCLI("build", "--release", "--json", "-o", out, src)
+	if code != 0 {
+		t.Fatalf("exit %d: %s", code, stderr)
+	}
+	var res struct {
+		Artifact struct {
+			Timings struct {
+				FrontEndMS float64 `json:"front_end_ms"`
+				OptimizeMS float64 `json:"optimize_ms"`
+				ClangMS    float64 `json:"clang_ms"`
+				TotalMS    float64 `json:"total_ms"`
+				Passes     []struct {
+					Pass string `json:"pass"`
+				} `json:"passes"`
+			} `json:"timings"`
+			Stats struct {
+				Before struct {
+					Functions int `json:"functions"`
+				} `json:"ir_before"`
+				LLVMBytes       int   `json:"llvm_ir_bytes"`
+				ExecutableBytes int64 `json:"executable_bytes"`
+			} `json:"stats"`
+		} `json:"artifact"`
+	}
+	if err := json.Unmarshal([]byte(stdout), &res); err != nil {
+		t.Fatalf("%v\n%s", err, stdout)
+	}
+	a := res.Artifact
+	if a.Timings.TotalMS <= 0 || a.Timings.ClangMS <= 0 || len(a.Timings.Passes) == 0 {
+		t.Errorf("timings missing: %+v", a.Timings)
+	}
+	if a.Timings.TotalMS < a.Timings.FrontEndMS+a.Timings.OptimizeMS+a.Timings.ClangMS {
+		t.Errorf("total %.2f ms is less than its parts: %+v", a.Timings.TotalMS, a.Timings)
+	}
+	if a.Stats.Before.Functions != 2 || a.Stats.LLVMBytes == 0 || a.Stats.ExecutableBytes == 0 {
+		t.Errorf("stats missing: %+v", a.Stats)
 	}
 }
