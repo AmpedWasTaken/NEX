@@ -53,9 +53,15 @@ type rangeAnalysis struct {
 	facts      map[*ir.Block]map[*ir.Reg]interval
 	factParent map[*ir.Block]*ir.Block
 	factOwner  map[*ir.Block]*ir.Block
-	increases  map[*ir.Reg]int
-	widen      bool
-	narrowing  bool
+	// regFacts lists, for each register, the blocks with a fact about it.
+	// at() intersects those that dominate the block in question: the same
+	// facts the factOwner chain leads to, without visiting the blocks that
+	// only have facts about other registers (in long functions, such as
+	// after heavy inlining, that chain grows with the function).
+	regFacts  map[*ir.Reg][]*ir.Block
+	increases map[*ir.Reg]int
+	widen     bool
+	narrowing bool
 }
 
 func isIntLike(t ir.Type) bool {
@@ -71,10 +77,11 @@ func newRangeAnalysis(f *ir.Func, wrap bool) *rangeAnalysis {
 		facts:      map[*ir.Block]map[*ir.Reg]interval{},
 		factParent: map[*ir.Block]*ir.Block{},
 		factOwner:  map[*ir.Block]*ir.Block{},
+		regFacts:   map[*ir.Reg][]*ir.Block{},
 		increases:  map[*ir.Reg]int{},
 	}
 	for _, p := range f.Params {
-		if isIntLike(p.Reg.T) {
+		if p.Reg != nil && isIntLike(p.Reg.T) {
 			ra.base[p.Reg] = typeRange(p.Reg.T)
 		}
 	}
@@ -165,6 +172,15 @@ func (ra *rangeAnalysis) blockFacts(b *ir.Block) map[*ir.Reg]interval {
 	return out
 }
 
+func removeBlock(bs []*ir.Block, b *ir.Block) []*ir.Block {
+	for i, x := range bs {
+		if x == b {
+			return append(bs[:i], bs[i+1:]...)
+		}
+	}
+	return bs
+}
+
 // sortedRegs returns map keys ordered by register ID (determinism).
 func sortedRegs(m map[*ir.Reg]interval) []*ir.Reg {
 	out := make([]*ir.Reg, 0, len(m))
@@ -188,6 +204,18 @@ func (ra *rangeAnalysis) setFacts(b *ir.Block, facts map[*ir.Reg]interval) {
 		parent = ra.factOwner[d]
 	}
 	ra.factParent[b] = parent
+	if old := ra.facts[b]; !factsEqual(old, facts) {
+		for r := range old {
+			if _, still := facts[r]; !still {
+				ra.regFacts[r] = removeBlock(ra.regFacts[r], b)
+			}
+		}
+		for r := range facts {
+			if _, had := old[r]; !had {
+				ra.regFacts[r] = append(ra.regFacts[r], b)
+			}
+		}
+	}
 	if len(facts) > 0 {
 		ra.facts[b] = facts
 		ra.factOwner[b] = b
@@ -214,9 +242,9 @@ func (ra *rangeAnalysis) at(v ir.Value, b *ir.Block) (interval, bool) {
 		if !ok {
 			r = emptyIv // not computed yet
 		}
-		for fb := ra.factOwner[b]; fb != nil; fb = ra.factParent[fb] {
-			if iv, ok := ra.facts[fb][v]; ok {
-				r = r.intersect(iv)
+		for _, fb := range ra.regFacts[v] {
+			if ra.g.Dominates(fb, b) {
+				r = r.intersect(ra.facts[fb][v])
 			}
 		}
 		return r, true

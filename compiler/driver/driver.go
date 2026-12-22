@@ -77,6 +77,21 @@ type OptOptions struct {
 	Disable  []string // passes to skip
 	Remarks  bool     // collect remarks in the report
 	Snapshot bool     // record IR before/after each changed function
+	// VerifyEach verifies the IR after every pass (the inspection
+	// commands); otherwise only the optimizer's input and output are
+	// verified unless NEX_VERIFY_EACH is set.
+	VerifyEach bool
+	// Summaries computes per-function summaries in the report.
+	Summaries bool
+}
+
+func (o OptOptions) options() optimize.Options {
+	return optimize.Options{
+		Level: o.Level, Wrap: o.Wrap, Pipeline: o.Passes, Disable: o.Disable,
+		Remarks: o.Remarks, Snapshots: o.Snapshot,
+		VerifyEnds:    !o.VerifyEach && os.Getenv("NEX_VERIFY_EACH") == "",
+		SkipSummaries: !o.Summaries,
+	}
 }
 
 // LowerOptimized lowers a unit and runs the optimizer on the result.
@@ -85,10 +100,7 @@ func LowerOptimized(u *Unit, o OptOptions) (*ir.Module, *optimize.Report, error)
 	if err != nil {
 		return nil, nil, err
 	}
-	rep, err := optimize.Optimize(m, optimize.Options{
-		Level: o.Level, Wrap: o.Wrap, Pipeline: o.Passes, Disable: o.Disable,
-		Remarks: o.Remarks, Snapshots: o.Snapshot,
-	})
+	rep, err := optimize.Optimize(m, o.options())
 	if err != nil {
 		return nil, nil, err
 	}
@@ -129,6 +141,9 @@ type BuildOptions struct {
 	// ClangOptLevel overrides the -O level passed to clang (nil: the
 	// default for OptLevel, see ClangLevel).
 	ClangOptLevel *int
+	// EmitOptimizedIR writes the optimized NEX IR next to the output
+	// (`<output without extension>.nexir`).
+	EmitOptimizedIR bool
 }
 
 // ClangLevel is the clang -O level used for a NEX optimization level.
@@ -151,7 +166,46 @@ type BuildResult struct {
 	Triple   string        `json:"target,omitempty"`
 	Duration time.Duration `json:"-"`
 	Millis   int64         `json:"duration_ms"`
+	Timings  Timings       `json:"timings"`
+	Stats    BuildStats    `json:"stats"`
+	// OptimizedIR is where the optimized NEX IR was written, if asked.
+	OptimizedIR string `json:"optimized_ir,omitempty"`
 }
+
+// Timings break a build down into its stages, in milliseconds. The front
+// end (parsing and checking) runs before Build; the CLI measures it.
+type Timings struct {
+	// FrontEndMS is lexing, parsing and checking (set by the caller).
+	FrontEndMS float64      `json:"front_end_ms"`
+	LowerMS    float64      `json:"lower_ms"`
+	OptimizeMS float64      `json:"optimize_ms"`
+	Passes     []PassTiming `json:"passes"`
+	EmitMS     float64      `json:"emit_llvm_ms"`
+	// RuntimeMS is the time to find (or, the first time, compile) the
+	// cached runtime object.
+	RuntimeMS     float64 `json:"runtime_ms"`
+	RuntimeCached bool    `json:"runtime_cached"`
+	// ClangMS covers clang's optimization, code generation and linking.
+	ClangMS float64 `json:"clang_ms"`
+	TotalMS float64 `json:"total_ms"`
+}
+
+// PassTiming is one run of one NEX optimization pass.
+type PassTiming struct {
+	Pass    string  `json:"pass"`
+	MS      float64 `json:"ms"`
+	Changes int     `json:"changes"`
+}
+
+// BuildStats describe the program at the stages of a build.
+type BuildStats struct {
+	Before          optimize.ModuleStats `json:"ir_before"`
+	After           optimize.ModuleStats `json:"ir_after"`
+	LLVMBytes       int                  `json:"llvm_ir_bytes"`
+	ExecutableBytes int64                `json:"executable_bytes"`
+}
+
+func msSince(t time.Time) float64 { return float64(time.Since(t).Microseconds()) / 1000 }
 
 // DefaultOutput returns the default executable name for a source file.
 func DefaultOutput(srcPath string) string {
@@ -190,11 +244,30 @@ func Build(u *Unit, o BuildOptions) (*BuildResult, error) {
 	if o.ClangOptLevel != nil {
 		clangLevel = *o.ClangOptLevel
 	}
-	text, err := EmitLLVMOptimized(u, llvm.Options{Triple: o.Triple, WrapOverflow: o.WrapOverflow},
-		OptOptions{Level: irLevel, Passes: o.Passes, Disable: o.DisablePasses})
+	var tm Timings
+	t := time.Now()
+	m, err := Lower(u)
 	if err != nil {
 		return nil, err
 	}
+	tm.LowerMS = msSince(t)
+	t = time.Now()
+	orep, err := optimize.Optimize(m, OptOptions{Level: irLevel, Wrap: o.WrapOverflow, Passes: o.Passes, Disable: o.DisablePasses}.options())
+	if err != nil {
+		return nil, err
+	}
+	tm.OptimizeMS = msSince(t)
+	tm.Passes = []PassTiming{}
+	for _, p := range orep.Passes {
+		tm.Passes = append(tm.Passes, PassTiming{Pass: p.Pass, MS: float64(p.Micros) / 1000, Changes: p.Changes})
+	}
+	t = time.Now()
+	text, err := llvm.Emit(m, llvm.Options{Triple: o.Triple, WrapOverflow: o.WrapOverflow})
+	if err != nil {
+		return nil, err
+	}
+	tm.EmitMS = msSince(t)
+	stats := BuildStats{Before: orep.Before, After: orep.After, LLVMBytes: len(text)}
 	clang, err := toolchain.Find()
 	if err != nil {
 		u.Diags.Report("NEX-E-BUILD-001", nil, source.Span{}, "clang was not found; it is needed to produce native executables").
@@ -217,15 +290,27 @@ func Build(u *Unit, o BuildOptions) (*BuildResult, error) {
 	}
 	// Link the cached, precompiled runtime; fall back to compiling its
 	// source with the program if the cache cannot be used.
-	if obj, err := clang.RuntimeObject(nexrt.Source, o.Triple, o.Debug); err == nil {
-		rtPath = obj
+	t = time.Now()
+	if obj, cached, err := clang.CachedRuntimeObject(nexrt.Source, o.Triple, o.Debug); err == nil {
+		rtPath, tm.RuntimeCached = obj, cached
 	} else if err := os.WriteFile(rtPath, []byte(nexrt.Source), 0o644); err != nil {
 		return nil, err
 	}
+	tm.RuntimeMS = msSince(t)
+	base := strings.TrimSuffix(o.Output, filepath.Ext(o.Output))
 	if o.KeepTemps {
-		base := strings.TrimSuffix(o.Output, filepath.Ext(o.Output))
 		_ = os.WriteFile(base+".ll", []byte(text), 0o644)
 	}
+	var irPath string
+	if o.EmitOptimizedIR {
+		var b strings.Builder
+		ir.WriteText(&b, m)
+		irPath = base + ".nexir"
+		if err := os.WriteFile(irPath, []byte(b.String()), 0o644); err != nil {
+			return nil, err
+		}
+	}
+	t = time.Now()
 	err = clang.Build(toolchain.BuildOptions{
 		LLFile: llPath, RuntimeFile: rtPath, Output: o.Output,
 		OptLevel: clangLevel, Triple: o.Triple, Debug: o.Debug,
@@ -234,12 +319,18 @@ func Build(u *Unit, o BuildOptions) (*BuildResult, error) {
 		u.Diags.Report("NEX-E-BUILD-002", nil, source.Span{}, "native code generation failed: %v", err)
 		return nil, err
 	}
+	tm.ClangMS = msSince(t)
 	d := time.Since(start)
+	tm.TotalMS = float64(d.Microseconds()) / 1000
+	if fi, err := os.Stat(o.Output); err == nil {
+		stats.ExecutableBytes = fi.Size()
+	}
 	overflow := "panic"
 	if o.WrapOverflow {
 		overflow = "wrap"
 	}
-	return &BuildResult{Output: o.Output, Clang: clang.Version, OptLevel: o.OptLevel, Overflow: overflow, Triple: o.Triple, Duration: d, Millis: d.Milliseconds()}, nil
+	return &BuildResult{Output: o.Output, Clang: clang.Version, OptLevel: o.OptLevel, Overflow: overflow, Triple: o.Triple,
+		Duration: d, Millis: d.Milliseconds(), Timings: tm, Stats: stats, OptimizedIR: irPath}, nil
 }
 
 // CollectFiles expands a path into NEX source files: a file is returned as

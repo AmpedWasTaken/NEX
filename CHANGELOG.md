@@ -8,6 +8,7 @@ All notable changes to NEX are recorded here. Versions follow [compatibility.md]
 
 - Fixed-size scalar arrays with array literals, by-value parameters/results, bounds-checked indexing and mutable indexed assignments.
 - IR verification checks local ownership, register definition order and reachable-block dominance.
+- `nex build --timings`, `--stats` and `--emit-optimized-ir`; the JSON build result carries per-stage timings and IR, LLVM IR and executable sizes.
 
 - Benchmarks: 8 kernels in NEX, C, Rust, Go and JavaScript, a runner that verifies identical output and reports medians with warm-up, and results in the README.
 - Machine-applicable fixes in diagnostics (`fixes` in JSON, `always`/`maybe`), and `nex fix`.
@@ -21,6 +22,8 @@ All notable changes to NEX are recorded here. Versions follow [compatibility.md]
 
 ### Changed
 
+- Builds verify the IR before and after the NEX optimizer instead of after every pass (`nex ir`, `nex llvm` and `NEX_VERIFY_EACH=1` keep per-pass verification), and skip per-function summaries they do not use.
+- The range analysis looks up facts per register instead of walking every dominating block with facts. On a generated 300-function program, `nex build --release` goes from about 985 ms to about 635 ms.
 - An unsuffixed literal in the `then` branch of an `if` takes the type of the `else` branch: `if c { 1 } else { x_i64 }` is `i64`.
 - Unknown-name and missing-result errors are no longer reported in a function that has a syntax error.
 - The C runtime is compiled once and cached, and the clang version is cached: builds start one process instead of three.
